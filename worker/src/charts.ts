@@ -100,6 +100,10 @@ export async function fetchIosChart(job: ChartJob): Promise<TopChartItem[]> {
 
 const ANDROID_COLLECTION: Record<ChartType, string> = { free: 'TOP_FREE', paid: 'TOP_PAID', grossing: 'GROSSING' };
 
+export function isMissingAndroidChart(err: unknown): boolean {
+  return err instanceof Error && /fantasy-land\/map|reading 'map'/.test(err.message);
+}
+
 export async function fetchAndroidChart(job: ChartJob): Promise<TopChartItem[]> {
   try {
     const collection = (gplay.collection as unknown as Record<string, string>)[ANDROID_COLLECTION[job.chart]];
@@ -113,6 +117,9 @@ export async function fetchAndroidChart(job: ChartJob): Promise<TopChartItem[]> 
     });
     return parseAndroidChart(results);
   } catch (err) {
+    // Google Play does not publish some charts (often Top Paid in small
+    // categories); the scraper then crashes while mapping an empty cluster.
+    if (isMissingAndroidChart(err)) return [];
     throw new RetryableError(`Google Play list: ${err instanceof Error ? err.message : String(err)}`);
   }
 }

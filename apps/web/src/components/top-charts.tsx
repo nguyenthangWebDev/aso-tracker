@@ -124,7 +124,9 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
 
       {items.length === 0 ? (
         <div className="card mt-6 p-12 text-center text-muted">
-          No chart data for this selection yet. Charts are collected once a day.
+          {sel.platform === 'android' && sel.chart === 'paid'
+            ? 'Google Play does not publish a Top Paid chart for this category and country.'
+            : 'No chart data for this selection yet. Charts are collected once a day.'}
         </div>
       ) : (
         <ol className="card mt-6 gap-x-6 p-2 lg:columns-2">

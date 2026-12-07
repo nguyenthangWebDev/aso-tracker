@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHART_CATEGORIES, CHART_COUNTRIES, chartMovement, getChartCategory } from '@aso/shared';
-import { iosChartUrl, parseAndroidChart, parseIosChart, planChartJobs } from '../src/charts';
+import { iosChartUrl, isMissingAndroidChart, parseAndroidChart, parseIosChart, planChartJobs } from '../src/charts';
 import rss from './fixtures/appstore-rss.json';
 import gplay from './fixtures/gplay-search.json';
 
@@ -27,6 +27,11 @@ describe('top charts', () => {
   it('parses Google Play list results', () => {
     expect(parseAndroidChart(gplay).map((i) => i.id)).toEqual(['com.whatsapp', 'org.telegram.messenger', 'org.thoughtcrime.securesms']);
     expect(() => parseAndroidChart(null)).toThrow();
+  });
+
+  it('recognises a chart Google Play does not publish', () => {
+    expect(isMissingAndroidChart(new TypeError("Cannot read properties of undefined (reading 'fantasy-land/map')"))).toBe(true);
+    expect(isMissingAndroidChart(new Error('Error requesting Google Play: 503'))).toBe(false);
   });
 
   it('plans every combination', () => {

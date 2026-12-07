@@ -375,6 +375,10 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 1. [ ] Resend: domain + API key → bật Custom SMTP trong Supabase Auth, sau đó mới đổi được mẫu email
        (gói Free chặn sửa template khi dùng email mặc định). Thêm Site URL / Redirect URL của domain thật.
 2. [ ] GitHub secrets cho job hằng ngày (README bước 3)
+- [x] Cloudflare: tài khoản `6873cba8dd63f1e698c169f9791f4251`, subdomain `toolsdev4.workers.dev`,
+      web sẽ ở `https://aso-tracker.toolsdev4.workers.dev`. Deploy bằng GitHub Actions `deploy.yml` (secret `CLOUDFLARE_API_TOKEN`).
+      Không deploy từ phiên Claude cloud được: proxy ghi đè header Authorization nên bước upload assets (dùng JWT riêng) bị 401.
+      Supabase Site URL đã đổi sang địa chỉ này.
 3. [ ] Deploy Cloudflare, gắn domain, cấu hình Lemon Squeezy test mode (README bước 4–6)
 4. [ ] Thử nâng cấp → webhook trên bản deploy
 5. [ ] Đổi tên sản phẩm (`apps/web/src/lib/site.ts`), email liên hệ, nhờ luật sư xem Privacy/Terms

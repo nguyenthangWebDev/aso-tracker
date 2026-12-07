@@ -371,15 +371,15 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       Lần chạy đầu: 36 nhóm, 48 request, 216 dòng, 0 lỗi, 1,4 phút.
 
 ### ⏭️ Việc tiếp theo
-0. [ ] **Thêm GitHub secrets** `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (= secret key `sb_secret_…`) để job tự chạy mỗi ngày
+0. [x] GitHub secrets `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDFLARE_API_TOKEN` đã thêm; job hằng ngày chạy xanh
 1. [ ] Resend: domain + API key → bật Custom SMTP trong Supabase Auth, sau đó mới đổi được mẫu email
        (gói Free chặn sửa template khi dùng email mặc định). Thêm Site URL / Redirect URL của domain thật.
 2. [ ] GitHub secrets cho job hằng ngày (README bước 3)
 - [x] Cloudflare: tài khoản `6873cba8dd63f1e698c169f9791f4251`, subdomain `toolsdev4.workers.dev`,
       web sẽ ở `https://aso-tracker.toolsdev4.workers.dev`. Deploy bằng GitHub Actions `deploy.yml` (secret `CLOUDFLARE_API_TOKEN`).
       Không deploy từ phiên Claude cloud được: proxy ghi đè header Authorization nên bước upload assets (dùng JWT riêng) bị 401.
-      Supabase Site URL đã đổi sang địa chỉ này.
-3. [ ] Deploy Cloudflare, gắn domain, cấu hình Lemon Squeezy test mode (README bước 4–6)
+      Supabase Site URL đã đổi sang địa chỉ này. **Đã deploy và chạy (07/12/2026)**; secret Worker `SUPABASE_SERVICE_ROLE_KEY` đã đặt.
+3. [ ] Gắn domain riêng, cấu hình Lemon Squeezy test mode + secret `LEMONSQUEEZY_WEBHOOK_SECRET` (README bước 5–6)
 4. [ ] Thử nâng cấp → webhook trên bản deploy
 5. [ ] Đổi tên sản phẩm (`apps/web/src/lib/site.ts`), email liên hệ, nhờ luật sư xem Privacy/Terms
 6. [ ] Mời 10–20 người dùng thử miễn phí

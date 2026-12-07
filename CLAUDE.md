@@ -228,7 +228,7 @@ Vượt mức → chuyển worker lên VPS (code chạy được ngay bằng `np
 | `/login` | Không | Email + checkbox đồng ý Terms/Privacy (bắt buộc) → `signInWithOtp` với `emailRedirectTo: <site>/auth/callback?next=...` |
 | `/auth/callback` | Không | `?code=` → `exchangeCodeForSession`; `?token_hash=&type=` → `verifyOtp`; rồi redirect `next` (chỉ đường dẫn nội bộ) |
 | `/dashboard` | Có | Danh sách app chính; form "Add app"; thanh dùng gói keywords/apps; bật/tắt email cảnh báo |
-| `/apps/[id]` | Có | Biểu đồ (từ khóa chọn qua `?k=`, khoảng `?r=30|90`), bảng từ khóa (rank, ▲▼, rank đối thủ, xóa), form thêm từ khóa (mỗi dòng 1 từ) + country, danh sách/ thêm/ xóa đối thủ, xóa app |
+| `/apps/[id]` | Có | Từ khóa sắp theo hạng tốt nhất của app chính (chưa có hạng / chưa tra ở cuối); biểu đồ (từ khóa chọn qua `?k=`, khoảng `?r=30|90`), bảng từ khóa (rank, ▲▼, rank đối thủ, xóa), form thêm từ khóa (mỗi dòng 1 từ) + country, danh sách/ thêm/ xóa đối thủ, xóa app |
 | `/billing` | Có | Gói hiện tại, ngày gia hạn/hết hạn, nút nâng cấp → checkout Lemon Squeezy kèm `checkout[custom][user_id]` và `checkout[email]`; Pro → link customer portal |
 | `/privacy`, `/terms` | Không | Bản mẫu |
 | `/api/webhooks/lemonsqueezy` | Không (xác thực HMAC) | Xem mục 10 |
@@ -363,7 +363,12 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       → thêm từ khóa/đối thủ (chặn đối thủ khác store) → worker ghi 13 dòng rank, điền developer Android, chạy lại không tốn request
       → bảng ▲▼/new và biểu đồ hiển thị đúng. Đã xóa user test, DB sạch.
 
+- [x] Dữ liệu thật (07/12/2026): tài khoản `toolsdev4@gmail.com` (gói pro, đặt tay), app demo **HabitKit**
+      (iOS `6443918070`, Android `com.roehl.habitkit`) + 5 đối thủ mỗi store, 18 từ khóa/store (15 US + 3 VN).
+      Lần chạy đầu: 36 nhóm, 48 request, 216 dòng, 0 lỗi, 1,4 phút.
+
 ### ⏭️ Việc tiếp theo
+0. [ ] **Thêm GitHub secrets** `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` để job tự chạy mỗi ngày
 1. [ ] Resend: domain + API key → bật Custom SMTP trong Supabase Auth, sau đó mới đổi được mẫu email
        (gói Free chặn sửa template khi dùng email mặc định). Thêm Site URL / Redirect URL của domain thật.
 2. [ ] GitHub secrets cho job hằng ngày (README bước 3)

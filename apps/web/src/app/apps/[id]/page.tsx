@@ -39,7 +39,7 @@ export default async function AppPage({
   const { data: app } = await supabase.from('apps').select('*').eq('id', id).is('parent_app_id', null).maybeSingle();
   if (!app) notFound();
 
-  const [compsRes, keywords, summary] = await Promise.all([
+  const [compsRes, keywordRows, summary] = await Promise.all([
     supabase.from('apps').select('*').eq('parent_app_id', id).order('created_at'),
     fetchAllPages((from, to) =>
       supabase.from('keywords').select('*').eq('app_id', id).order('created_at').order('id').range(from, to),
@@ -52,6 +52,14 @@ export default async function AppPage({
   const appName = (a: AppRow) => a.name ?? a.store_id;
 
   const byPair = new Map(summary.map((s) => [`${s.keyword_id}:${s.app_id}`, s]));
+  // Best rank of the main app first, then unranked, then not yet checked; ties by term.
+  const sortRank = (kid: string) => {
+    const r = byPair.get(`${kid}:${id}`);
+    return r ? (r.latest_rank ?? 100_000) : 200_000;
+  };
+  const keywords = [...keywordRows].sort(
+    (a, b) => sortRank(a.id) - sortRank(b.id) || a.term.localeCompare(b.term) || a.country.localeCompare(b.country),
+  );
   const topN = app.platform === 'ios' ? 200 : 250;
 
   // Chart: selected keyword + range
@@ -179,12 +187,12 @@ export default async function AppPage({
                         const isSelected = selected?.id === k.id;
                         return (
                           <tr key={k.id} className={`border-t border-border ${isSelected ? 'bg-surface-2/60' : 'hover:bg-surface-2/30'}`}>
-                            <td className="px-5 py-2.5">
+                            <td className="whitespace-nowrap px-5 py-2.5">
                               <Link href={link(k.id)} className="hover:text-accent">{k.term}</Link>
                               {sameCountry && <span className="ml-2 text-xs text-faint">{k.country.toUpperCase()}</span>}
                             </td>
                             {!sameCountry && (
-                              <td className="px-2 py-2.5 text-muted">{countryFlag(k.country)} {k.country.toUpperCase()}</td>
+                              <td className="whitespace-nowrap px-2 py-2.5 text-muted">{countryFlag(k.country)} {k.country.toUpperCase()}</td>
                             )}
                             <td className="px-2 py-2.5 text-right">
                               <RankCell row={mine} topN={topN} strong />

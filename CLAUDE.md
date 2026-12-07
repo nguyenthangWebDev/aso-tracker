@@ -261,6 +261,9 @@ Ngày không có trong top → đứt đoạn. Có legend + tooltip. Ngày có h
 - **Form**: server action + `useActionState` (`components/forms.tsx`), không cần API route riêng.
 - **Chạy Node trong môi trường có proxy** (vd phiên Claude Code cloud): `fetch` của Node không đọc `HTTPS_PROXY`,
   cần `NODE_USE_ENV_PROXY=1` (Node ≥ 22.21) cho worker / `next dev`. Máy bình thường và GitHub Actions không cần.
+- **Dùng API key mới của Supabase**: publishable `sb_publishable_…` (đặt vào `NEXT_PUBLIC_SUPABASE_ANON_KEY`) và
+  secret `sb_secret_…` (đặt vào `SUPABASE_SERVICE_ROLE_KEY`); tên biến giữ nguyên. Key legacy JWT bị bỏ đầu 2027.
+  Đã kiểm chứng worker + web (đăng nhập, đọc qua RLS) chạy với key mới.
 - **Supabase Free tự tạm dừng project sau ~1 tuần không hoạt động**; job hằng ngày giữ project hoạt động.
 - **Đã kiểm chứng:** `next build` và `opennextjs-cloudflare build` chạy được; chạy thử bằng `wrangler dev`
   (landing, login, redirect route bảo vệ, webhook 401/200).
@@ -368,7 +371,7 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       Lần chạy đầu: 36 nhóm, 48 request, 216 dòng, 0 lỗi, 1,4 phút.
 
 ### ⏭️ Việc tiếp theo
-0. [ ] **Thêm GitHub secrets** `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` để job tự chạy mỗi ngày
+0. [ ] **Thêm GitHub secrets** `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (= secret key `sb_secret_…`) để job tự chạy mỗi ngày
 1. [ ] Resend: domain + API key → bật Custom SMTP trong Supabase Auth, sau đó mới đổi được mẫu email
        (gói Free chặn sửa template khi dùng email mặc định). Thêm Site URL / Redirect URL của domain thật.
 2. [ ] GitHub secrets cho job hằng ngày (README bước 3)

@@ -82,7 +82,9 @@ npm run check -w @aso/worker -- android "photo editor" us com.example.app
    {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email
    ```
    để link đăng nhập mở được trên thiết bị khác (vd đăng ký trên máy tính, bấm link trên điện thoại).
-6. **Project Settings → API**: lấy `Project URL`, `anon` key, `service_role` key.
+6. **Project Settings → API Keys**: lấy **Publishable key** (`sb_publishable_…`) và **Secret key** (`sb_secret_…`).
+   Dùng key mới, không dùng legacy `anon` / `service_role` (Supabase bỏ key legacy vào đầu 2027).
+   Biến môi trường vẫn giữ tên cũ: `NEXT_PUBLIC_SUPABASE_ANON_KEY` = publishable key, `SUPABASE_SERVICE_ROLE_KEY` = secret key.
 
 ### Bước 2 — Resend (email)
 
@@ -97,7 +99,7 @@ Repo → **Settings → Secrets and variables → Actions**:
 | Loại | Tên | Giá trị |
 |---|---|---|
 | Secret | `NEXT_PUBLIC_SUPABASE_URL` | Project URL của Supabase |
-| Secret | `SUPABASE_SERVICE_ROLE_KEY` | service_role key |
+| Secret | `SUPABASE_SERVICE_ROLE_KEY` | Secret key `sb_secret_…` |
 | Secret | `RESEND_API_KEY` | Resend API key |
 | Secret | `ALERT_FROM_EMAIL` | `ASO Tracker <alerts@yourdomain.com>` |
 | Variable | `NEXT_PUBLIC_SITE_URL` | `https://yourdomain.com` |

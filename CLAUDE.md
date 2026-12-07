@@ -390,6 +390,8 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       (iOS `6443918070`, Android `com.roehl.habitkit`) + 5 đối thủ mỗi store, 18 từ khóa/store (15 US + 3 VN).
       Lần chạy đầu: 36 nhóm, 48 request, 216 dòng, 0 lỗi, 1,4 phút.
 
+- [x] Đăng nhập Google: Google Cloud project `aso-tracker` (OAuth client Web, redirect `https://tnlwgdnmcjpojxppqbcy.supabase.co/auth/v1/callback`),
+      provider Google bật trong Supabase, `NEXT_PUBLIC_AUTH_GOOGLE: '1'` trong `deploy.yml` (07/12/2026)
 - [x] Top charts trên trang chủ (theo store / quốc gia / danh mục / Free-Paid-Grossing) + job hằng ngày (07/12/2026)
 
 ### ⏭️ Việc tiếp theo

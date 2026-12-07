@@ -147,9 +147,10 @@ Thử trên runtime Workers ở local trước khi deploy (cần `apps/web/.dev.
 npm run preview -w @aso/web
 ```
 
-**Tự deploy khi push (tùy chọn):** Cloudflare dashboard → Workers → `aso-tracker` → Settings → Builds → kết nối repo GitHub;
-Root directory `apps/web`, Build command `npx opennextjs-cloudflare build`, Deploy command `npx opennextjs-cloudflare deploy`;
-thêm 4 biến `NEXT_PUBLIC_*` ở mục **Build variables**.
+**Cách dễ nhất — Cloudflare tự build từ GitHub (không cần token):** Cloudflare dashboard → **Workers & Pages → Create → Import a repository**
+→ chọn `aso-tracker`. Project name `aso-tracker`; Root directory `/`; Build command `npm run cf:build`;
+Deploy command `npm run cf:deploy`; thêm các biến `NEXT_PUBLIC_*` ở **Build variables**. Sau đó Settings → Variables and Secrets
+thêm secret `SUPABASE_SERVICE_ROLE_KEY`, `LEMONSQUEEZY_WEBHOOK_SECRET`. Mỗi lần push `main` sẽ tự deploy.
 
 ### Bước 5 — Tên miền
 

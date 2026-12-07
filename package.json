@@ -16,6 +16,8 @@
     "deploy": "npm run deploy -w @aso/web",
     "worker": "npm run start -w @aso/worker",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "cf:build": "npm run cf:build -w @aso/web",
+    "cf:deploy": "npm run cf:deploy -w @aso/web"
   }
 }

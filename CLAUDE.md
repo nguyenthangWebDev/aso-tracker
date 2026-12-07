@@ -220,11 +220,25 @@ Vượt mức → chuyển worker lên VPS (code chạy được ngay bằng `np
 
 ---
 
+## 7b. Top charts (trang chủ, công khai)
+
+- Bảng `top_charts` (migration `0002_top_charts.sql`): 1 dòng / (platform, country, category, chart, ngày),
+  cột `items` jsonb = top 100 `{id, name, developer, icon}` theo thứ tự. Ai cũng đọc được (RLS select `true`); chỉ service role ghi.
+- Cấu hình chung `packages/shared/src/charts.ts`: 8 quốc gia (`CHART_COUNTRIES`), 12 danh mục (`CHART_CATEGORIES`,
+  map genre iOS ↔ category Android), 3 loại (free/paid/grossing), giữ `CHART_RETENTION_DAYS = 3` ngày (đủ cho ▲▼).
+- Job riêng `worker/src/charts-job.ts` (`npm run charts -w @aso/worker`), workflow `top-charts.yml` 02:30 UTC.
+  iOS: RSS `https://itunes.apple.com/{cc}/rss/top{free|paid|grossing}applications/limit=100[/genre=ID]/json`;
+  Android: `gplay.list({ collection, category, country, num: 100 })`. Cùng rate limit / retry như rank check.
+  576 bảng/ngày (~11 KB mỗi bảng → ~20 MB với 3 ngày). Chạy ~20 phút/ngày → để ý quota phút GitHub Actions nếu repo private.
+- Web: `components/top-charts.tsx` đọc bằng anon client (`lib/supabase/public.ts`), lọc qua URL
+  `/?store=&country=&cat=&chart=&all=1#top-charts`; mặc định top 20, "Show all" ra 100; ▲▼/NEW so với ngày trước;
+  nút **Track** → `/dashboard?add=<link store>` (điền sẵn form Add app, qua đăng nhập nếu cần).
+
 ## 8. Web app — màn hình & hành vi
 
 | Route | Cần đăng nhập | Nội dung |
 |---|---|---|
-| `/` | Không | Landing: tiêu đề, tính năng, bảng mẫu (ghi rõ "sample data"), bảng giá lấy từ `PLANS` |
+| `/` | Không | Landing: header dính, hero + bảng mẫu (ghi rõ "sample data"), **Top charts** (mục 7b), tính năng, bảng giá từ `PLANS`; đã đăng nhập thì nút thành "Open dashboard" |
 | `/login` | Không | Email + checkbox đồng ý Terms/Privacy (bắt buộc) → `signInWithOtp` với `emailRedirectTo: <site>/auth/callback?next=...` |
 | `/auth/callback` | Không | `?code=` → `exchangeCodeForSession`; `?token_hash=&type=` → `verifyOtp`; rồi redirect `next` (chỉ đường dẫn nội bộ) |
 | `/dashboard` | Có | Danh sách app chính; form "Add app"; thanh dùng gói keywords/apps; bật/tắt email cảnh báo |
@@ -369,6 +383,8 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - [x] Dữ liệu thật (07/12/2026): tài khoản `toolsdev4@gmail.com` (gói pro, đặt tay), app demo **HabitKit**
       (iOS `6443918070`, Android `com.roehl.habitkit`) + 5 đối thủ mỗi store, 18 từ khóa/store (15 US + 3 VN).
       Lần chạy đầu: 36 nhóm, 48 request, 216 dòng, 0 lỗi, 1,4 phút.
+
+- [x] Top charts trên trang chủ (theo store / quốc gia / danh mục / Free-Paid-Grossing) + job hằng ngày (07/12/2026)
 
 ### ⏭️ Việc tiếp theo
 0. [x] GitHub secrets `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDFLARE_API_TOKEN` đã thêm; job hằng ngày chạy xanh

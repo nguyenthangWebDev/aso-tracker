@@ -2,6 +2,18 @@ import Link from 'next/link';
 import { PLANS } from '@aso/shared';
 import { Logo } from '@/components/logo';
 import { SITE_NAME } from '@/lib/site';
+import { TopCharts } from '@/components/top-charts';
+import { parseChartSelection } from '@/lib/top-charts';
+import { createClient } from '@/lib/supabase/server';
+
+async function isSignedIn(): Promise<boolean> {
+  try {
+    const { data } = await (await createClient()).auth.getUser();
+    return Boolean(data.user);
+  } catch {
+    return false;
+  }
+}
 
 const FEATURES = [
   {
@@ -22,45 +34,70 @@ const FEATURES = [
   },
 ];
 
-export default function Landing() {
+export default async function Landing({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sel = parseChartSelection(await searchParams);
+  const signedIn = await isSignedIn();
   return (
     <>
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Logo /> {SITE_NAME}
-        </Link>
-        <nav className="flex items-center gap-5 text-sm">
-          <Link href="#pricing" className="text-muted hover:text-text">Pricing</Link>
-          <Link href="/login" className="text-muted hover:text-text">Sign in</Link>
-          <Link href="/login" className="btn-primary">Start free</Link>
-        </nav>
+      <header className="sticky top-0 z-20 border-b border-border/60 bg-bg/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+          <Link href="/" className="flex items-center gap-2 font-semibold">
+            <Logo /> {SITE_NAME}
+          </Link>
+          <nav className="flex items-center gap-5 text-sm">
+            <Link href="#top-charts" className="hidden text-muted hover:text-text sm:inline">Top charts</Link>
+            <Link href="#features" className="hidden text-muted hover:text-text sm:inline">Features</Link>
+            <Link href="#pricing" className="hidden text-muted hover:text-text sm:inline">Pricing</Link>
+            {signedIn ? (
+              <Link href="/dashboard" className="btn-primary py-1.5">Open dashboard</Link>
+            ) : (
+              <>
+                <Link href="/login" className="text-muted hover:text-text">Sign in</Link>
+                <Link href="/login" className="btn-primary py-1.5">Start free</Link>
+              </>
+            )}
+          </nav>
+        </div>
       </header>
 
       <main>
-        <section className="mx-auto max-w-4xl px-6 pt-20 pb-16 text-center">
-          <p className="mb-4 inline-block rounded-full border border-border px-3 py-1 text-xs text-muted">
-            For indie developers and small studios
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-            Know where your app ranks.
-            <br />
-            <span className="text-accent">Every keyword, every day.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
-            Track keyword rankings for your apps and your competitors on the App Store and Google Play.
-            See the trend, spot the drop, and get an email the morning it happens.
-          </p>
-          <div className="mt-10 flex justify-center gap-3">
-            <Link href="/login" className="btn-primary px-6 py-3 text-base">Start free — no card</Link>
-            <Link href="#pricing" className="btn-ghost px-6 py-3 text-base">See pricing</Link>
+        <section className="relative overflow-hidden border-b border-border/60">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-40 h-80 bg-[radial-gradient(ellipse_at_center,rgba(51,140,237,0.18),transparent_65%)]"
+          />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <p className="mb-4 inline-block rounded-full border border-border px-3 py-1 text-xs text-muted">
+                App Store &amp; Google Play keyword tracking
+              </p>
+              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                Know where your app ranks.
+                <br />
+                <span className="text-accent">Every keyword, every day.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-muted">
+                Track your keyword rankings and your competitors&apos; in 48 countries. See the trend, spot the drop, and get an
+                email the morning it happens.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-6 py-3 text-base">
+                  {signedIn ? 'Open dashboard' : 'Start free — no card'}
+                </Link>
+                <Link href="#top-charts" className="btn-ghost px-6 py-3 text-base">Browse top charts</Link>
+              </div>
+            </div>
+            <RankPreview />
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-6 pb-12">
-          <RankPreview />
-        </section>
+        <TopCharts sel={sel} />
 
-        <section className="mx-auto grid max-w-6xl gap-4 px-6 py-16 sm:grid-cols-2">
+        <section id="features" className="mx-auto grid max-w-6xl scroll-mt-16 gap-4 px-6 py-16 sm:grid-cols-2">
           {FEATURES.map((f) => (
             <div key={f.title} className="card p-6">
               <h3 className="font-semibold">{f.title}</h3>
@@ -109,9 +146,10 @@ function RankPreview() {
     { term: 'daily planner', cc: 'US', rank: 11, delta: -2, comp: [5, null] },
     { term: 'routine app', cc: 'GB', rank: 2, delta: 0, comp: [9, 31] },
     { term: 'goal tracker', cc: 'DE', rank: 38, delta: 14, comp: [22, 64] },
+    { term: 'streak app', cc: 'US', rank: 7, delta: 5, comp: [3, 18] },
   ];
   return (
-    <div className="card overflow-hidden">
+    <div className="card overflow-hidden shadow-2xl shadow-black/40">
       <div className="flex items-center justify-between border-b border-border px-5 py-3 text-xs text-faint">
         <span>Example dashboard — sample data</span>
         <span>Updated daily</span>
@@ -120,18 +158,18 @@ function RankPreview() {
         <thead className="text-left text-xs text-muted">
           <tr>
             <th className="px-5 py-3 font-medium">Keyword</th>
-            <th className="px-3 py-3 font-medium">Country</th>
+            <th className="hidden px-3 py-3 font-medium sm:table-cell">Country</th>
             <th className="px-3 py-3 text-right font-medium">Your app</th>
             <th className="px-3 py-3 text-right font-medium">Change</th>
-            <th className="px-3 py-3 text-right font-medium">Competitor A</th>
-            <th className="px-5 py-3 text-right font-medium">Competitor B</th>
+            <th className="px-3 py-3 text-right font-medium">Rival A</th>
+            <th className="px-5 py-3 text-right font-medium">Rival B</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.term} className="border-t border-border">
               <td className="px-5 py-3">{r.term}</td>
-              <td className="px-3 py-3 text-muted">{r.cc}</td>
+              <td className="hidden px-3 py-3 text-muted sm:table-cell">{r.cc}</td>
               <td className="px-3 py-3 text-right font-semibold tabular-nums">#{r.rank}</td>
               <td className={`px-3 py-3 text-right tabular-nums ${r.delta > 0 ? 'text-up' : r.delta < 0 ? 'text-down' : 'text-faint'}`}>
                 {r.delta > 0 ? `▲ ${r.delta}` : r.delta < 0 ? `▼ ${-r.delta}` : '–'}

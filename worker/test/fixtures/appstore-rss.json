@@ -1,0 +1,5 @@
+{"feed":{"title":{"label":"iTunes Store: Top Free Applications in Productivity"},"entry":[
+ {"im:name":{"label":"ChatGPT"},"im:image":[{"label":"https://x/53.png"},{"label":"https://x/75.png"},{"label":"https://x/100.png"}],"im:artist":{"label":"OpenAI OpCo, LLC"},"id":{"label":"https://apps.apple.com/us/app/chatgpt/id6448311069","attributes":{"im:id":"6448311069"}}},
+ {"im:name":{"label":"Gmail - Email by Google"},"im:image":[{"label":"https://x/g100.png"}],"im:artist":{"label":"Google"},"id":{"attributes":{"im:id":"422689480"}}},
+ {"im:name":{"label":"Broken entry"}}
+]}}

@@ -60,6 +60,17 @@ export type RankSummaryRow = {
   prev_on: string | null;
 }
 
+export type TopChartRow = {
+  id: number;
+  platform: PlatformValue;
+  country: string;
+  category: string;
+  chart: 'free' | 'paid' | 'grossing';
+  checked_on: string;
+  items: Array<{ id: string; name: string; developer: string | null; icon: string | null }>;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -120,6 +131,12 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      top_charts: {
+        Row: TopChartRow;
+        Insert: Omit<TopChartRow, 'id' | 'created_at' | 'checked_on'> & { checked_on?: string };
+        Update: Partial<Omit<TopChartRow, 'id'>>;
+        Relationships: [];
       };
     };
     Views: { [_ in never]: never };

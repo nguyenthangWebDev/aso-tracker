@@ -14,6 +14,7 @@ export function AppHeader({ email, planName }: { email: string; planName: string
           </Link>
           <nav className="hidden gap-5 text-sm text-muted sm:flex">
             <Link href="/dashboard" className="hover:text-text">Apps</Link>
+            <Link href="/#top-charts" className="hover:text-text">Top charts</Link>
             <Link href="/billing" className="hover:text-text">Billing</Link>
           </nav>
         </div>

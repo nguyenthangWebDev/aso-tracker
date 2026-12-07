@@ -10,7 +10,12 @@ import { addApp, setAlerts } from './actions';
 
 export const metadata: Metadata = { title: 'Your apps' };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
+  const { add } = await searchParams;
   const { supabase, user, profile, plan } = await requireUserWithPlan();
 
   const [{ data: apps, error }, { count: keywordCount }] = await Promise.all([
@@ -41,6 +46,8 @@ export default async function DashboardPage() {
                   id="url"
                   name="url"
                   required
+                  defaultValue={typeof add === 'string' ? add.slice(0, 300) : undefined}
+                  autoFocus={Boolean(add)}
                   placeholder="https://apps.apple.com/us/app/…/id123456789  or  https://play.google.com/store/apps/details?id=com.example"
                   className="input"
                 />

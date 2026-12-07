@@ -46,6 +46,33 @@ function RankTooltip({ active, payload, label, series }: TooltipContentProps<num
   );
 }
 
+/**
+ * A line can't draw a day that has no ranked neighbours, so such days would be
+ * invisible. Draw a marker only for those isolated points.
+ */
+function IsolatedDot({
+  cx,
+  cy,
+  index,
+  data,
+  seriesId,
+  color,
+}: {
+  cx?: number;
+  cy?: number;
+  index?: number;
+  data: ChartPoint[];
+  seriesId: string;
+  color: string;
+}) {
+  const i = index ?? -1;
+  const ranked = (j: number) => typeof data[j]?.[seriesId] === 'number';
+  if (cx == null || cy == null || !ranked(i) || ranked(i - 1) || ranked(i + 1)) {
+    return <g key={`${seriesId}-${i}`} />;
+  }
+  return <circle key={`${seriesId}-${i}`} cx={cx} cy={cy} r={4} fill={color} stroke="#18181b" strokeWidth={2} />;
+}
+
 export function RankChart({ series, data, notRankedLabel }: { series: ChartSeries[]; data: ChartPoint[]; notRankedLabel: string }) {
   const hasAny = data.some((p) => series.some((s) => typeof p[s.id] === 'number'));
   return (
@@ -97,7 +124,9 @@ export function RankChart({ series, data, notRankedLabel }: { series: ChartSerie
                   name={s.name}
                   stroke={s.color}
                   strokeWidth={i === 0 ? 2.5 : 2}
-                  dot={false}
+                  dot={(props: { cx?: number; cy?: number; index?: number }) => (
+                    <IsolatedDot cx={props.cx} cy={props.cy} index={props.index} data={data} seriesId={s.id} color={s.color} />
+                  )}
                   activeDot={{ r: 4, strokeWidth: 2, stroke: '#18181b' }}
                   connectNulls={false}
                   isAnimationActive={false}

@@ -241,7 +241,7 @@ Worker cũng áp giới hạn (mục 7) nên lách web cũng không được tra
 
 **Biểu đồ:** trục Y đảo ngược (hạng 1 ở trên), mỗi app 1 màu cố định theo thứ tự (app chính trước, đối thủ theo ngày thêm) —
 bảng màu đã kiểm tra an toàn cho người mù màu trên nền tối (`lib/format.ts` `SERIES_COLORS`; tối đa 6 đường).
-Ngày không có trong top → đứt đoạn. Có legend + tooltip.
+Ngày không có trong top → đứt đoạn. Có legend + tooltip. Ngày có hạng nhưng hai ngày bên cạnh không có → vẽ chấm (đường không vẽ được điểm lẻ).
 
 ---
 
@@ -259,6 +259,9 @@ Ngày không có trong top → đứt đoạn. Có legend + tooltip.
 - **Kiểu DB viết tay** thay vì `supabase gen types` (chưa có project thật lúc viết). Dùng `type` (không phải `interface`)
   cho Row vì supabase-js yêu cầu `Record<string, unknown>`.
 - **Form**: server action + `useActionState` (`components/forms.tsx`), không cần API route riêng.
+- **Chạy Node trong môi trường có proxy** (vd phiên Claude Code cloud): `fetch` của Node không đọc `HTTPS_PROXY`,
+  cần `NODE_USE_ENV_PROXY=1` (Node ≥ 22.21) cho worker / `next dev`. Máy bình thường và GitHub Actions không cần.
+- **Supabase Free tự tạm dừng project sau ~1 tuần không hoạt động**; job hằng ngày giữ project hoạt động.
 - **Đã kiểm chứng:** `next build` và `opennextjs-cloudflare build` chạy được; chạy thử bằng `wrangler dev`
   (landing, login, redirect route bảo vệ, webhook 401/200).
 
@@ -353,12 +356,19 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - [x] 12. Landing page, Privacy Policy, Terms (bản mẫu)
 - [x] 13. `README.md`: hướng dẫn deploy từng bước
 
+- [x] Supabase project thật: **`aso-tracker`**, ref `tnlwgdnmcjpojxppqbcy`, region `ap-southeast-1` (Singapore),
+      URL `https://tnlwgdnmcjpojxppqbcy.supabase.co`. Đã chạy `0001_init.sql`; Auth: Site URL `http://localhost:3000`,
+      Redirect URLs `http://localhost:3000/**`, `http://127.0.0.1:8787/**`, `https://*.workers.dev/**`.
+- [x] Test end-to-end với Supabase thật + store thật (07/12/2026): đăng nhập (token_hash) → thêm app iOS + Android qua UI
+      → thêm từ khóa/đối thủ (chặn đối thủ khác store) → worker ghi 13 dòng rank, điền developer Android, chạy lại không tốn request
+      → bảng ▲▼/new và biểu đồ hiển thị đúng. Đã xóa user test, DB sạch.
+
 ### ⏭️ Việc tiếp theo
-1. [ ] Tạo project Supabase thật, chạy migration, cấu hình Auth + SMTP Resend (README bước 1–2)
-2. [ ] Chạy worker local với 2–3 từ khóa thật, **so tay với App Store / Google Play** (`npm run check`)
-       — chưa làm được vì môi trường phát triển chặn itunes.apple.com / play.google.com
-3. [ ] Deploy Cloudflare, gắn domain, cấu hình Lemon Squeezy test mode (README bước 3–6)
-4. [ ] Thử trọn luồng: đăng ký → thêm app → thêm từ khóa → chạy job → xem bảng/biểu đồ → nâng cấp → webhook
+1. [ ] Resend: domain + API key → bật Custom SMTP trong Supabase Auth, sau đó mới đổi được mẫu email
+       (gói Free chặn sửa template khi dùng email mặc định). Thêm Site URL / Redirect URL của domain thật.
+2. [ ] GitHub secrets cho job hằng ngày (README bước 3)
+3. [ ] Deploy Cloudflare, gắn domain, cấu hình Lemon Squeezy test mode (README bước 4–6)
+4. [ ] Thử nâng cấp → webhook trên bản deploy
 5. [ ] Đổi tên sản phẩm (`apps/web/src/lib/site.ts`), email liên hệ, nhờ luật sư xem Privacy/Terms
 6. [ ] Mời 10–20 người dùng thử miễn phí
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PLANS } from '@aso/shared';
+import { BETA, PLANS } from '@aso/shared';
 import { Logo } from '@/components/logo';
 import { SITE_NAME } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
@@ -51,7 +51,7 @@ export default async function Landing({
           <nav className="flex items-center gap-5 text-sm">
             <Link href="#top-charts" className="hidden text-muted hover:text-text sm:inline">Top charts</Link>
             <Link href="#features" className="hidden text-muted hover:text-text sm:inline">Features</Link>
-            <Link href="#pricing" className="hidden text-muted hover:text-text sm:inline">Pricing</Link>
+            <Link href="#pricing" className="hidden text-muted hover:text-text sm:inline">{BETA ? 'Free beta' : 'Pricing'}</Link>
             {signedIn ? (
               <Link href="/dashboard" className="btn-primary py-1.5">Open dashboard</Link>
             ) : (
@@ -73,7 +73,7 @@ export default async function Landing({
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-4 inline-block rounded-full border border-border px-3 py-1 text-xs text-muted">
-                App Store &amp; Google Play keyword tracking
+                {BETA ? 'Free public beta · App Store & Google Play' : 'App Store & Google Play keyword tracking'}
               </p>
               <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
                 Know where your app ranks.
@@ -86,7 +86,7 @@ export default async function Landing({
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-6 py-3 text-base">
-                  {signedIn ? 'Open dashboard' : 'Start free — no card'}
+                  {signedIn ? 'Open dashboard' : BETA ? 'Start free — beta' : 'Start free — no card'}
                 </Link>
                 <Link href="#top-charts" className="btn-ghost px-6 py-3 text-base">Browse top charts</Link>
               </div>
@@ -106,6 +106,29 @@ export default async function Landing({
           ))}
         </section>
 
+        {BETA ? (
+          <section id="pricing" className="mx-auto max-w-3xl scroll-mt-16 px-6 py-16 text-center">
+            <h2 className="text-3xl font-semibold">Free during the public beta</h2>
+            <p className="mt-3 text-muted">No card, no trial clock. Sign in and start tracking today.</p>
+            <div className="card mx-auto mt-10 max-w-md border-accent p-8 text-left">
+              <p>
+                <span className="text-4xl font-semibold">$0</span>
+                <span className="text-muted"> while in beta</span>
+              </p>
+              <ul className="mt-6 space-y-2 text-sm text-muted">
+                {PLANS.free.features.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span className="text-up" aria-hidden="true">✓</span> {f}
+                  </li>
+                ))}
+              </ul>
+              <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary mt-8 w-full">
+                {signedIn ? 'Open dashboard' : 'Start tracking — free'}
+              </Link>
+            </div>
+            <p className="mt-6 text-xs text-faint">We&apos;ll give plenty of notice before any paid plans, and beta users keep a discount.</p>
+          </section>
+        ) : (
         <section id="pricing" className="mx-auto max-w-4xl scroll-mt-16 px-6 py-16">
           <h2 className="text-center text-3xl font-semibold">Simple pricing</h2>
           <p className="mt-3 text-center text-muted">Priced by how many keywords you track. Cancel anytime.</p>
@@ -134,6 +157,7 @@ export default async function Landing({
             Prices in USD. Taxes handled by our payment provider, Lemon Squeezy.
           </p>
         </section>
+        )}
       </main>
     </>
   );

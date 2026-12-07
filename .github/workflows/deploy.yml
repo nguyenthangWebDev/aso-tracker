@@ -27,6 +27,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_PUIsFMePtbpX5NHkpPhFPw_kj0yG5Ds
       NEXT_PUBLIC_SITE_URL: https://aso-tracker.toolsdev4.workers.dev
       NEXT_PUBLIC_LS_CHECKOUT_URL: ${{ vars.NEXT_PUBLIC_LS_CHECKOUT_URL }}
+      NEXT_PUBLIC_AUTH_GOOGLE: '0' # set to '1' once the Google provider is enabled in Supabase
       NEXT_TELEMETRY_DISABLED: '1'
       CLOUDFLARE_ACCOUNT_ID: 6873cba8dd63f1e698c169f9791f4251
     steps:

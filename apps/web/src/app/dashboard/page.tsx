@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { countryFlag } from '@aso/shared';
+import { canUpgrade, countryFlag } from '@aso/shared';
 import { requireUserWithPlan } from '@/lib/auth';
 import { AppHeader } from '@/components/app-header';
 import { AppIcon, PlatformBadge } from '@/components/app-icon';
@@ -97,7 +97,7 @@ export default async function DashboardPage({
             <div className="card space-y-4 p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">{plan.name} plan</h2>
-                {plan.id === 'free' && (
+                {canUpgrade(plan) && (
                   <Link href="/billing" className="text-sm text-accent hover:underline">Upgrade</Link>
                 )}
               </div>

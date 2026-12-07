@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { PLANS } from '@aso/shared';
+import { BETA, PLANS } from '@aso/shared';
 import { requireUserWithPlan } from '@/lib/auth';
 import { checkoutUrl } from '@/lib/lemonsqueezy';
 import { AppHeader } from '@/components/app-header';
@@ -56,7 +56,17 @@ export default async function BillingPage() {
           )}
         </section>
 
-        {plan.id === 'free' && (
+        {BETA && plan.id === 'free' && (
+          <section className="card mt-6 border-accent p-6">
+            <h2 className="text-lg font-semibold">Free during the public beta 🎉</h2>
+            <p className="mt-2 text-sm text-muted">
+              Everything is free while we&apos;re in beta — no card needed. We&apos;ll email you well before any paid plans start,
+              and early users will keep a discount.
+            </p>
+          </section>
+        )}
+
+        {!BETA && plan.id === 'free' && (
           <section className="card mt-6 border-accent p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-semibold">Upgrade to {pro.name}</h2>

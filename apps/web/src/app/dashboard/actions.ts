@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { isSupportedCountry, parseStoreInput } from '@aso/shared';
+import { canUpgrade, isSupportedCountry, parseStoreInput } from '@aso/shared';
 import { requireUser, requireUserWithPlan } from '@/lib/auth';
 import { lookupApp } from '@/lib/store-lookup';
 import { fail, success, type ActionState } from '@/lib/action-state';
@@ -21,7 +21,7 @@ export async function addApp(_prev: ActionState, formData: FormData): Promise<Ac
     .is('parent_app_id', null);
   if (countError) return fail('Something went wrong. Please try again.');
   if ((count ?? 0) >= plan.maxApps) {
-    return fail(`The ${plan.name} plan includes ${plan.maxApps} app${plan.maxApps === 1 ? '' : 's'}.`, plan.id === 'free');
+    return fail(`The ${plan.name} plan includes ${plan.maxApps} app${plan.maxApps === 1 ? '' : 's'}.`, canUpgrade(plan));
   }
 
   const country = isSupportedCountry(parsed.country) ? parsed.country : 'us';

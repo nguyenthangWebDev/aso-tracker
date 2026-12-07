@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PLANS } from '@aso/shared';
 import { applyPlanLimits, buildGroups, computeRankings, type AppLite, type KeywordLite, type ProfileLite } from '../src/tracking';
 
 const t = (n: number) => `2026-01-${String(n).padStart(2, '0')}T00:00:00Z`;
@@ -29,26 +30,32 @@ const profiles: ProfileLite[] = [
 
 describe('applyPlanLimits', () => {
   it('keeps only the oldest items allowed by the plan', () => {
-    const apps = [
-      app('a1', 'u1', { created_at: t(1) }),
-      app('a2', 'u1', { created_at: t(2) }), // over free limit (1 app)
-      app('c1', 'u1', { parent_app_id: 'a1', created_at: t(1) }),
-      app('c2', 'u1', { parent_app_id: 'a1', created_at: t(2) }),
-      app('c3', 'u1', { parent_app_id: 'a1', created_at: t(3) }), // over 2 competitors
-    ];
-    const keywords = Array.from({ length: 12 }, (_, i) => kw(`k${i}`, 'u1', 'a1', `term ${i}`, 'us', i + 1));
-    keywords.push(kw('kx', 'u1', 'a2', 'other app'));
+    const free = PLANS.free;
+    const apps: AppLite[] = [];
+    for (let i = 0; i <= free.maxApps; i++) apps.push(app(`a${i}`, 'u1', { created_at: t(i + 1) })); // one too many
+    for (let i = 0; i <= free.maxCompetitorsPerApp; i++)
+      apps.push(app(`c${i}`, 'u1', { parent_app_id: 'a0', created_at: t(i + 1) })); // one too many
+    const keywords = Array.from({ length: free.maxKeywords + 2 }, (_, i) => kw(`k${i}`, 'u1', 'a0', `term ${i}`, 'us', (i % 28) + 1));
+    keywords.forEach((k, i) => (k.created_at = new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString()));
+    keywords.push(kw('kx', 'u1', `a${free.maxApps}`, 'over-limit app'));
 
     const set = applyPlanLimits(profiles, apps, keywords);
-    expect([...set.apps.keys()].sort()).toEqual(['a1', 'c1', 'c2']);
-    expect(set.keywords.map((k) => k.id)).toEqual(['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9']);
+    const expectedApps = [
+      ...Array.from({ length: free.maxApps }, (_, i) => `a${i}`),
+      ...Array.from({ length: free.maxCompetitorsPerApp }, (_, i) => `c${i}`),
+    ];
+    expect([...set.apps.keys()].sort()).toEqual(expectedApps.sort());
+    expect(set.keywords.map((k) => k.id)).toEqual(Array.from({ length: free.maxKeywords }, (_, i) => `k${i}`));
     expect(set.skipped).toEqual({ apps: 1, competitors: 1, keywords: 3 });
   });
 
   it('users without a profile get free limits; pro gets more', () => {
-    const apps = [app('a1', 'u2'), app('a2', 'u2', { created_at: t(2) }), app('z1', 'ghost'), app('z2', 'ghost', { created_at: t(2) })];
+    const ghostApps = Array.from({ length: PLANS.free.maxApps + 1 }, (_, i) => app(`z${i}`, 'ghost', { created_at: t(i + 1) }));
+    const apps = [app('a1', 'u2'), app('a2', 'u2', { created_at: t(2) }), ...ghostApps];
     const set = applyPlanLimits(profiles, apps, []);
-    expect([...set.apps.keys()].sort()).toEqual(['a1', 'a2', 'z1']);
+    expect(set.apps.has('a1') && set.apps.has('a2')).toBe(true);
+    expect(ghostApps.filter((a) => set.apps.has(a.id))).toHaveLength(PLANS.free.maxApps);
+    expect(set.apps.has(`z${PLANS.free.maxApps}`)).toBe(false);
   });
 
   it('ignores competitors on another platform or user', () => {

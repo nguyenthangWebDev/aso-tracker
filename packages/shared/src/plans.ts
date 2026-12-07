@@ -3,6 +3,12 @@
 
 export type PlanId = 'free' | 'pro';
 
+/**
+ * Public beta: everyone is on the free plan with generous limits and all
+ * payment UI is hidden. Set to false to switch billing back on.
+ */
+export const BETA = true;
+
 export interface Plan {
   id: PlanId;
   name: string;
@@ -17,15 +23,32 @@ export interface Plan {
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: {
-    id: 'free',
-    name: 'Free',
-    maxKeywords: 10,
-    maxApps: 1,
-    maxCompetitorsPerApp: 2,
-    priceMonthlyUsd: 0,
-    features: ['10 tracked keywords', '1 app', '2 competitors', 'Daily rank checks', 'Email alerts'],
-  },
+  free: BETA
+    ? {
+        id: 'free',
+        name: 'Free beta',
+        maxKeywords: 50,
+        maxApps: 3,
+        maxCompetitorsPerApp: 5,
+        priceMonthlyUsd: 0,
+        features: [
+          '50 tracked keywords',
+          '3 apps (App Store or Google Play)',
+          '5 competitors per app',
+          'Daily rank checks in 48 countries',
+          'Email alerts',
+          '90-day history charts',
+        ],
+      }
+    : {
+        id: 'free',
+        name: 'Free',
+        maxKeywords: 10,
+        maxApps: 1,
+        maxCompetitorsPerApp: 2,
+        priceMonthlyUsd: 0,
+        features: ['10 tracked keywords', '1 app', '2 competitors', 'Daily rank checks', 'Email alerts'],
+      },
   pro: {
     id: 'pro',
     name: 'Pro',
@@ -51,4 +74,9 @@ export function isPlanId(value: unknown): value is PlanId {
 /** Unknown / missing plan values fall back to the free plan. */
 export function getPlan(plan: string | null | undefined): Plan {
   return isPlanId(plan) ? PLANS[plan] : PLANS.free;
+}
+
+/** Show "Upgrade" prompts only when billing is on and the user is on free. */
+export function canUpgrade(plan: Plan): boolean {
+  return !BETA && plan.id === 'free';
 }

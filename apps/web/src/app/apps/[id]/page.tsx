@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import {
   COUNTRIES,
   addDays,
+  canUpgrade,
   countryFlag,
   fetchAllPages,
   storeUrl,
@@ -269,7 +270,7 @@ export default async function AppPage({
               {atCompetitorLimit ? (
                 <p className="mt-3 text-sm text-muted">
                   Competitor limit reached.{' '}
-                  {plan.id === 'free' && <Link href="/billing" className="text-accent hover:underline">Upgrade for more</Link>}
+                  {canUpgrade(plan) && <Link href="/billing" className="text-accent hover:underline">Upgrade for more</Link>}
                 </p>
               ) : (
                 <ActionForm action={addCompetitor.bind(null, app.id)} className="mt-4 space-y-2">

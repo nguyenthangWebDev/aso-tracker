@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isSupportedCountry, parseKeywordList, parseStoreInput } from '@aso/shared';
+import { canUpgrade, isSupportedCountry, parseKeywordList, parseStoreInput } from '@aso/shared';
 import { requireUser, requireUserWithPlan } from '@/lib/auth';
 import { lookupApp } from '@/lib/store-lookup';
 import { fail, success, type ActionState } from '@/lib/action-state';
@@ -50,7 +50,7 @@ export async function addKeywords(appId: string, _prev: ActionState, formData: F
       remaining <= 0
         ? `You're using all ${plan.maxKeywords} keywords on the ${plan.name} plan.`
         : `You can add ${remaining} more keyword${remaining === 1 ? '' : 's'} on the ${plan.name} plan (you entered ${fresh.length}).`,
-      plan.id === 'free',
+      canUpgrade(plan),
     );
   }
 
@@ -90,7 +90,7 @@ export async function addCompetitor(appId: string, _prev: ActionState, formData:
     .eq('parent_app_id', appId);
   if (countErr) return fail('Something went wrong. Please try again.');
   if ((count ?? 0) >= plan.maxCompetitorsPerApp) {
-    return fail(`The ${plan.name} plan includes ${plan.maxCompetitorsPerApp} competitors per app.`, plan.id === 'free');
+    return fail(`The ${plan.name} plan includes ${plan.maxCompetitorsPerApp} competitors per app.`, canUpgrade(plan));
   }
 
   const country = isSupportedCountry(parsed.country) ? parsed.country : app.country;

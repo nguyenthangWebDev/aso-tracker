@@ -23,6 +23,12 @@ và đối thủ trên **App Store** và **Google Play**. Lấy cảm hứng t�
 
 Giới hạn đặt tập trung trong 1 file config (`packages/shared/src/plans.ts`), không hard-code rải rác.
 
+**Hiện đang mở BETA miễn phí** (`BETA = true` trong `plans.ts`): mọi người ở gói `free` với hạn mức beta
+**50 từ khóa / 3 app / 5 đối thủ mỗi app**; ẩn link Billing, nút Upgrade (`canUpgrade(plan)`), bảng giá thay bằng thẻ
+"Free during the public beta". Bật thu tiền lại: đặt `BETA = false` (gói free quay về 10/1/2).
+Đăng nhập Google: nút hiện khi build có `NEXT_PUBLIC_AUTH_GOOGLE=1` (trong `deploy.yml`) — chỉ bật sau khi đã bật
+provider Google trong Supabase. Email mặc định của Supabase chỉ ~2 email/giờ → cần Google login hoặc Resend + domain.
+
 ---
 
 ## 2. Phạm vi MVP (chỉ làm 4 thứ)

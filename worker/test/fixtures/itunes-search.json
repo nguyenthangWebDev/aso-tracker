@@ -1,0 +1,9 @@
+{
+  "resultCount": 4,
+  "results": [
+    { "wrapperType": "software", "kind": "software", "trackId": 310633997, "trackName": "WhatsApp Messenger", "artistName": "WhatsApp Inc.", "artworkUrl100": "https://is1-ssl.mzstatic.com/image/100.png" },
+    { "wrapperType": "software", "kind": "software", "trackId": 686449807, "trackName": "Telegram Messenger", "artistName": "Telegram FZ-LLC" },
+    { "wrapperType": "software", "kind": "software", "trackId": 874139669, "trackName": "Signal - Private Messenger", "artistName": "Signal Messenger, LLC" },
+    { "wrapperType": "software", "kind": "software", "trackId": 454638411, "trackName": "Messenger", "artistName": "Meta Platforms, Inc." }
+  ]
+}

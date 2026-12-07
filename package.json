@@ -1,0 +1,21 @@
+{
+  "name": "aso-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "worker",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @aso/web",
+    "build": "npm run build -w @aso/web",
+    "deploy": "npm run deploy -w @aso/web",
+    "worker": "npm run start -w @aso/worker",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

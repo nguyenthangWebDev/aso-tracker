@@ -1,0 +1,40 @@
+name: Daily rank check
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 01:00 UTC every day
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Re-check groups already checked today'
+        type: boolean
+        default: false
+
+concurrency:
+  group: rank-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350 # GitHub hard limit is 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run worker
+        run: npm run start -w @aso/worker
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          MAX_RUNTIME_MINUTES: '330'
+          FORCE: ${{ inputs.force && '1' || '0' }}

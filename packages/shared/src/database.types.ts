@@ -1,0 +1,135 @@
+// Hand-written types matching supabase/migrations/0001_init.sql, in the shape
+// supabase-js expects. Regenerate with `supabase gen types typescript` if the
+// schema grows; keep this file in sync with migrations.
+
+export type PlatformValue = 'ios' | 'android';
+export type PlanValue = 'free' | 'pro';
+
+export type ProfileRow = {
+  id: string;
+  email: string;
+  plan: PlanValue;
+  alerts_enabled: boolean;
+  ls_customer_id: string | null;
+  ls_subscription_id: string | null;
+  ls_subscription_status: string | null;
+  ls_customer_portal_url: string | null;
+  plan_renews_at: string | null;
+  plan_ends_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AppRow = {
+  id: string;
+  user_id: string;
+  platform: PlatformValue;
+  store_id: string;
+  country: string;
+  name: string | null;
+  icon_url: string | null;
+  developer: string | null;
+  parent_app_id: string | null;
+  created_at: string;
+}
+
+export type KeywordRow = {
+  id: string;
+  user_id: string;
+  app_id: string;
+  term: string;
+  country: string;
+  created_at: string;
+}
+
+export type RankingRow = {
+  id: number;
+  keyword_id: string;
+  app_id: string;
+  rank: number | null;
+  checked_on: string;
+  created_at: string;
+}
+
+export type RankSummaryRow = {
+  keyword_id: string;
+  app_id: string;
+  latest_rank: number | null;
+  latest_on: string;
+  prev_rank: number | null;
+  prev_on: string | null;
+}
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: ProfileRow;
+        Insert: Partial<ProfileRow> & { id: string; email: string };
+        Update: Partial<ProfileRow>;
+        Relationships: [];
+      };
+      apps: {
+        Row: AppRow;
+        Insert: Partial<Omit<AppRow, 'user_id' | 'platform' | 'store_id'>> &
+          Pick<AppRow, 'user_id' | 'platform' | 'store_id'>;
+        Update: Partial<AppRow>;
+        Relationships: [
+          {
+            foreignKeyName: 'apps_parent_app_id_fkey';
+            columns: ['parent_app_id'];
+            isOneToOne: false;
+            referencedRelation: 'apps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      keywords: {
+        Row: KeywordRow;
+        Insert: Partial<Omit<KeywordRow, 'user_id' | 'app_id' | 'term' | 'country'>> &
+          Pick<KeywordRow, 'user_id' | 'app_id' | 'term' | 'country'>;
+        Update: Partial<KeywordRow>;
+        Relationships: [
+          {
+            foreignKeyName: 'keywords_app_id_fkey';
+            columns: ['app_id'];
+            isOneToOne: false;
+            referencedRelation: 'apps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      rankings: {
+        Row: RankingRow;
+        Insert: Partial<Omit<RankingRow, 'id' | 'keyword_id' | 'app_id'>> &
+          Pick<RankingRow, 'keyword_id' | 'app_id'>;
+        Update: Partial<Omit<RankingRow, 'id'>>;
+        Relationships: [
+          {
+            foreignKeyName: 'rankings_keyword_id_fkey';
+            columns: ['keyword_id'];
+            isOneToOne: false;
+            referencedRelation: 'keywords';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'rankings_app_id_fkey';
+            columns: ['app_id'];
+            isOneToOne: false;
+            referencedRelation: 'apps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      rank_summary: {
+        Args: { p_app_id: string };
+        Returns: RankSummaryRow[];
+      };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

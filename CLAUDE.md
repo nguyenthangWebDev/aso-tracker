@@ -1,0 +1,372 @@
+# ASO Tracker — Tài liệu dự án
+
+Tài liệu này mô tả toàn bộ dự án để người lập trình (hoặc AI coding agent) đọc là hiểu và làm tiếp.
+Đọc hết file này trước khi viết code. Khi thay đổi quyết định kiến trúc, cập nhật lại file này.
+Hướng dẫn cài đặt / deploy cho người vận hành: `README.md`.
+
+---
+
+## 1. Sản phẩm là gì
+
+Web app SaaS giúp lập trình viên app (indie dev, studio nhỏ) **theo dõi thứ hạng từ khóa** của app mình
+và đối thủ trên **App Store** và **Google Play**. Lấy cảm hứng từ Polaris (polarisaso.com) nhưng là
+**web app** (không làm app Mac), không copy nội dung, thương hiệu hay thiết kế của họ.
+
+**Khách hàng:** indie dev / studio nhỏ, chủ yếu thị trường quốc tế. Giao diện tiếng Anh.
+
+**Mô hình thu tiền:** subscription theo tháng/năm, gói tính theo **số từ khóa theo dõi**.
+
+| Gói | Từ khóa tối đa | App chính tối đa | Đối thủ / app | Giá (dự kiến) |
+|---|---|---|---|---|
+| free | 10 | 1 | 2 | $0 |
+| pro | 200 | 10 | 5 | ~$9/tháng |
+
+Giới hạn đặt tập trung trong 1 file config (`packages/shared/src/plans.ts`), không hard-code rải rác.
+
+---
+
+## 2. Phạm vi MVP (chỉ làm 4 thứ)
+
+1. **Thêm app:** dán link App Store / Google Play (hoặc id), hệ thống tự lấy tên, icon, developer.
+2. **Theo dõi từ khóa:** nhập từ khóa + quốc gia; mỗi ngày kiểm tra thứ hạng 1 lần; vẽ biểu đồ 30/90 ngày.
+3. **Theo dõi đối thủ:** gắn 2–5 app đối thủ vào app chính; so thứ hạng trên cùng bộ từ khóa.
+4. **Cảnh báo email:** gửi email khi thứ hạng app chính thay đổi mạnh (mặc định ≥ 5 bậc, hoặc vào/ra top 10).
+
+**Chưa làm trong MVP:** gợi ý từ khóa bằng AI, độ phổ biến từ khóa (Apple Search Ads API), trả lời review,
+quản lý quảng cáo, team/nhiều thành viên, app mobile.
+
+---
+
+## 3. Tech stack (đã chốt — ưu tiên gói miễn phí)
+
+| Lớp | Công nghệ | Ghi chú |
+|---|---|---|
+| Ngôn ngữ | TypeScript 5.9 | Dùng chung cho web và worker (không dùng TS 7 — chưa chắc tương thích Next 15) |
+| Web (frontend + backend) | Next.js 15.5 (App Router, Server Actions) | |
+| Giao diện | Tailwind CSS v4 | Dark theme mặc định; class dùng chung khai báo bằng `@utility` trong `globals.css` |
+| Biểu đồ | Recharts 3 | Client component `rank-chart.tsx` |
+| Hosting web | Cloudflare Workers qua `@opennextjs/cloudflare` | **Không dùng Vercel Hobby** (cấm dùng thương mại) |
+| Database | Supabase Postgres (region **Singapore**) | |
+| Đăng nhập | Supabase Auth (magic link email; Google OAuth sau) | Dùng `@supabase/ssr` |
+| Truy cập DB | `@supabase/supabase-js` + RLS | Kiểu DB viết tay: `packages/shared/src/database.types.ts` |
+| Job hằng ngày | GitHub Actions cron chạy worker Node.js (`tsx`) | **Không chạy trên Cloudflare Workers free** (giới hạn 10ms CPU, 50 subrequest) |
+| Dữ liệu App Store | iTunes Search API (free, không cần key) | ~20 request/phút/IP |
+| Dữ liệu Google Play | `google-play-scraper` (npm, ESM) | Scrape, không có API chính thức |
+| Email | Resend (REST API) | Dùng luôn làm SMTP cho Supabase Auth |
+| Thanh toán | Lemon Squeezy (merchant of record, lo thuế) | Polar là phương án thay thế |
+| Test | Vitest | `npm test` ở root chạy mọi workspace |
+| Theo dõi lỗi | Sentry (gói free) | Sau MVP |
+| Thống kê truy cập | Cloudflare Web Analytics | |
+| Tên miền | Cloudflare Registrar (.com ~ $10.46/năm) | |
+
+---
+
+## 4. Kiến trúc
+
+```
+Người dùng ──► Next.js (Cloudflare Workers) ──► Supabase (Postgres + Auth, RLS)
+                                                    ▲
+GitHub Actions (cron 1 lần/ngày, 01:00 UTC)         │ service role key
+   └─ worker/ (Node.js)                             │
+        ├─ iTunes Search API ───────────────────────┤ ghi bảng rankings
+        ├─ google-play-scraper ─────────────────────┘
+        └─ Resend: email cảnh báo
+
+Lemon Squeezy ──webhook (HMAC)──► /api/webhooks/lemonsqueezy ──► cập nhật profiles.plan
+```
+
+**Nguyên tắc:**
+- Web **không bao giờ** gọi store để tra thứ hạng. Chỉ worker làm việc đó. Web chỉ đọc bảng `rankings`.
+- Ngoại lệ: khi user thêm app/đối thủ, web gọi store **1 lần** để lấy metadata và kiểm tra app có tồn tại:
+  - iOS: iTunes **lookup** → tên, icon, developer.
+  - Android: tải trang Play (`fetch`), đọc `og:title` / `og:image`; 404 → báo "không tìm thấy". Developer để worker điền
+    (`google-play-scraper` không chạy trên Workers).
+  - Nếu store lỗi/timeout → vẫn lưu app với `name = null`, worker điền ở lần chạy kế tiếp.
+- Worker dùng **service role key** (bỏ qua RLS). Web dùng **anon key + session user** (bị RLS giới hạn).
+  Ngoại lệ duy nhất ở web: route webhook dùng service role (`lib/supabase/admin.ts`).
+
+---
+
+## 5. Cấu trúc thư mục
+
+```
+aso-tracker/
+├── CLAUDE.md                     # file này
+├── README.md                     # hướng dẫn cài đặt & deploy (tiếng Việt)
+├── package.json                  # npm workspaces
+├── tsconfig.base.json
+├── supabase/migrations/0001_init.sql   # schema + RLS + trigger + hàm rank_summary
+├── packages/shared/              # @aso/shared — import trực tiếp file .ts (không build)
+│   ├── src/
+│   │   ├── plans.ts              # giới hạn gói
+│   │   ├── store-url.ts          # parse link App Store / Google Play, tạo link store
+│   │   ├── countries.ts          # 48 quốc gia hỗ trợ + cờ emoji
+│   │   ├── keywords.ts           # chuẩn hóa từ khóa, parse textarea
+│   │   ├── dates.ts              # ngày UTC
+│   │   ├── pagination.ts         # fetchAllPages (PostgREST trả tối đa 1000 dòng/lần), chunk
+│   │   └── database.types.ts     # kiểu bảng cho supabase-js
+│   └── test/
+├── worker/                       # @aso/worker
+│   ├── src/
+│   │   ├── index.ts              # entry: chạy toàn bộ job
+│   │   ├── tracking.ts           # HÀM THUẦN: áp giới hạn gói, gom nhóm, tính rank
+│   │   ├── alerts.ts             # HÀM THUẦN detectChange/buildAlertEmail + gửi Resend
+│   │   ├── ios.ts                # search + lookup iTunes
+│   │   ├── android.ts            # search + app() google-play-scraper
+│   │   ├── rate-limit.ts         # RateLimiter, withRetry (10s→30s→60s)
+│   │   ├── supabase.ts           # client service role
+│   │   ├── env.ts                # đọc worker/.env khi chạy local
+│   │   └── check.ts              # CLI so tay thứ hạng 1 từ khóa
+│   └── test/ (+ fixtures JSON)
+├── apps/web/                     # @aso/web — Next.js
+│   ├── wrangler.jsonc, open-next.config.ts, next.config.ts
+│   ├── test/lemonsqueezy.test.ts
+│   └── src/
+│       ├── middleware.ts         # refresh session, chặn route cần đăng nhập (phải nằm trong src/)
+│       ├── lib/                  # supabase/{server,admin,middleware}.ts, auth.ts, lemonsqueezy.ts,
+│       │                         # store-lookup.ts, format.ts, redirect.ts, action-state.ts, site.ts, env.ts
+│       ├── components/           # forms (ActionForm/SubmitButton/ConfirmButton), rank-chart, app-header, ...
+│       └── app/
+│           ├── page.tsx          # landing + bảng giá
+│           ├── login/            # form magic link + server actions (sendMagicLink, signOut)
+│           ├── auth/callback/route.ts
+│           ├── dashboard/        # danh sách app, thêm app, thanh dùng gói, bật/tắt email
+│           ├── apps/[id]/        # từ khóa, đối thủ, bảng rank, biểu đồ
+│           ├── billing/page.tsx
+│           ├── privacy/, terms/  # bản mẫu — cần luật sư xem
+│           └── api/webhooks/lemonsqueezy/route.ts
+└── .github/workflows/
+    ├── rank-check.yml            # cron 01:00 UTC + workflow_dispatch (input force)
+    └── ci.yml                    # typecheck + test + build khi push/PR
+```
+
+---
+
+## 6. Database (xem `supabase/migrations/0001_init.sql`)
+
+| Bảng | Mục đích | Cột chính |
+|---|---|---|
+| `profiles` | Gói cước của user, tạo tự động bằng trigger khi đăng ký | `id`, `email`, `plan` (`free`/`pro`), `alerts_enabled`, `ls_customer_id`, `ls_subscription_id`, `ls_subscription_status`, `ls_customer_portal_url`, `plan_renews_at`, `plan_ends_at` |
+| `apps` | App chính và app đối thủ | `platform` (`ios`/`android`), `store_id`, `country` (storefront để lookup metadata), `name`, `icon_url`, `developer`, `parent_app_id` (null = app chính) |
+| `keywords` | Từ khóa gắn với **app chính** | `app_id`, `term`, `country` (2 chữ thường, vd `us`, `vn`) |
+| `rankings` | 1 dòng / từ khóa / app / ngày | `keyword_id`, `app_id`, `rank` (null = ngoài top), `checked_on` |
+
+**Hàm** `rank_summary(p_app_id)` (security invoker → RLS vẫn áp dụng): hạng mới nhất + hạng lần trước cho mọi
+(từ khóa, app) của 1 app chính và đối thủ. Trang `/apps/[id]` dùng hàm này để vẽ bảng.
+
+**Quy ước `store_id`:**
+- iOS: chỉ phần số, vd link `https://apps.apple.com/us/app/whatsapp/id310633997` → `310633997`.
+- Android: package name, vd `https://play.google.com/store/apps/details?id=com.whatsapp` → `com.whatsapp`.
+
+**RLS:** user chỉ thấy dữ liệu có `user_id = auth.uid()`. `rankings` chỉ đọc từ phía user; ghi bằng service role.
+`profiles`: user chỉ được sửa cột `alerts_enabled` (column-level grant); `plan` chỉ webhook (service role) sửa.
+`apps`: user chỉ được update cột `country`. `keywords`: không update (xóa rồi thêm lại).
+
+**Trigger toàn vẹn:** đối thủ phải gắn vào app chính cùng user, cùng platform; từ khóa chỉ gắn vào app chính cùng user;
+tạo `profiles` khi có user mới; đồng bộ email khi user đổi email.
+
+**Từ khóa:** chuẩn hóa trước khi lưu: `trim()`, gộp khoảng trắng, `toLowerCase()` (DB có CHECK đảm bảo).
+
+Đã test migration trên Postgres 16 với bản giả lập schema `auth` (RLS, trigger, cascade đều đúng).
+Khi sửa schema: thêm file migration mới (`0002_...sql`) và cập nhật `database.types.ts`.
+
+---
+
+## 7. Worker tra thứ hạng — thuật toán
+
+Chạy 1 lần/ngày bằng GitHub Actions. Các bước (`worker/src/index.ts`):
+
+1. **Tải dữ liệu**: profiles, apps, keywords (phân trang 1000 dòng).
+2. **Áp giới hạn gói** (`applyPlanLimits`): mỗi user chỉ tra N app chính / đối thủ / từ khóa **cũ nhất** theo gói.
+   Đây cũng là lớp chặn cuối nếu ai đó lách giới hạn ở web.
+3. **Gom nhóm** theo `(platform, term, country)` → mỗi nhóm chỉ **gọi store 1 lần** dù nhiều user/app
+   cùng theo dõi. Đây là chỗ tiết kiệm request quan trọng nhất.
+4. **Bỏ qua nhóm đã xong hôm nay** (mọi cặp keyword/app đã có dòng `checked_on = hôm nay`) — chạy lại không tốn request.
+   `FORCE=1` để tra lại hết.
+5. Mỗi hàng đợi (iOS, Android) chạy **song song**: trước tiên điền metadata cho app có `name` hoặc `developer` null,
+   rồi tra từng nhóm tuần tự. `rank = vị trí (1-based)` hoặc `null` nếu không có trong top 200 (iOS) / 250 (Android).
+6. **Upsert** vào `rankings` theo lô 500 dòng, `onConflict: keyword_id,app_id,checked_on`.
+   Nhóm bị lỗi store → **không ghi dòng nào** (tránh cảnh báo "rớt hạng" giả).
+7. **Cảnh báo** (`alerts.ts`): với app chính, so với lần đo gần nhất trước hôm nay (trong 30 ngày). Gửi nếu
+   `|thay đổi| >= 5`, vào/ra top 10, hoặc null ↔ có hạng. Lần đo đầu tiên không cảnh báo.
+   Gom tất cả thay đổi của 1 user vào **1 email duy nhất**. Bỏ qua user tắt `alerts_enabled`,
+   bỏ qua cặp đã đo trước đó trong ngày (không gửi trùng khi chạy lại). Thiếu `RESEND_API_KEY` → bỏ qua.
+8. Ghi log tóm tắt (và bảng vào GitHub Step Summary): số nhóm, số request, số lỗi, số email, thời gian chạy.
+9. Ngân sách thời gian `MAX_RUNTIME_MINUTES` (mặc định 330): hết giờ thì dừng nhận nhóm mới, ghi log số nhóm còn lại.
+
+**Gọi store:**
+
+```
+iOS search : GET https://itunes.apple.com/search?term={term}&country={cc}&entity=software&limit=200
+             → results[].trackId (so sánh String(trackId) với store_id)
+iOS lookup : GET https://itunes.apple.com/lookup?id={id}&country={cc}
+             → results[0].trackName, artworkUrl512/100, artistName  (không thấy → thử lại country=us)
+Android    : gplay.search({ term, num: 250, country: cc, lang: 'en' }) → [].appId
+             gplay.app({ appId, country: cc, lang: 'en' })           → title, icon, developer
+```
+
+**Giới hạn tốc độ (bắt buộc):**
+- iOS: tối thiểu **3,5 giây** giữa 2 request (`IOS_INTERVAL_MS`).
+- Android: tối thiểu **2 giây** giữa 2 request (`ANDROID_INTERVAL_MS`).
+- Lỗi 403/408/429/5xx/timeout/mạng: thử lại tối đa 3 lần, backoff 10s → 30s → 60s. Hết lượt thì bỏ nhóm đó,
+  ghi log, **không làm sập cả job**. Lỗi DB (message bắt đầu bằng `DB `) → job thất bại (GitHub báo đỏ).
+
+**Lưu ý độ chính xác:** thứ tự của iTunes Search API có thể lệch so với kết quả người dùng thấy trong app
+App Store. UI ghi rõ "Rank from iTunes Search data". Dùng `npm run check -w @aso/worker -- ios "<term>" us <id>`
+để so tay.
+
+**Năng lực ước tính:** ~17 req/phút iOS → ~5.600 nhóm iOS / lần chạy 5,5 giờ. Đủ cho vài trăm khách.
+Vượt mức → chuyển worker lên VPS (code chạy được ngay bằng `npm run worker`).
+
+---
+
+## 8. Web app — màn hình & hành vi
+
+| Route | Cần đăng nhập | Nội dung |
+|---|---|---|
+| `/` | Không | Landing: tiêu đề, tính năng, bảng mẫu (ghi rõ "sample data"), bảng giá lấy từ `PLANS` |
+| `/login` | Không | Email + checkbox đồng ý Terms/Privacy (bắt buộc) → `signInWithOtp` với `emailRedirectTo: <site>/auth/callback?next=...` |
+| `/auth/callback` | Không | `?code=` → `exchangeCodeForSession`; `?token_hash=&type=` → `verifyOtp`; rồi redirect `next` (chỉ đường dẫn nội bộ) |
+| `/dashboard` | Có | Danh sách app chính; form "Add app"; thanh dùng gói keywords/apps; bật/tắt email cảnh báo |
+| `/apps/[id]` | Có | Biểu đồ (từ khóa chọn qua `?k=`, khoảng `?r=30|90`), bảng từ khóa (rank, ▲▼, rank đối thủ, xóa), form thêm từ khóa (mỗi dòng 1 từ) + country, danh sách/ thêm/ xóa đối thủ, xóa app |
+| `/billing` | Có | Gói hiện tại, ngày gia hạn/hết hạn, nút nâng cấp → checkout Lemon Squeezy kèm `checkout[custom][user_id]` và `checkout[email]`; Pro → link customer portal |
+| `/privacy`, `/terms` | Không | Bản mẫu |
+| `/api/webhooks/lemonsqueezy` | Không (xác thực HMAC) | Xem mục 10 |
+
+**Kiểm tra giới hạn gói** làm ở **server action** (không tin client): trước khi thêm app/đối thủ/từ khóa,
+đếm số hiện có và so với `PLANS[profile.plan]`. Vượt → trả lỗi kèm link "Upgrade to Pro".
+Worker cũng áp giới hạn (mục 7) nên lách web cũng không được tra thêm.
+
+**Từ khóa mới thêm** chưa có hạng cho tới lần chạy worker kế tiếp → hiển thị "Pending".
+
+**Biểu đồ:** trục Y đảo ngược (hạng 1 ở trên), mỗi app 1 màu cố định theo thứ tự (app chính trước, đối thủ theo ngày thêm) —
+bảng màu đã kiểm tra an toàn cho người mù màu trên nền tối (`lib/format.ts` `SERIES_COLORS`; tối đa 6 đường).
+Ngày không có trong top → đứt đoạn. Có legend + tooltip.
+
+---
+
+## 9. Quyết định kỹ thuật đã chốt (và lý do)
+
+- **Bỏ Drizzle cho MVP**, dùng supabase-js + RLS: ít thành phần hơn, RLS lo phân quyền, schema quản lý
+  bằng file SQL migration. Có thể thêm Drizzle sau nếu query phức tạp.
+- **Next.js 15** (không phải 16) để chắc chắn tương thích `@opennextjs/cloudflare` (yêu cầu `next >= 15.5.29`).
+- **Middleware** đặt ở `apps/web/src/middleware.ts` (dự án dùng thư mục `src/`), dùng `@supabase/ssr` `createServerClient`
+  để refresh session; chặn `/dashboard`, `/apps`, `/billing`; bỏ qua `/api/webhooks`.
+- **Xác thực webhook bằng Web Crypto** (`crypto.subtle`) chứ không dùng `node:crypto`, để chạy chắc trên Workers.
+- **Biến `NEXT_PUBLIC_*` được nhúng lúc build** → phải có trong môi trường build (Cloudflare build hoặc
+  máy local khi `npm run deploy`). Secret (service role, webhook secret) đặt bằng `wrangler secret put`.
+- **`@aso/shared` không build**: export thẳng file `.ts`; Next dùng `transpilePackages`, worker chạy bằng `tsx`.
+- **Kiểu DB viết tay** thay vì `supabase gen types` (chưa có project thật lúc viết). Dùng `type` (không phải `interface`)
+  cho Row vì supabase-js yêu cầu `Record<string, unknown>`.
+- **Form**: server action + `useActionState` (`components/forms.tsx`), không cần API route riêng.
+- **Đã kiểm chứng:** `next build` và `opennextjs-cloudflare build` chạy được; chạy thử bằng `wrangler dev`
+  (landing, login, redirect route bảo vệ, webhook 401/200).
+
+---
+
+## 10. Webhook Lemon Squeezy
+
+Logic thuần nằm ở `apps/web/src/lib/lemonsqueezy.ts` (có test), route chỉ làm I/O.
+
+- Header `X-Signature` = HMAC-SHA256 (hex) của **raw body** với `LEMONSQUEEZY_WEBHOOK_SECRET`.
+  Đọc body bằng `await req.text()` trước khi parse JSON. So sánh chữ ký bằng hàm so sánh thời gian cố định.
+- Lấy `user_id` từ `meta.custom_data.user_id`, sự kiện từ `meta.event_name`.
+  Không có `user_id` → cập nhật theo `ls_subscription_id` đã lưu.
+- Xử lý các sự kiện: `subscription_created`, `subscription_updated`, `subscription_resumed`,
+  `subscription_cancelled`, `subscription_expired`. Sự kiện khác → 200 `ignored`.
+- Quy tắc: `active` | `on_trial` | `past_due` → `pro`; `cancelled` → `pro` nếu `ends_at` còn ở tương lai, ngược lại `free`;
+  `expired` | `unpaid` | `paused` | khác → `free`.
+- Lưu `ls_customer_id`, `ls_subscription_id`, `ls_subscription_status`, `ls_customer_portal_url`,
+  `plan_renews_at = attributes.renews_at`, `plan_ends_at = attributes.ends_at`.
+- Cập nhật bằng Supabase service role client. Trả 200 khi đã xử lý (kể cả sự kiện bỏ qua); lỗi DB → 500 để LS gửi lại;
+  sai chữ ký → 401.
+- Khi hạ về free mà đang vượt giới hạn: **không xóa dữ liệu**; worker chỉ tra N mục cũ nhất theo giới hạn gói.
+
+---
+
+## 11. Biến môi trường
+
+| Biến | Dùng ở | Bí mật? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | web, worker | Không |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Không |
+| `NEXT_PUBLIC_SITE_URL` | web (redirect magic link), worker (link trong email) | Không |
+| `NEXT_PUBLIC_LS_CHECKOUT_URL` | web (link checkout gói pro) | Không |
+| `SUPABASE_SERVICE_ROLE_KEY` | worker, webhook | **Có** |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | webhook | **Có** |
+| `RESEND_API_KEY` | worker | **Có** |
+| `ALERT_FROM_EMAIL` | worker (vd `ASO Tracker <alerts@yourdomain.com>`) | Không |
+
+Worker thêm (tùy chọn): `IOS_INTERVAL_MS`, `ANDROID_INTERVAL_MS`, `MAX_RUNTIME_MINUTES`, `FORCE`.
+
+File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.example`. **Không commit `.env`** (đã gitignore).
+
+---
+
+## 12. Pháp lý Việt Nam (đã tìm hiểu — cần luật sư xác nhận trước khi bán)
+
+- Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 + Nghị định 356/2025 (hiệu lực 01/01/2026): lưu dữ liệu cá nhân
+  trên máy chủ nước ngoài = **chuyển dữ liệu ra nước ngoài** → có thể phải nộp hồ sơ đánh giá tác động
+  (Mẫu số 09) cho Bộ Công an trong vòng 60 ngày. Doanh nghiệp siêu nhỏ / hộ kinh doanh có miễn trừ một phần.
+- Luật An ninh mạng 116/2025/QH15 (hiệu lực 01/7/2026): nghĩa vụ lưu dữ liệu người dùng theo thời hạn luật định.
+- Luật An ninh dữ liệu: đang là dự thảo (2026), cần theo dõi.
+
+**Hệ quả cho code (đã áp dụng):**
+- **Thu tối thiểu dữ liệu cá nhân:** chỉ email (bảng `profiles` + `auth.users`) + IP log mặc định của nhà cung cấp.
+  Không thu tên, số điện thoại, địa chỉ.
+- Thông tin thẻ do Lemon Squeezy giữ, **không bao giờ** lưu trong DB của mình.
+- Có trang Privacy Policy + Terms (bản mẫu), checkbox đồng ý bắt buộc khi đăng nhập/đăng ký.
+- Supabase đặt region Singapore.
+- Dữ liệu cá nhân chỉ nằm ở `profiles` (các bảng khác chỉ có `user_id`) → dễ tách sang máy chủ ở Việt Nam sau này.
+
+---
+
+## 13. Quy ước code
+
+- TypeScript `strict` + `noUncheckedIndexedAccess`. Không dùng `any` trừ khi bọc dữ liệu thô từ store, rồi parse ngay
+  (dùng `unknown` + hàm parse).
+- Hàm thuần (parse URL, tính rank, quyết định gửi cảnh báo, xác thực chữ ký) để trong file riêng và **có test**
+  (Vitest). Hiện có 87 test: `packages/shared/test`, `worker/test`, `apps/web/test`.
+- Không gọi mạng trong test; dùng fixture JSON (`worker/test/fixtures`).
+- Lỗi từ store không được làm sập job; lỗi DB thì làm job thất bại (để GitHub báo đỏ).
+- Giao diện tiếng Anh; comment code tiếng Việt hoặc tiếng Anh đều được.
+- Mọi ngày giờ lưu theo **UTC** (`utcToday()`, `addDays()` trong `@aso/shared`).
+- Trước khi commit: `npm run typecheck && npm test`. CI chạy thêm `npm run build`.
+
+---
+
+## 14. Tiến độ
+
+### ✅ Đã xong (code + test; chưa deploy thật)
+- [x] Schema database + RLS + trigger (`supabase/migrations/0001_init.sql`) — test trên Postgres 16
+- [x] 1. Root `package.json` (npm workspaces), `tsconfig.base.json`, `.gitignore`, `.env.example`
+- [x] 2. `packages/shared`: `plans.ts`, `store-url.ts`, `countries.ts`, `keywords.ts`, `dates.ts`, `pagination.ts` + test
+- [x] 3. `worker/`: `rate-limit.ts`, `ios.ts`, `android.ts`, `tracking.ts` (gom nhóm + tính rank) + test
+- [x] 4. `worker/index.ts` ghi `rankings`, điền metadata app
+- [x] 5. `worker/alerts.ts` + email Resend + test
+- [x] 6. `.github/workflows/rank-check.yml` (cron `0 1 * * *` + `workflow_dispatch`) và `ci.yml`
+- [x] 7. `apps/web`: Next.js 15 + Tailwind v4 + OpenNext Cloudflare + Supabase SSR + middleware
+- [x] 8. Login magic link, `/auth/callback` (PKCE + token_hash)
+- [x] 9. Dashboard + thêm app (parse link, lookup, kiểm tra giới hạn gói)
+- [x] 10. Trang app — từ khóa, đối thủ, bảng rank, biểu đồ Recharts
+- [x] 11. Billing + webhook Lemon Squeezy (+ test xác thực chữ ký)
+- [x] 12. Landing page, Privacy Policy, Terms (bản mẫu)
+- [x] 13. `README.md`: hướng dẫn deploy từng bước
+
+### ⏭️ Việc tiếp theo
+1. [ ] Tạo project Supabase thật, chạy migration, cấu hình Auth + SMTP Resend (README bước 1–2)
+2. [ ] Chạy worker local với 2–3 từ khóa thật, **so tay với App Store / Google Play** (`npm run check`)
+       — chưa làm được vì môi trường phát triển chặn itunes.apple.com / play.google.com
+3. [ ] Deploy Cloudflare, gắn domain, cấu hình Lemon Squeezy test mode (README bước 3–6)
+4. [ ] Thử trọn luồng: đăng ký → thêm app → thêm từ khóa → chạy job → xem bảng/biểu đồ → nâng cấp → webhook
+5. [ ] Đổi tên sản phẩm (`apps/web/src/lib/site.ts`), email liên hệ, nhờ luật sư xem Privacy/Terms
+6. [ ] Mời 10–20 người dùng thử miễn phí
+
+### 🔮 Sau MVP
+- Gợi ý từ khóa (autocomplete của store + AI)
+- Độ phổ biến từ khóa qua Apple Search Ads API (user tự kết nối tài khoản)
+- Đọc & trả lời review (App Store Connect API, Google Play Developer API)
+- Tool miễn phí "keyword rank checker" công khai để kéo người dùng từ Google (SEO)
+- Google OAuth, xuất CSV, nhiều thành viên/team
+- Xóa tài khoản tự phục vụ (hiện xử lý qua email)
+- Sentry; nhãn trực tiếp cuối mỗi đường trên biểu đồ

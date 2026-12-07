@@ -1,0 +1,5 @@
+[
+  { "title": "WhatsApp Messenger", "appId": "com.whatsapp", "developer": "WhatsApp LLC" },
+  { "title": "Telegram", "appId": "org.telegram.messenger", "developer": "Telegram FZ-LLC" },
+  { "title": "Signal", "appId": "org.thoughtcrime.securesms", "developer": "Signal Foundation" }
+]

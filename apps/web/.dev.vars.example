@@ -1,0 +1,3 @@
+# Used by `npm run preview` (wrangler). Copy to .dev.vars
+SUPABASE_SERVICE_ROLE_KEY=
+LEMONSQUEEZY_WEBHOOK_SECRET=

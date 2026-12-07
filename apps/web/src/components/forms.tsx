@@ -1,0 +1,81 @@
+'use client';
+
+import Link from 'next/link';
+import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { useFormStatus } from 'react-dom';
+import type { ActionState } from '@/lib/action-state';
+
+type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
+
+/** A <form> bound to a server action that shows its success / error message. */
+export function ActionForm({
+  action,
+  children,
+  className,
+  resetOnSuccess = true,
+}: {
+  action: Action;
+  children: ReactNode;
+  className?: string;
+  resetOnSuccess?: boolean;
+}) {
+  const [state, formAction] = useActionState(action, null);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok && resetOnSuccess) ref.current?.reset();
+  }, [state, resetOnSuccess]);
+  return (
+    <form ref={ref} action={formAction} className={className}>
+      {children}
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+export function FormMessage({ state }: { state: ActionState }) {
+  if (!state) return null;
+  return (
+    <p role="status" className={`mt-2 text-sm ${state.ok ? 'text-up' : 'text-down'}`}>
+      {state.message}{' '}
+      {state.upgrade && (
+        <Link href="/billing" className="font-medium text-accent underline underline-offset-2">
+          Upgrade to Pro
+        </Link>
+      )}
+    </p>
+  );
+}
+
+export function SubmitButton({
+  children,
+  pendingText,
+  className = 'btn-primary',
+}: {
+  children: ReactNode;
+  pendingText?: string;
+  className?: string;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} className={className}>
+      {pending ? (pendingText ?? 'Saving…') : children}
+    </button>
+  );
+}
+
+/** Small delete button that asks for confirmation. */
+export function ConfirmButton({ label, confirmText }: { label: string; confirmText: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="btn-danger"
+      onClick={(e) => {
+        if (!window.confirm(confirmText)) e.preventDefault();
+      }}
+    >
+      {pending ? '…' : label}
+    </button>
+  );
+}

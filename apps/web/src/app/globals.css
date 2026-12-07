@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* Dark theme by default. Chart series colors are a validated categorical
+   palette (CVD-safe on the dark surface) — keep their order fixed. */
+@theme {
+  --color-bg: #0b0b0e;
+  --color-surface: #18181b;
+  --color-surface-2: #222227;
+  --color-border: #2e2e35;
+  --color-text: #ededf0;
+  --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+  --color-accent: #338ced;
+  --color-accent-hover: #519ced;
+  --color-up: #22c55e;
+  --color-down: #f87171;
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --color-series-4: #d28e05;
+  --color-series-5: #e24d8b;
+  --color-series-6: #0aac23;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility card {
+  @apply rounded-xl border border-border bg-surface;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent-hover;
+}
+@utility btn-ghost {
+  @apply btn border border-border text-text hover:bg-surface-2;
+}
+@utility btn-danger {
+  @apply inline-flex items-center rounded-md px-2 py-1 text-xs text-faint hover:bg-red-500/10 hover:text-down;
+}
+@utility input {
+  @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+}
+
+@layer components {
+  .prose-legal h2 {
+    @apply mt-8 mb-2 text-lg font-semibold;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    @apply text-sm leading-relaxed text-muted;
+  }
+  .prose-legal ul {
+    @apply ml-5 list-disc space-y-1;
+  }
+}

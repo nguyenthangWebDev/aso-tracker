@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { ActionForm, SubmitButton } from '@/components/forms';
 import { Logo } from '@/components/logo';
 import { SITE_NAME } from '@/lib/site';
-import { sendMagicLink, signInWithGoogle } from './actions';
+import { sendMagicLink, sendPasswordReset, signInWithGoogle, signInWithPassword } from './actions';
 import { SiteFooter } from '@/components/site-footer';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { SetHtmlLang } from '@/components/set-html-lang';
@@ -26,12 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; mode?: string }>;
 }) {
-  const { next = '/dashboard', error } = await searchParams;
+  const { next = '/dashboard', error, mode: rawMode } = await searchParams;
+  const mode: 'password' | 'link' | 'reset' = rawMode === 'link' || rawMode === 'reset' ? rawMode : 'password';
   const locale = await cookieLocale();
   const msgs = getMessages(locale);
   const t = msgs.app.login;
+  const a = msgs.auth;
+  const q = (m: string) => `/login?${new URLSearchParams({ mode: m, ...(next !== '/dashboard' ? { next } : {}) })}`;
   return (
     <>
       <SetHtmlLang lang={HTML_LANG[locale]} />
@@ -43,7 +46,7 @@ export default async function LoginPage({
           <Logo /> {SITE_NAME}
         </Link>
         <h1 className="text-2xl font-semibold">{t.title}</h1>
-        <p className="mt-2 text-sm text-muted">{t.subtitle}</p>
+        <p className="mt-2 text-sm text-muted">{mode === 'password' ? a.subtitlePassword : mode === 'reset' ? a.subtitleReset : t.subtitle}</p>
 
         {error && (
           <p className="mt-6 rounded-lg border border-down/40 bg-down/10 p-3 text-sm text-down">
@@ -51,7 +54,7 @@ export default async function LoginPage({
           </p>
         )}
 
-        {GOOGLE_ENABLED && (
+        {GOOGLE_ENABLED && mode !== 'reset' && (
           <>
             <form action={signInWithGoogle} className="mt-8">
               <input type="hidden" name="next" value={next} />
@@ -77,7 +80,53 @@ export default async function LoginPage({
           </>
         )}
 
-        <ActionForm action={sendMagicLink} upgradeLabel={msgs.app.forms.upgradeToPro} className={`${GOOGLE_ENABLED ? '' : 'mt-8 '}space-y-4`} resetOnSuccess={false}>
+        {mode !== 'reset' && (
+          <div role="group" aria-label={a.tabs.label} className="mt-6 flex rounded-lg border border-border p-0.5 text-sm">
+            {(['password', 'link'] as const).map((m) => (
+              <Link
+                key={m}
+                href={q(m)}
+                aria-current={m === mode ? 'page' : undefined}
+                className={`flex-1 rounded-md px-3 py-1.5 text-center ${m === mode ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`}
+              >
+                {m === 'password' ? a.tabs.password : a.tabs.link}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {mode === 'password' && (
+          <ActionForm action={signInWithPassword} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
+            <input type="hidden" name="next" value={next} />
+            <div>
+              <label htmlFor="email" className="label">{t.email}</label>
+              <input id="email" name="email" type="email" required autoComplete="username" placeholder={t.emailPlaceholder} className="input" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="label">{a.password}</label>
+                <Link href={q('reset')} className="text-xs text-accent-text hover:underline">{a.forgot}</Link>
+              </div>
+              <input id="password" name="password" type="password" required autoComplete="current-password" maxLength={72} className="input" />
+            </div>
+            <SubmitButton className="btn-primary w-full" pendingText={a.signingIn}>{a.signIn}</SubmitButton>
+            <p className="text-xs text-faint">{a.noPasswordYet}</p>
+          </ActionForm>
+        )}
+
+        {mode === 'reset' && (
+          <ActionForm action={sendPasswordReset} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
+            <div>
+              <label htmlFor="email" className="label">{t.email}</label>
+              <input id="email" name="email" type="email" required autoComplete="email" placeholder={t.emailPlaceholder} className="input" />
+            </div>
+            <SubmitButton className="btn-primary w-full" pendingText={t.sending}>{a.resetSubmit}</SubmitButton>
+            <p className="text-center text-sm"><Link href={q('password')} className="text-accent-text hover:underline">{a.backToSignIn}</Link></p>
+          </ActionForm>
+        )}
+
+        {mode === 'link' && (
+        <ActionForm action={sendMagicLink} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
           <input type="hidden" name="next" value={next} />
           <div>
             <label htmlFor="email" className="label">{t.email}</label>
@@ -94,6 +143,7 @@ export default async function LoginPage({
           </label>
           <SubmitButton className="btn-primary w-full" pendingText={t.sending}>{t.submit}</SubmitButton>
         </ActionForm>
+        )}
       </main>
       <SiteFooter lang={locale} />
     </>

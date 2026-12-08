@@ -24,6 +24,7 @@ export const app: Messages['app'] = {
     platformIos: 'iOS',
     platformAndroid: 'Play',
     signOut: 'Đăng xuất',
+    password: 'Mật khẩu',
     language: 'Ngôn ngữ',
   },
   login: {

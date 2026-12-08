@@ -16,6 +16,7 @@ export function ActionForm({
   id,
   resetOnSuccess = true,
   upgradeLabel,
+  keep,
 }: {
   action: Action;
   children: ReactNode;
@@ -24,14 +25,36 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   /** Text of the "Upgrade to Pro" link shown next to plan-limit errors (localized by the page). */
   upgradeLabel: string;
+  /** Field names whose values survive a failed submit (React 19 clears uncontrolled inputs after every action). */
+  keep?: string[];
 }) {
   const [state, formAction] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  const saved = useRef<Record<string, string>>({});
   useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
   }, [state, resetOnSuccess]);
+  // Runs after React's post-action form reset: put the kept values back on errors.
+  useEffect(() => {
+    if (!keep || !state || state.ok) return;
+    for (const name of keep) {
+      const el = ref.current?.elements.namedItem(name);
+      if (el instanceof HTMLInputElement && saved.current[name] !== undefined) el.value = saved.current[name];
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
   return (
-    <form ref={ref} action={formAction} className={className} id={id}>
+    <form
+      ref={ref}
+      action={formAction}
+      className={className}
+      id={id}
+      onSubmit={(e) => {
+        if (!keep) return;
+        const fd = new FormData(e.currentTarget);
+        saved.current = Object.fromEntries(keep.map((k) => [k, String(fd.get(k) ?? '')]));
+      }}
+    >
       {children}
       <FormMessage state={state} upgradeLabel={upgradeLabel} />
     </form>

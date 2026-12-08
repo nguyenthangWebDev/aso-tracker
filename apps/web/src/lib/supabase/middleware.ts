@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from '@aso/shared';
 import { supabasePublicEnv } from '../env';
 
-const PROTECTED = ['/dashboard', '/apps', '/billing'];
+const PROTECTED = ['/dashboard', '/apps', '/billing', '/account'];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));

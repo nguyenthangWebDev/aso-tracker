@@ -22,6 +22,7 @@ export const app = {
     platformIos: 'iOS',
     platformAndroid: 'Play',
     signOut: 'Sign out',
+    password: 'Password',
     language: 'Language',
   },
   login: {

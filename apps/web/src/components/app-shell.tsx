@@ -5,7 +5,7 @@ import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';
-import { IconBarChart, IconBulb, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
+import { IconBarChart, IconBulb, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
 import { Logo } from './logo';
 import { LanguageSwitcher } from './language-switcher';
 import { SetHtmlLang } from './set-html-lang';
@@ -90,6 +90,9 @@ function NavContent({ apps, active, planName, email, t }: { apps: NavApp[]; acti
             <p className="truncate text-sm">{email}</p>
             <p className="text-xs text-faint">{planName}</p>
           </div>
+          <Link href="/account/password" aria-label={t.password} title={t.password} className={`rounded-md p-2 hover:bg-surface-2 hover:text-text ${active === 'password' ? 'text-text' : 'text-faint'}`}>
+            <IconKey />
+          </Link>
           <form action={signOut}>
             <button className="rounded-md p-2 text-faint hover:bg-surface-2 hover:text-text" aria-label={t.signOut} title={t.signOut}>
               <IconLogOut />

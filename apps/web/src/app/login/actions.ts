@@ -1,7 +1,8 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { GOOGLE_COOKIE, authorizeUrl, encodeFlow, googleConfig, newFlow } from '@/lib/google-oauth';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/redirect';
 import { fail, success, type ActionState } from '@/lib/action-state';
@@ -62,9 +63,22 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
   return success(fmt(t.linkSent, { email }));
 }
 
-/** Google OAuth (PKCE): Supabase redirects back to /auth/callback?code=… */
+/** Google sign-in: own-domain flow when GOOGLE_CLIENT_SECRET is set, else Supabase-hosted OAuth (PKCE) → /auth/callback. */
 export async function signInWithGoogle(formData: FormData): Promise<void> {
   const next = safeNextPath(String(formData.get('next') ?? ''));
+  const cfg = googleConfig();
+  if (cfg) {
+    // Own-domain flow: Google shows appranktracker.com on its consent screen.
+    const flow = newFlow(next);
+    (await cookies()).set(GOOGLE_COOKIE, encodeFlow(flow), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/auth/google',
+      maxAge: 600,
+    });
+    redirect(await authorizeUrl(cfg, await origin(), flow));
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

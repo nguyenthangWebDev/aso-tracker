@@ -2,7 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aso-tracker",
   "main": "worker.ts",
-  "vars": { "CANONICAL_HOST": "appranktracker.com" },
+  "vars": {
+    "CANONICAL_HOST": "appranktracker.com",
+    // Public OAuth client ID (same client as Supabase's Google provider). GOOGLE_CLIENT_SECRET is a Worker secret.
+    "GOOGLE_CLIENT_ID": "911782683674-6g0q5d6iec8nh4akk3dri9e17an48t2c.apps.googleusercontent.com"
+  },
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

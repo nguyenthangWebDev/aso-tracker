@@ -550,3 +550,8 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Token (`cf-turnstile-response`) được truyền vào `captchaToken` của Supabase; Supabase tự xác minh khi bật CAPTCHA (Auth → Attack Protection, provider Turnstile + secret key). Token dùng một lần: widget tự reset khi React reset form sau mỗi action.
 - Thứ tự bật: đặt site key trong `deploy.yml` → deploy → mới bật CAPTCHA trong Supabase (bật trước sẽ khóa đăng nhập). Google OAuth không bị ảnh hưởng.
 - Local: dùng site key thử `1x00000000000000000000AA`.
+
+### 12h. Google sign-in qua domain riêng
+- Màn hình Google hiển thị domain của `redirect_uri`. Luồng mặc định của Supabase dùng `tnlwgdnmcjpojxppqbcy.supabase.co` (đổi bằng Custom Domain cần gói Pro), nên app tự chạy OAuth code flow: `lib/google-oauth.ts` (PKCE S256 + state + nonce, cookie `g_oauth` httpOnly path `/auth/google` 10 phút) → `app/auth/google/callback/route.ts` đổi code lấy `id_token` → `supabase.auth.signInWithIdToken({ provider: 'google', token, nonce })`.
+- Bật khi Worker có secret `GOOGLE_CLIENT_SECRET` (`GOOGLE_CLIENT_ID` nằm trong `wrangler.jsonc` vars, cùng client với Google provider của Supabase để audience khớp). Thiếu secret → quay về `signInWithOAuth` của Supabase.
+- Google Cloud Console phải có redirect URI `https://appranktracker.com/auth/google/callback`.

@@ -23,7 +23,8 @@ const TONE: Record<ReturnType<typeof ideaLabel>['tone'], { ring: string; badge: 
 
 const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
 const year = (d: string | null) => (d ? new Date(d).getUTCFullYear() : null);
-const title = (k: string) => k.replace(/\b\w/g, (c) => c.toUpperCase());
+const ACRONYMS: Record<string, string> = { ai: 'AI', pdf: 'PDF', qr: 'QR', gif: 'GIF' };
+const title = (k: string) => k.split(' ').map((w) => ACRONYMS[w] ?? w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 async function loadIdeas(platform: PlatformValue): Promise<AppIdeaRow[]> {
   try {

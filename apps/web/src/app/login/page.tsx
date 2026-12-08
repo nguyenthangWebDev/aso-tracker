@@ -7,7 +7,11 @@ import { sendMagicLink, signInWithGoogle } from './actions';
 
 const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_AUTH_GOOGLE === '1';
 
-export const metadata: Metadata = { title: 'Sign in' };
+export const metadata: Metadata = {
+  title: 'Sign in',
+  description: 'Sign in or create a free ASO Tracker account with Google or a one-time email link.',
+  robots: { index: false },
+};
 
 export default async function LoginPage({
   searchParams,

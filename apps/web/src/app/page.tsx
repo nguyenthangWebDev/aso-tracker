@@ -57,6 +57,28 @@ export default async function Landing({
   return (
     <>
       <SiteHeader signedIn={signedIn} active="home" />
+      <script
+        type="application/ld+json"
+        // Static, server-generated JSON (no user input).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              '@context': 'https://schema.org',
+              '@type': 'SoftwareApplication',
+              name: SITE_NAME,
+              applicationCategory: 'BusinessApplication',
+              operatingSystem: 'Web',
+              description: 'Daily keyword rank tracking for App Store and Google Play apps, with competitors, alerts, top charts and app ideas.',
+              offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+            },
+          ]).replace(/</g, '\\u003c'),
+        }}
+      />
 
       <main>
         {/* HERO */}

@@ -26,10 +26,10 @@ export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: '
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/75 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
           <Logo /> {SITE_NAME}
         </Link>
-        <nav className="flex items-center gap-1 text-sm sm:gap-5">
+        <nav className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-5">
           {link('/#features', 'Features')}
           {link('/ideas', 'App ideas', active === 'ideas')}
           {link('/#top-charts', 'Top charts')}
@@ -38,7 +38,7 @@ export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: '
             Ideas
           </Link>
           {!signedIn && (
-            <Link href="/login" className="px-3 text-muted hover:text-text">
+            <Link href="/login" className="hidden px-3 text-muted hover:text-text sm:inline">
               Sign in
             </Link>
           )}

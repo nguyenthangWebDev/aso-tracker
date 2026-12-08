@@ -238,7 +238,7 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
           <div className="card border-accent/40 p-5">
             <p className="font-medium">{fmt(t.buildingTitle, { keyword: seed.keyword })}</p>
             <p className="mt-1 text-sm text-secondary">{fmt(t.buildingBody, { keyword: seed.keyword })}</p>
-            <Link href={lp(lang, '/login')} className="btn-primary mt-4">
+            <Link href="/login" className="btn-primary mt-4">
               {t.cta}
             </Link>
           </div>

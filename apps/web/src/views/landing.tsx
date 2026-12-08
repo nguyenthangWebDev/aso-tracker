@@ -45,7 +45,8 @@ export async function Landing({ lang }: { lang: Locale }) {
     title: s.title,
     body: fmt(s.body, { countries: COUNTRIES.length, competitors: PLANS.free.maxCompetitorsPerApp }),
   }));
-  const cta = { href: lp(lang, '/login'), label: t.hero.cta };
+  // /login is not localized (the signed-in app reads the language cookie).
+  const cta = { href: '/login', label: t.hero.cta };
 
   return (
     <>

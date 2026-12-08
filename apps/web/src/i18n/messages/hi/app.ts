@@ -4,7 +4,7 @@
 import type { Messages } from '../types';
 
 export const app: Messages['app'] = {
-  plans: { free: 'Free', freeBeta: 'मुफ़्त बीटा', pro: 'Pro' },
+  plans: { free: 'फ़्री', freeBeta: 'मुफ़्त बीटा', pro: 'Pro' },
   loading: 'लोड हो रहा है…',
   forms: {
     saving: 'सेव हो रहा है…',
@@ -241,7 +241,7 @@ export const app: Messages['app'] = {
     checkoutMissing: 'चेकआउट अभी कॉन्फ़िगर नहीं है (NEXT_PUBLIC_LS_CHECKOUT_URL)।',
     paymentsNote:
       'पेमेंट्स Lemon Squeezy प्रोसेस करता है, जो हमारा merchant of record है। हम आपके कार्ड की जानकारी कभी नहीं देखते या सेव करते। चेकआउट के कुछ सेकंड बाद आपका प्लान अपने-आप अपडेट हो जाता है — अगर न हो तो यह पेज रिफ़्रेश करें।',
-    downgradeNote: 'डाउनग्रेड करने पर कुछ भी डिलीट नहीं होता — बस Free लिमिट के अंदर आने वाले आपके सबसे पुराने आइटम्स ही चेक होते रहेंगे।',
+    downgradeNote: 'डाउनग्रेड करने पर कुछ भी डिलीट नहीं होता — बस फ़्री प्लान की लिमिट के अंदर आने वाले आपके सबसे पुराने आइटम्स ही चेक होते रहेंगे।',
     terms: 'शर्तें',
     features: {
       keywords: '{n} ट्रैक किए गए कीवर्ड्स',

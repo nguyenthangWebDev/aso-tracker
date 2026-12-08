@@ -237,7 +237,7 @@ export const app: Messages['app'] = {
     upgradeButton: '升级到 Pro',
     checkoutMissing: '结账功能尚未配置（NEXT_PUBLIC_LS_CHECKOUT_URL）。',
     paymentsNote:
-      '付款由我们的记录商户 Lemon Squeezy 处理。我们不会查看或存储你的银行卡信息。结账几秒后方案会自动更新——如未更新，请刷新本页。',
+      '付款由我们的代理收款商户（Merchant of Record） Lemon Squeezy 处理。我们不会查看或存储你的银行卡信息。结账几秒后方案会自动更新——如未更新，请刷新本页。',
     downgradeNote: '降级不会删除任何数据——只是在免费版额度内，最早添加的项目会继续被检查。',
     terms: '服务条款',
     /** 根据 PLANS 数值生成的功能要点。 */

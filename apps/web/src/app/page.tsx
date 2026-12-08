@@ -1,21 +1,12 @@
 import Link from 'next/link';
 import { BETA, CHART_CATEGORIES, CHART_COUNTRIES, COUNTRIES, PLANS, countryFlag } from '@aso/shared';
-import { Logo } from '@/components/logo';
 import { SITE_NAME } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
 import { parseChartSelection } from '@/lib/top-charts';
-import { createClient } from '@/lib/supabase/server';
+import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { Sparkline } from '@/components/sparkline';
 import { Delta, IconBell, IconCheck, IconChevronDown, IconGlobe, IconSwords, IconTrend, IconTrophy } from '@/components/icons';
 
-async function isSignedIn(): Promise<boolean> {
-  try {
-    const { data } = await (await createClient()).auth.getUser();
-    return Boolean(data.user);
-  } catch {
-    return false;
-  }
-}
 
 // Illustrative series for the hero mockup (labelled as sample data in the UI).
 const SAMPLE = {
@@ -65,26 +56,7 @@ export default async function Landing({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <Logo /> {SITE_NAME}
-          </Link>
-          <nav className="flex items-center gap-1 text-sm sm:gap-5">
-            <Link href="#features" className="hidden text-muted hover:text-text md:inline">Features</Link>
-            <Link href="#top-charts" className="hidden text-muted hover:text-text md:inline">Top charts</Link>
-            <Link href="#faq" className="hidden text-muted hover:text-text md:inline">FAQ</Link>
-            {!signedIn && (
-              <Link href="/login" className="px-3 text-muted hover:text-text">
-                Sign in
-              </Link>
-            )}
-            <Link href={cta.href} className="btn-primary py-1.5">
-              {signedIn ? 'Dashboard' : 'Start free'}
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader signedIn={signedIn} active="home" />
 
       <main>
         {/* HERO */}
@@ -203,10 +175,15 @@ export default async function Landing({
               </p>
             </BentoCard>
 
-            <BentoCard className="md:col-span-3" icon={<IconTrophy />} title="Free top charts" body="Top Free, Paid and Grossing by category and country — with daily movers.">
-              <Link href="#top-charts" className="mt-4 inline-flex text-sm font-medium text-accent-text hover:underline">
-                Explore the charts →
-              </Link>
+            <BentoCard className="md:col-span-3" icon={<IconTrophy />} title="App ideas & top charts" body="Scored niche opportunities for your next app, plus Top Free, Paid and Grossing charts.">
+              <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium">
+                <Link href="/ideas" className="text-accent-text hover:underline">
+                  Browse app ideas →
+                </Link>
+                <Link href="#top-charts" className="text-accent-text hover:underline">
+                  Explore the charts →
+                </Link>
+              </div>
             </BentoCard>
           </div>
         </section>

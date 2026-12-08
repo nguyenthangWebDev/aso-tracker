@@ -241,6 +241,17 @@ Vượt mức → chuyển worker lên VPS (code chạy được ngay bằng `np
   `/?store=&country=&cat=&chart=&all=1#top-charts`; mặc định top 20, "Show all" ra 100; ▲▼/NEW so với ngày trước;
   nút **Track** → `/dashboard?add=<link store>` (điền sẵn form Add app, qua đăng nhập nếu cần).
 
+## 7c. App ideas (trang `/ideas`, công khai)
+
+- Mục đích: gợi ý ý tưởng app có tiềm năng cho người làm sản phẩm, dựa trên dữ liệu store thật (kéo indie dev vào site).
+- Danh sách ngách + câu mô tả ý tưởng: `IDEA_SEEDS` trong `packages/shared/src/ideas.ts` (~50 ngách, 7 nhóm). Thêm ngách = thêm 1 dòng.
+- Điểm cơ hội 0–100 (`scoreNiche`, hàm thuần có test) từ top 5 kết quả tìm kiếm của từ khóa ngách (US):
+  nhu cầu 35 (trung vị số rating, log, 50K = tối đa) · app mới 25 (ra mắt ≤ 18 tháng) · khoảng trống chất lượng 20
+  (sao TB dưới 4.7) · bị bỏ rơi 20 (≥ 12 tháng không cập nhật); trung vị < 300 rating → tối đa 30. Kèm câu lý do tự sinh.
+- Bảng `app_ideas` (migration `0003_app_ideas.sql`, đọc công khai), 1 dòng / (platform, country, keyword), chỉ giữ bản mới nhất.
+- Job `worker/src/ideas-job.ts` (`npm run ideas -w @aso/worker`), workflow `app-ideas.yml` thứ Hai hằng tuần.
+  iOS: 1 request iTunes search/ngách (có sẵn rating, ngày ra mắt/cập nhật). Android: search + `app()` cho top 5 (6 request/ngách).
+
 ## 8. Web app — màn hình & hành vi
 
 | Route | Cần đăng nhập | Nội dung |
@@ -413,6 +424,7 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       provider Google bật trong Supabase, `NEXT_PUBLIC_AUTH_GOOGLE: '1'` trong `deploy.yml` (07/12/2026)
 - [x] Nâng cấp giao diện theo skill ui-ux-pro-max: màu/độ tương phản, font, icon Lucide, a11y (08/12/2026)
 - [x] Lịch chạy dự phòng cho job tra hạng (05:17, 11:43 UTC) và top charts (07:47, 14:13 UTC) — ngày 08/12 GitHub bỏ lỡ lịch 01:00
+- [x] Trang App ideas `/ideas` + job hằng tuần chấm điểm ~50 ngách (08/12/2026)
 - [x] Top charts trên trang chủ (theo store / quốc gia / danh mục / Free-Paid-Grossing) + job hằng ngày (07/12/2026)
 
 ### ⏭️ Việc tiếp theo

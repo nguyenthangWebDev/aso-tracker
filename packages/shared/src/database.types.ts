@@ -71,6 +71,29 @@ export type TopChartRow = {
   created_at: string;
 };
 
+export type AppIdeaRow = {
+  id: number;
+  platform: PlatformValue;
+  country: string;
+  keyword: string;
+  category: string;
+  pitch: string;
+  score: number;
+  metrics: { medianRatings: number; avgRating: number | null; newEntrants: number; stale: number; sample: number; reasons: string[] };
+  top_apps: Array<{
+    id: string;
+    name: string;
+    developer: string | null;
+    icon: string | null;
+    rating: number | null;
+    ratingCount: number;
+    released: string | null;
+    updated: string | null;
+    installs?: number | null;
+  }>;
+  checked_on: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -131,6 +154,12 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      app_ideas: {
+        Row: AppIdeaRow;
+        Insert: Omit<AppIdeaRow, 'id' | 'checked_on'> & { checked_on?: string };
+        Update: Partial<Omit<AppIdeaRow, 'id'>>;
+        Relationships: [];
       };
       top_charts: {
         Row: TopChartRow;

@@ -1,0 +1,52 @@
+import Link from 'next/link';
+import { SITE_NAME } from '@/lib/site';
+import { createClient } from '@/lib/supabase/server';
+import { Logo } from './logo';
+
+export async function isSignedIn(): Promise<boolean> {
+  try {
+    const { data } = await (await createClient()).auth.getUser();
+    return Boolean(data.user);
+  } catch {
+    return false;
+  }
+}
+
+/** Public (marketing) header: sticky, frosted, same on every public page. */
+export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: 'ideas' | 'home' }) {
+  const link = (href: string, label: string, isActive = false) => (
+    <Link
+      href={href}
+      aria-current={isActive ? 'page' : undefined}
+      className={`hidden md:inline ${isActive ? 'text-text' : 'text-muted hover:text-text'}`}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/75 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <Link href="/" className="flex items-center gap-2 font-semibold">
+          <Logo /> {SITE_NAME}
+        </Link>
+        <nav className="flex items-center gap-1 text-sm sm:gap-5">
+          {link('/#features', 'Features')}
+          {link('/ideas', 'App ideas', active === 'ideas')}
+          {link('/#top-charts', 'Top charts')}
+          {link('/#faq', 'FAQ')}
+          <Link href="/ideas" className={`px-2 md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
+            Ideas
+          </Link>
+          {!signedIn && (
+            <Link href="/login" className="px-3 text-muted hover:text-text">
+              Sign in
+            </Link>
+          )}
+          <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary py-1.5">
+            {signedIn ? 'Dashboard' : 'Start free'}
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

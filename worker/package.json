@@ -8,7 +8,8 @@
     "check": "tsx src/check.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "charts": "tsx src/charts-job.ts"
+    "charts": "tsx src/charts-job.ts",
+    "ideas": "tsx src/ideas-job.ts"
   },
   "dependencies": {
     "@aso/shared": "*",

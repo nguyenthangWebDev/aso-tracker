@@ -5,7 +5,7 @@ import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';
-import { IconBarChart, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
+import { IconBarChart, IconBulb, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
 import { Logo } from './logo';
 
 type NavApp = { id: string; name: string | null; store_id: string; icon_url: string | null; platform: 'ios' | 'android' };
@@ -39,6 +39,9 @@ function NavContent({ apps, active, planName, email }: { apps: NavApp[]; active:
       <nav className="space-y-1" aria-label="Main">
         <NavLink href="/dashboard" active={active === 'overview'}>
           <IconLayout /> Overview
+        </NavLink>
+        <NavLink href="/ideas">
+          <IconBulb /> App ideas
         </NavLink>
         <NavLink href="/#top-charts">
           <IconTrophy /> Top charts

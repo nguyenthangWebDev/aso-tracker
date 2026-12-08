@@ -26,6 +26,11 @@ export async function POST(req: Request) {
   const result = interpretWebhook(payload);
   if (result.kind === 'ignore') return NextResponse.json({ ok: true, ignored: result.reason });
 
+  // A malformed user id would make the UPDATE fail → 500 → endless LS retries.
+  if (result.userId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(result.userId)) {
+    return NextResponse.json({ ok: true, ignored: 'invalid user id' });
+  }
+
   const db = createAdminClient();
 
   // Only a new or currently active subscription may replace the one on file.

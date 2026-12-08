@@ -1,6 +1,8 @@
+import { cache } from 'react';
 import 'server-only';
 import {
   CHART_COUNTRIES,
+  chartPath,
   getChartCategory,
   isChartType,
   type ChartCategory,
@@ -35,15 +37,9 @@ export function parseChartSelection(sp: Record<string, string | string[] | undef
   };
 }
 
-export function chartHref(sel: ChartSelection, change: Partial<{ store: PlatformValue; country: string; cat: string; chart: ChartType; all: boolean }>) {
-  const p = new URLSearchParams({
-    store: change.store ?? sel.platform,
-    country: change.country ?? sel.country,
-    cat: change.cat ?? sel.category.id,
-    chart: change.chart ?? sel.chart,
-  });
-  if (change.all ?? sel.all) p.set('all', '1');
-  return `/?${p.toString()}#top-charts`;
+/** The home teaser's selectors lead to the dedicated (cached) chart pages. */
+export function chartHref(sel: ChartSelection, change: Partial<{ store: PlatformValue; country: string; cat: string; chart: ChartType }>) {
+  return chartPath(change.store ?? sel.platform, change.country ?? sel.country, change.cat ?? sel.category.id, change.chart ?? sel.chart);
 }
 
 export interface ChartData {
@@ -53,8 +49,13 @@ export interface ChartData {
 }
 
 /** Latest chart for the selection + the one before it (for ▲▼). */
-export async function getChart(sel: ChartSelection): Promise<ChartData> {
-  try {
+/**
+ * Public pages are cached (ISR), so a failed query must THROW instead of
+ * returning an empty chart: Next then keeps serving the previous good page
+ * rather than caching an empty one for hours.
+ */
+export const getChart = cache(async function getChart(sel: ChartSelection): Promise<ChartData> {
+  {
     const { data, error } = await createPublicClient()
       .from('top_charts')
       .select('checked_on, items')
@@ -64,12 +65,11 @@ export async function getChart(sel: ChartSelection): Promise<ChartData> {
       .eq('chart', sel.chart)
       .order('checked_on', { ascending: false })
       .limit(2);
-    if (error || !data || data.length === 0) return { items: [], previous: null, checkedOn: null };
+    if (error) throw new Error(`top_charts: ${error.message}`);
+    if (!data || data.length === 0) return { items: [], previous: null, checkedOn: null };
     return { items: data[0]!.items, previous: data[1]?.items ?? null, checkedOn: data[0]!.checked_on };
-  } catch {
-    return { items: [], previous: null, checkedOn: null };
   }
-}
+});
 
 export interface ChartSummary {
   category: string;
@@ -83,24 +83,26 @@ export interface ChartSummary {
  * Only the latest day and only the first 3 entries are fetched (~1% of the data).
  */
 export async function getCountryCharts(platform: PlatformValue, country: string): Promise<ChartSummary[]> {
-  try {
+  {
     const db = createPublicClient();
-    const { data: latest } = await db
+    const { data: latest, error: e1 } = await db
       .from('top_charts')
       .select('checked_on')
       .eq('platform', platform)
       .eq('country', country)
       .order('checked_on', { ascending: false })
       .limit(1);
+    if (e1) throw new Error(`top_charts: ${e1.message}`);
     const day = latest?.[0]?.checked_on;
     if (!day) return [];
-    const { data } = await db
+    const { data, error } = await db
       .from('top_charts')
       .select('category, chart, checked_on, i0:items->0, i1:items->1, i2:items->2')
       .eq('platform', platform)
       .eq('country', country)
       .eq('checked_on', day)
       .limit(100);
+    if (error) throw new Error(`top_charts: ${error.message}`);
     type Row = { category: string; chart: ChartType; checked_on: string; i0: TopChartItem | null; i1: TopChartItem | null; i2: TopChartItem | null };
     return ((data ?? []) as unknown as Row[]).map((r) => ({
       category: r.category,
@@ -108,8 +110,6 @@ export async function getCountryCharts(platform: PlatformValue, country: string)
       checked_on: r.checked_on,
       items: [r.i0, r.i1, r.i2].filter((x): x is TopChartItem => Boolean(x)),
     }));
-  } catch {
-    return [];
   }
 }
 

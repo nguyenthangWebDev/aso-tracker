@@ -16,7 +16,7 @@ import {
   storeFromSlug,
   storeUrl,
 } from '@aso/shared';
-import { SiteHeader, isSignedIn } from '@/components/site-header';
+import { SiteHeader } from '@/components/site-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ChartList, climbers } from '@/components/chart-list';
 import { AppIcon } from '@/components/app-icon';
@@ -24,6 +24,12 @@ import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '@/components/site-footer';
+
+// Cached HTML (ISR). Charts are collected ~3×/day; 12h keeps KV writes low.
+export const revalidate = 43200;
+export function generateStaticParams() {
+  return []; // rendered on first visit, then served from the cache
+}
 
 type Params = Promise<{ store: string; country: string; category: string; chart: string }>;
 
@@ -62,10 +68,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ChartPage({ params }: { params: Params }) {
   const sel = resolve(await params);
   if (!sel) notFound();
-  const [signedIn, data] = await Promise.all([
-    isSignedIn(),
-    getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true }),
-  ]);
+  const data = await getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true });
   const top = climbers(data.items, data.previous);
   const path = chartPath(sel.platform, sel.country, sel.category.id, sel.chart);
   const itemList = {
@@ -84,7 +87,7 @@ export default async function ChartPage({ params }: { params: Params }) {
 
   return (
     <>
-      <SiteHeader signedIn={signedIn} active="charts" />
+      <SiteHeader active="charts" />
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-10">
         <Breadcrumbs
           items={[
@@ -187,7 +190,7 @@ export default async function ChartPage({ params }: { params: Params }) {
             <section className="card border-accent/40 p-5">
               <h2 className="font-semibold">Is your app on this list?</h2>
               <p className="mt-1.5 text-sm text-secondary">Track its keyword rankings and competitors every day — free during the beta.</p>
-              <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary mt-4 w-full">
+              <Link href="/login" className="btn-primary mt-4 w-full">
                 Track your app — free
               </Link>
             </section>

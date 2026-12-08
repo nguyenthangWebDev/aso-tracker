@@ -92,7 +92,6 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
               <li key={c.id}>
                 <Link
                   href={chartHref(sel, { cat: c.id })}
-                  scroll={false}
                   aria-current={active ? 'true' : undefined}
                   className={`block rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors ${
                     active ? 'border-accent bg-accent/15 text-text' : 'border-border text-muted hover:border-faint hover:text-text'

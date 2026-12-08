@@ -14,7 +14,7 @@ import {
   type AppIdeaRow,
   type PlatformValue,
 } from '@aso/shared';
-import { SiteHeader, isSignedIn } from '@/components/site-header';
+import { SiteHeader } from '@/components/site-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { IconAlert, IconCheck, IconExternal } from '@/components/icons';
@@ -35,10 +35,16 @@ function resolve(p: Awaited<Params>) {
   return platform && seed ? { platform, seed } : null;
 }
 
+// Cached HTML (ISR); ideas are rescored weekly. Errors throw so the cache keeps the last good page.
+export const revalidate = 86400;
+export function generateStaticParams() {
+  return [];
+}
+
 async function load(platform: PlatformValue, keyword: string, category: string) {
-  try {
+  {
     const db = createPublicClient();
-    const [{ data: rows }, { data: related }] = await Promise.all([
+    const [{ data: rows, error: e1 }, { data: related, error: e2 }] = await Promise.all([
       db.from('app_ideas').select('*').eq('country', 'us').eq('keyword', keyword),
       db
         .from('app_ideas')
@@ -50,10 +56,9 @@ async function load(platform: PlatformValue, keyword: string, category: string) 
         .order('score', { ascending: false })
         .limit(4),
     ]);
+    if (e1 || e2) throw new Error(`app_ideas: ${(e1 ?? e2)!.message}`);
     const all = (rows ?? []) as AppIdeaRow[];
     return { idea: all.find((r) => r.platform === platform) ?? null, other: all.find((r) => r.platform !== platform) ?? null, related: related ?? [] };
-  } catch {
-    return { idea: null, other: null, related: [] };
   }
 }
 
@@ -75,7 +80,7 @@ export default async function IdeaPage({ params }: { params: Params }) {
   const r = resolve(await params);
   if (!r) notFound();
   const { platform, seed } = r;
-  const [signedIn, { idea, other, related }] = await Promise.all([isSignedIn(), load(platform, seed.keyword, seed.category)]);
+  const { idea, other, related } = await load(platform, seed.keyword, seed.category);
   const name = keywordTitle(seed.keyword);
   const path = ideaPath(platform, seed.keyword);
   const label = idea ? ideaLabel(idea.score) : null;
@@ -92,12 +97,12 @@ export default async function IdeaPage({ params }: { params: Params }) {
 
   return (
     <>
-      <SiteHeader signedIn={signedIn} active="ideas" />
+      <SiteHeader active="ideas" />
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-10">
         <Breadcrumbs
           items={[
             { name: 'App ideas', href: '/ideas' },
-            { name: `${seed.category}`, href: `/ideas?store=${platform}&cat=${encodeURIComponent(seed.category)}` },
+            { name: `${seed.category}`, href: platform === 'ios' ? '/ideas' : '/ideas/google-play' },
             { name, href: path },
           ]}
         />
@@ -231,7 +236,7 @@ export default async function IdeaPage({ params }: { params: Params }) {
           <div className="card border-accent/40 p-5">
             <p className="font-medium">Building a {seed.keyword} app?</p>
             <p className="mt-1 text-sm text-secondary">Track “{seed.keyword}” and your rivals&apos; rankings every day — free during the beta.</p>
-            <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary mt-4">
+            <Link href="/login" className="btn-primary mt-4">
               Start tracking — free
             </Link>
           </div>

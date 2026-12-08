@@ -24,6 +24,16 @@ export async function addApp(_prev: ActionState, formData: FormData): Promise<Ac
     return fail(`The ${plan.name} plan includes ${plan.maxApps} app${plan.maxApps === 1 ? '' : 's'}.`, canUpgrade(plan));
   }
 
+  // Duplicate check BEFORE the store lookup, so resubmitting can't be used to
+  // make unlimited store requests from our servers.
+  const { count: dup } = await supabase
+    .from('apps')
+    .select('id', { count: 'exact', head: true })
+    .is('parent_app_id', null)
+    .eq('platform', parsed.platform)
+    .eq('store_id', parsed.storeId);
+  if ((dup ?? 0) > 0) return fail('You already track this app.');
+
   const country = isSupportedCountry(parsed.country) ? parsed.country : 'us';
   const meta = await lookupApp(parsed.platform, parsed.storeId, country);
   if (meta.status === 'not_found') {

@@ -3,7 +3,7 @@ import { BETA, CHART_CATEGORIES, CHART_COUNTRIES, COUNTRIES, PLANS, countryFlag 
 import { SITE_NAME } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
 import { parseChartSelection } from '@/lib/top-charts';
-import { SiteHeader, isSignedIn } from '@/components/site-header';
+import { SiteHeader } from '@/components/site-header';
 import { Sparkline } from '@/components/sparkline';
 import { Delta, IconBell, IconCheck, IconChevronDown, IconGlobe, IconSwords, IconTrend, IconTrophy } from '@/components/icons';
 import { SiteFooter } from '@/components/site-footer';
@@ -46,18 +46,17 @@ const FAQ = [
   },
 ];
 
-export default async function Landing({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const sel = parseChartSelection(await searchParams);
-  const signedIn = await isSignedIn();
-  const cta = signedIn ? { href: '/dashboard', label: 'Open dashboard' } : { href: '/login', label: "Track your app's keywords — free" };
+// Cached HTML (ISR): the page is the same for everyone (sign-in state is
+// resolved in the browser), so the Worker serves it without rendering.
+export const revalidate = 21600;
+
+export default async function Landing() {
+  const sel = parseChartSelection({});
+  const cta = { href: '/login', label: "Track your app's keywords — free" };
 
   return (
     <>
-      <SiteHeader signedIn={signedIn} active="home" />
+      <SiteHeader active="home" />
       <script
         type="application/ld+json"
         // Static, server-generated JSON (no user input).
@@ -241,7 +240,7 @@ export default async function Landing({
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">Free during the public beta</h2>
                   <p className="mt-3 text-muted">No card, no trial clock. Early users keep a discount when paid plans arrive.</p>
                   <Link href={cta.href} className="btn-primary mt-6 px-6 py-3">
-                    {signedIn ? 'Open dashboard' : 'Start tracking — free'}
+                    Start tracking — free
                   </Link>
                 </div>
                 <ul className="space-y-2.5 text-sm">

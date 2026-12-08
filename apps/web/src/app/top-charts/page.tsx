@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { CHART_CATEGORIES, CHART_COUNTRIES, STORE_NAMES, chartPath, countryFlag, countryName } from '@aso/shared';
-import { SiteHeader, isSignedIn } from '@/components/site-header';
+import { SiteHeader } from '@/components/site-header';
 import { ChartList } from '@/components/chart-list';
 import { getChart } from '@/lib/top-charts';
 import { getChartCategory } from '@aso/shared';
 import { SiteFooter } from '@/components/site-footer';
+
+// Cached HTML (ISR); charts are collected ~3×/day.
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: 'App Store & Google Play top charts by country and category',
@@ -14,14 +17,13 @@ export const metadata: Metadata = {
 };
 
 export default async function TopChartsHub() {
-  const [signedIn, ios, android] = await Promise.all([
-    isSignedIn(),
+  const [ios, android] = await Promise.all([
     getChart({ platform: 'ios', country: 'us', category: getChartCategory('all'), chart: 'free', all: false }),
     getChart({ platform: 'android', country: 'us', category: getChartCategory('all'), chart: 'free', all: false }),
   ]);
   return (
     <>
-      <SiteHeader signedIn={signedIn} active="charts" />
+      <SiteHeader active="charts" />
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12">
         <p className="text-sm font-medium text-accent-text">Top charts</p>
         <h1 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">App Store & Google Play top charts</h1>

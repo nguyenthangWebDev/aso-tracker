@@ -13,13 +13,19 @@ import {
   countryName,
   storeFromSlug,
 } from '@aso/shared';
-import { SiteHeader, isSignedIn } from '@/components/site-header';
+import { SiteHeader } from '@/components/site-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { getCountryCharts } from '@/lib/top-charts';
 import { SiteFooter } from '@/components/site-footer';
 
 type Params = Promise<{ store: string; country: string }>;
+
+// Cached HTML (ISR); charts are collected ~3×/day.
+export const revalidate = 21600;
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await params;
@@ -40,13 +46,13 @@ export default async function CountryChartsPage({ params }: { params: Params }) 
   const platform = storeFromSlug(p.store);
   const country = chartCountryFromSlug(p.country);
   if (!platform || !country) notFound();
-  const [signedIn, charts] = await Promise.all([isSignedIn(), getCountryCharts(platform, country)]);
+  const charts = await getCountryCharts(platform, country);
   const byKey = new Map(charts.map((c) => [`${c.category}|${c.chart}`, c]));
   const other = platform === 'ios' ? 'android' : 'ios';
 
   return (
     <>
-      <SiteHeader signedIn={signedIn} active="charts" />
+      <SiteHeader active="charts" />
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-10">
         <Breadcrumbs
           items={[

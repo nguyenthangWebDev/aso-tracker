@@ -25,5 +25,6 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-// Lets `next dev` read Cloudflare bindings / .dev.vars like production.
-initOpenNextCloudflareForDev();
+// Lets `next dev` read Cloudflare bindings / .dev.vars like production. Not during
+// `next build`: parallel build workers would race on the local KV/SQLite state.
+if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev();

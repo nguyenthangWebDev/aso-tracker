@@ -29,6 +29,9 @@ export async function addKeywords(appId: string, _prev: ActionState, formData: F
   if (keywords.length === 0) {
     return fail(rejected.length ? 'Keywords must be 100 characters or less.' : 'Enter at least one keyword.');
   }
+  if (keywords.length > plan.maxKeywords) {
+    return fail(`You can add up to ${plan.maxKeywords} keywords at once on the ${plan.name} plan.`, canUpgrade(plan));
+  }
 
   // Skip ones already tracked for this app + country.
   const { data: existing, error: exErr } = await supabase
@@ -103,6 +106,13 @@ export async function addCompetitor(appId: string, _prev: ActionState, formData:
   if ((count ?? 0) >= plan.maxCompetitorsPerApp) {
     return fail(`The ${plan.name} plan includes ${plan.maxCompetitorsPerApp} competitors per app.`, canUpgrade(plan));
   }
+
+  const { count: dup } = await supabase
+    .from('apps')
+    .select('id', { count: 'exact', head: true })
+    .eq('parent_app_id', appId)
+    .eq('store_id', parsed.storeId);
+  if ((dup ?? 0) > 0) return fail('This competitor is already added.');
 
   const country = isSupportedCountry(parsed.country) ? parsed.country : app.country;
   const meta = await lookupApp(parsed.platform, parsed.storeId, country);

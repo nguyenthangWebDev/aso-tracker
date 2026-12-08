@@ -1,19 +1,10 @@
 import Link from 'next/link';
 import { SITE_NAME } from '@/lib/site';
-import { createClient } from '@/lib/supabase/server';
+import { AuthNav } from './auth-nav';
 import { Logo } from './logo';
 
-export async function isSignedIn(): Promise<boolean> {
-  try {
-    const { data } = await (await createClient()).auth.getUser();
-    return Boolean(data.user);
-  } catch {
-    return false;
-  }
-}
-
 /** Public header: sticky, frosted, same on every public page. */
-export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: 'ideas' | 'home' | 'charts' }) {
+export function SiteHeader({ active }: { active?: 'ideas' | 'home' | 'charts' }) {
   const link = (href: string, label: string, isActive = false) => (
     <Link
       href={href}
@@ -37,14 +28,7 @@ export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: '
           <Link href="/ideas" className={`hidden px-2 min-[400px]:inline md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
             Ideas
           </Link>
-          {!signedIn && (
-            <Link href="/login" className="px-2 text-muted hover:text-text sm:px-3">
-              Sign in
-            </Link>
-          )}
-          <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-3 py-1.5 sm:px-4">
-            {signedIn ? 'Dashboard' : 'Start free'}
-          </Link>
+          <AuthNav />
         </nav>
       </div>
     </header>

@@ -19,7 +19,7 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="flex rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={label}>
+    <div className="flex max-w-full overflow-x-auto rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={label}>
       {items.map((i) => (
         <Link
           key={i.id}

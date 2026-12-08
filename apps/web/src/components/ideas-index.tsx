@@ -47,7 +47,7 @@ export async function IdeasIndex({ platform, lang = 'en' }: { platform: Platform
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <div className="flex rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={t.index.storeLabel}>
+              <div className="flex max-w-full overflow-x-auto rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={t.index.storeLabel}>
                 {(['ios', 'android'] as const).map((s) => (
                   <Link
                     key={s}

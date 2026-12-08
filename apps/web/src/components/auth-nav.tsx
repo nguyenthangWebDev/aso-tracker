@@ -24,7 +24,7 @@ export function AuthNav({ labels }: { labels: { signIn: string; startFree: strin
   return (
     <>
       {!signedIn && (
-        <Link href="/login" className="px-2 text-muted hover:text-text sm:px-3">
+        <Link href="/login" className="hidden px-2 text-muted hover:text-text min-[480px]:inline sm:px-3">
           {labels.signIn}
         </Link>
       )}

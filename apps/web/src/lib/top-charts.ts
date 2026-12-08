@@ -10,6 +10,7 @@ import {
   type PlatformValue,
   type TopChartItem,
 } from '@aso/shared';
+import { lp, type Locale } from '@/i18n/config';
 import { createPublicClient } from './supabase/public';
 
 export interface ChartSelection {
@@ -38,8 +39,12 @@ export function parseChartSelection(sp: Record<string, string | string[] | undef
 }
 
 /** The home teaser's selectors lead to the dedicated (cached) chart pages. */
-export function chartHref(sel: ChartSelection, change: Partial<{ store: PlatformValue; country: string; cat: string; chart: ChartType }>) {
-  return chartPath(change.store ?? sel.platform, change.country ?? sel.country, change.cat ?? sel.category.id, change.chart ?? sel.chart);
+export function chartHref(
+  sel: ChartSelection,
+  change: Partial<{ store: PlatformValue; country: string; cat: string; chart: ChartType }>,
+  lang: Locale = 'en',
+) {
+  return lp(lang, chartPath(change.store ?? sel.platform, change.country ?? sel.country, change.cat ?? sel.category.id, change.chart ?? sel.chart));
 }
 
 export interface ChartData {

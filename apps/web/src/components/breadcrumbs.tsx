@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { siteUrl } from '@/lib/site';
 
-export function Breadcrumbs({ items }: { items: Array<{ name: string; href: string }> }) {
+export function Breadcrumbs({ items, label = 'Breadcrumb' }: { items: Array<{ name: string; href: string }>; label?: string }) {
   const json = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${siteUrl()}${it.href}` })),
   };
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-faint">
+    <nav aria-label={label} className="text-sm text-faint">
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
           <li key={it.href} className="flex items-center gap-1.5">

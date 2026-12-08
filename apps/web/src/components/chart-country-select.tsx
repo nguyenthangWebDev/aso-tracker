@@ -5,14 +5,16 @@ import { useRouter } from 'next/navigation';
 export function ChartCountrySelect({
   value,
   options,
+  label = 'Country',
 }: {
   value: string;
+  label?: string;
   options: Array<{ code: string; label: string; href: string }>;
 }) {
   const router = useRouter();
   return (
     <select
-      aria-label="Country"
+      aria-label={label}
       value={value}
       onChange={(e) => {
         const o = options.find((x) => x.code === e.target.value);

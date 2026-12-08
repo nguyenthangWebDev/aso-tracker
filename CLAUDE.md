@@ -403,6 +403,37 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
   Landing: hero + mockup sản phẩm (ghi "sample data"), dải số liệu thật từ config, Bento grid tính năng, 3 bước, Top charts,
   thẻ beta, FAQ (`<details>`). Hiệu ứng `lift` khi hover (tắt khi reduced-motion). Kính mờ chỉ dùng cho thanh điều hướng.
 
+## 12c. Chịu tải & bảo mật (vòng test đa agent 08/12/2026)
+
+**Chịu tải — Workers Free giới hạn 10 ms CPU/request.** Render Next mỗi request làm 9–50% request bị lỗi 1102.
+Cách xử lý (bắt buộc giữ):
+- Trang công khai (`/`, `/top-charts/**`, `/ideas`, `/ideas/google-play`, `/ideas/<store>/<slug>`) là **ISR**, giống hệt nhau cho mọi người:
+  **không** gọi `cookies()`/`headers()`/session trong các trang này hay trong `layout.tsx`. Trạng thái đăng nhập ở header do
+  client component `components/auth-nav.tsx` đọc cookie `sb-*-auth-token`.
+- HTML được lưu trong KV (`NEXT_INC_CACHE_KV`, namespace `aso-tracker-next-cache`, id trong `wrangler.jsonc`) qua
+  `open-next.config.ts` (`kvIncrementalCache`, `memoryQueue`, `enableCacheInterception`) → header `x-opennext-cache: HIT`.
+  KV Free: 1.000 lần ghi/ngày → để `revalidate` dài (6h hub, 12h bảng chart, 1 ngày trang ý tưởng/sitemap). Chart/idea chi tiết
+  có `generateStaticParams() { return [] }` → render lần đầu khi có người vào rồi lưu.
+- Hàm đọc dữ liệu trang công khai (`lib/top-charts.ts`, `lib/ideas.ts`, trang idea) **throw khi lỗi DB** để ISR giữ trang cũ,
+  không lưu trang rỗng.
+- Bộ lọc `/ideas` (danh mục, "Show all") chạy ở client (`components/ideas-browser.tsx`); không dùng `searchParams` ở trang công khai.
+  URL cũ `/?store=…` và `/ideas?store=android` được middleware chuyển 308.
+- Middleware chỉ chạy ở `/`, `/ideas` (redirect URL cũ) và route cần session (`/dashboard`, `/apps`, `/billing`, `/login`, `/auth`).
+- `initOpenNextCloudflareForDev()` chỉ gọi khi `next dev` (khi build song song sẽ khóa SQLite local).
+- Nếu vẫn chạm giới hạn CPU khi đông người: Workers Paid ($5/tháng, 30 s CPU).
+
+**Bảo mật (đã kiểm tra: pentest ngoài, RLS qua REST với user thử, đọc code):** open redirect, XSS, CVE-2025-29927, IDOR, giả
+chữ ký webhook, vượt giới hạn gói (kể cả 20 request song song), sửa cột `plan` đều bị chặn. Đã thêm: header bảo mật
+(`next.config.ts`), migration `0006_hardening.sql` (anon không gọi `plan_limits`, CHECK cho `apps`), kiểm tra trùng trước khi gọi store,
+giới hạn số từ khóa dán 1 lần, webhook bỏ qua `user_id` sai định dạng. Worker: kết quả store rỗng → không ghi (tránh cảnh báo giả),
+timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, xoay thứ tự nhóm theo ngày, gửi cảnh báo kể cả khi 1 hàng đợi lỗi.
+
+**Còn mở (trước khi bật thu tiền / mở rộng):**
+- Webhook Lemon Squeezy: thêm kiểm tra thứ tự sự kiện (`updated_at`) và không cho checkout của người khác ghi đè subscription đang active
+  (custom_data.user_id do client gửi) — tốt nhất gọi lại API Lemon Squeezy để xác minh trước khi ghi.
+- Chống spam đăng ký/magic link: Cloudflare Turnstile + `captchaToken`; giới hạn tổng nhóm từ khóa gói free.
+- `top_charts` đọc công khai qua REST (~22 MB/lượt kéo hết) → cân nhắc view/RPC chỉ trả dữ liệu cần.
+
 ## 13. Quy ước code
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. Không dùng `any` trừ khi bọc dữ liệu thô từ store, rồi parse ngay

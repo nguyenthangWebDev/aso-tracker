@@ -403,6 +403,16 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
   Landing: hero + mockup sản phẩm (ghi "sample data"), dải số liệu thật từ config, Bento grid tính năng, 3 bước, Top charts,
   thẻ beta, FAQ (`<details>`). Hiệu ứng `lift` khi hover (tắt khi reduced-motion). Kính mờ chỉ dùng cho thanh điều hướng.
 
+## 12e. Domain (08/12/2026)
+
+- **appranktracker.com** (Cloudflare Registrar, zone `c6490f895ccccbe692269955b7f6296e`). Gắn vào Worker `aso-tracker` bằng
+  Workers Custom Domains (apex + `www`), tạo qua API — không khai báo trong `wrangler.jsonc`.
+- Zone: Always Use HTTPS, SSL Full (strict), TLS ≥ 1.2.
+- Middleware chuyển 301 `www.appranktracker.com` và `*.workers.dev` → `https://appranktracker.com` (giữ path + query).
+- `NEXT_PUBLIC_SITE_URL=https://appranktracker.com` trong `deploy.yml` và mặc định trong `rank-check.yml` (link trong email).
+- Supabase Auth: Site URL `https://appranktracker.com`; Redirect URLs gồm `https://appranktracker.com/**` (giữ workers.dev, localhost).
+- Google OAuth không cần đổi (redirect URI là callback của Supabase).
+
 ## 12c. Chịu tải & bảo mật (vòng test đa agent 08/12/2026)
 
 **Chịu tải — Workers Free giới hạn 10 ms CPU/request.** Render Next mỗi request làm 9–50% request bị lỗi 1102.

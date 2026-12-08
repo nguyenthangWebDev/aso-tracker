@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BETA, CHART_CATEGORIES, CHART_COUNTRIES, COUNTRIES, PLANS, countryFlag } from '@aso/shared';
-import { SITE_NAME } from '@/lib/site';
+import { SITE_NAME, siteUrl } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
 import { parseChartSelection } from '@/lib/top-charts';
 import { SiteHeader } from '@/components/site-header';
@@ -64,7 +64,25 @@ export async function Landing({ lang }: { lang: Locale }) {
               operatingSystem: 'Web',
               description: t.ldDescription,
               inLanguage: HTML_LANG[lang],
+              url: siteUrl() + lp(lang, '/'),
               offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              '@id': `${siteUrl()}/#org`,
+              name: SITE_NAME,
+              url: siteUrl(),
+              logo: `${siteUrl()}/apple-icon`,
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              '@id': `${siteUrl()}/#website`,
+              name: SITE_NAME,
+              url: siteUrl(),
+              inLanguage: HTML_LANG[lang],
+              publisher: { '@id': `${siteUrl()}/#org` },
             },
             {
               '@context': 'https://schema.org',

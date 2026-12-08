@@ -37,3 +37,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MAX_RUNTIME_MINUTES: '80'
           FORCE: ${{ inputs.force && '1' || '0' }}
+      - name: Ping IndexNow for chart pages
+        if: success() && (github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: node scripts/indexnow.mjs /top-charts

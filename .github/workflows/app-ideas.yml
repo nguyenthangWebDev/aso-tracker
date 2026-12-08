@@ -29,3 +29,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Ping IndexNow for idea pages
+        if: success() && (github.event.schedule == '23 3 * * 1' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: node scripts/indexnow.mjs /ideas

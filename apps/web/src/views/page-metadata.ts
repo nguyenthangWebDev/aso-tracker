@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import { INTL_LOCALE, languageAlternates, lp, type Locale } from '@/i18n/config';
-import { SITE_NAME } from '@/lib/site';
+import { OG_IMAGE, SITE_NAME } from '@/lib/site';
+
+/** Open Graph + Twitter fields shared by every public page. */
+export function socialMetadata(lang: Locale, url: string, title: string, description?: string): Pick<Metadata, 'openGraph' | 'twitter'> {
+  return {
+    openGraph: { type: 'website', siteName: SITE_NAME, locale: INTL_LOCALE[lang].replace('-', '_'), title, description, url, images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE.url] },
+  };
+}
 
 /** Canonical + hreflang alternates + localized Open Graph for a public page. `path` is the English path. */
 export function pageMetadata(lang: Locale, path: string, title: string, description: string, absoluteTitle = false): Metadata {
@@ -9,7 +17,6 @@ export function pageMetadata(lang: Locale, path: string, title: string, descript
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: url, languages: languageAlternates(path) },
-    openGraph: { type: 'website', siteName: SITE_NAME, locale: INTL_LOCALE[lang].replace('-', '_'), title, description, url },
-    twitter: { card: 'summary_large_image', title, description },
+    ...socialMetadata(lang, url, title, description),
   };
 }

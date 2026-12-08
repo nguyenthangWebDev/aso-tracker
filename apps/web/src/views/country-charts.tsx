@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { socialMetadata } from './page-metadata';
 import { CHART_CATEGORIES, CHART_COUNTRIES, CHART_TYPES, chartCountryFromSlug, chartPath, countryFlag, storeFromSlug } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -32,7 +33,7 @@ export function countryChartsMetadata(lang: Locale, p: CountryChartsParams): Met
     title,
     description: fmt(m.charts.country.metaDescription, vars),
     alternates: { canonical: lp(lang, path), languages: languageAlternates(path) },
-    openGraph: { title, url: lp(lang, path) },
+    ...socialMetadata(lang, lp(lang, path), title),
   };
 }
 

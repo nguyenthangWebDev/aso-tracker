@@ -11,7 +11,7 @@ export const ideas: Messages['ideas'] = {
     androidDescription:
       'Ý tưởng làm app Android được chấm điểm cho nhà phát triển độc lập: các ngách Google Play có nhu cầu đã được chứng minh, đối thủ yếu và còn chỗ cho app mới. Cập nhật hằng tuần.',
     /** Detail page. {name} = keyword title, {keyword} = store search term, {store} = store name. */
-    ideaTitle: 'Ý tưởng app {name} — nhu cầu, đối thủ & điểm cơ hội ({store})',
+    ideaTitle: 'Ý tưởng app {name}: nhu cầu & đối thủ ({store})',
     ideaDescription:
       'Có nên làm app {keyword}? Dữ liệu {store} thực tế về nhu cầu, top 5 đối thủ, đánh giá và app mới, chấm điểm 0–100 và cập nhật hằng tuần.',
     ideaFallbackTitle: 'Ý tưởng app',

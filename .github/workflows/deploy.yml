@@ -29,6 +29,8 @@ jobs:
       NEXT_PUBLIC_LS_CHECKOUT_URL: ${{ vars.NEXT_PUBLIC_LS_CHECKOUT_URL }}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '' # public site key; set it, deploy, THEN enable CAPTCHA in Supabase
       NEXT_PUBLIC_AUTH_GOOGLE: '1' # Google provider enabled in Supabase (07/12/2026)
+      NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: '' # Search Console HTML-tag token (optional if verified by DNS)
+      NEXT_PUBLIC_BING_SITE_VERIFICATION: '' # Bing Webmaster msvalidate.01 (optional)
       NEXT_TELEMETRY_DISABLED: '1'
       CLOUDFLARE_ACCOUNT_ID: 6873cba8dd63f1e698c169f9791f4251
     steps:
@@ -49,3 +51,6 @@ jobs:
       - run: npm run cf:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Ping IndexNow (Bing, Yandex…)
+        continue-on-error: true
+        run: sleep 20 && node scripts/indexnow.mjs

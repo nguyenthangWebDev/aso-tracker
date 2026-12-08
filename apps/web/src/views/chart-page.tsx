@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { socialMetadata } from './page-metadata';
 import {
   CHART_CATEGORIES,
   CHART_COUNTRIES,
@@ -71,7 +72,7 @@ export async function chartPageMetadata(lang: Locale, p: ChartPageParams): Promi
       country: countryLabel(lang, sel.country),
     }),
     alternates: { canonical: lp(lang, path), languages: languageAlternates(path) },
-    openGraph: { title, url: lp(lang, path) },
+    ...socialMetadata(lang, lp(lang, path), title),
   };
 }
 

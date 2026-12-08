@@ -11,7 +11,7 @@ export const ideas = {
     androidDescription:
       'Scored Android app ideas for indie developers: Google Play niches with proven demand, weak competitors and room for newcomers. Updated weekly.',
     /** Detail page. {name} = keyword title, {keyword} = store search term, {store} = store name. */
-    ideaTitle: '{name} app idea — demand, competitors & opportunity score ({store})',
+    ideaTitle: '{name} app idea: demand & competitors ({store})',
     ideaDescription:
       'Is a {keyword} app worth building? Live {store} data on demand, the top 5 competitors, ratings and newcomers, scored 0–100 and updated weekly.',
     ideaFallbackTitle: 'App idea',

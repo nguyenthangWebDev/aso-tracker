@@ -11,7 +11,7 @@ export const ideas: Messages['ideas'] = {
     androidDescription:
       '個人開発者向けのスコア付き Android アプリアイデア。需要が実証され、競合が弱く、新規参入の余地がある Google Play のニッチ市場を紹介します。毎週更新。',
     /** 詳細ページ。{name} = キーワードのタイトル, {keyword} = ストアの検索語, {store} = ストア名。 */
-    ideaTitle: '{name}アプリのアイデア — 需要・競合・チャンススコア（{store}）',
+    ideaTitle: '{name}アプリのアイデア：需要と競合（{store}）',
     ideaDescription:
       '{keyword}アプリは作る価値がある？ {store}の最新データで需要、上位5件の競合アプリ、評価、新規参入を分析し、0〜100でスコア化。毎週更新。',
     ideaFallbackTitle: 'アプリのアイデア',

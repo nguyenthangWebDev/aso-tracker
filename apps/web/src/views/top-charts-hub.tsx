@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { socialMetadata } from './page-metadata';
 import { CHART_CATEGORIES, CHART_COUNTRIES, chartPath, countryFlag, getChartCategory } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -18,7 +19,7 @@ export function topChartsHubMetadata(lang: Locale): Metadata {
     title,
     description: fmt(t.metaDescription, { countries: CHART_COUNTRIES.length, categories: CHART_CATEGORIES.length }),
     alternates: { canonical: lp(lang, PATH), languages: languageAlternates(PATH) },
-    openGraph: { title, url: lp(lang, PATH) },
+    ...socialMetadata(lang, lp(lang, PATH), title),
   };
 }
 

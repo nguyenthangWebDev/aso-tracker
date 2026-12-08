@@ -11,7 +11,7 @@ export const ideas: Messages['ideas'] = {
     androidDescription:
       '为独立开发者打分的 Android App 创意：Google Play 上需求已验证、竞品薄弱、新 App 仍有机会的细分市场。每周更新。',
     /** 详情页。{name} = 关键词标题，{keyword} = 商店搜索词，{store} = 商店名称。 */
-    ideaTitle: '{name} App 创意——需求、竞品与机会评分（{store}）',
+    ideaTitle: '{name} App 创意：需求与竞品（{store}）',
     ideaDescription:
       '{keyword} App 值得做吗？基于 {store} 实时数据，分析需求、前 5 名竞品、评分和新入局者，按 0–100 打分，每周更新。',
     ideaFallbackTitle: 'App 创意',

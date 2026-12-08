@@ -56,6 +56,8 @@ export interface RetryOptions {
   sleepFn?: SleepFn;
   isRetryable?: (err: unknown) => boolean;
   onRetry?: (err: unknown, attempt: number, delayMs: number) => void;
+  /** Random extra delay as a fraction of the base delay (default 0.2). */
+  jitter?: number;
 }
 
 /** Run fn; on retryable error wait 10s → 30s → 60s and try again (3 retries). */
@@ -67,8 +69,9 @@ export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}
     try {
       return await fn();
     } catch (err) {
-      const delay = delays[attempt];
-      if (delay === undefined || !isRetryable(err)) throw err;
+      const base = delays[attempt];
+      if (base === undefined || !isRetryable(err)) throw err;
+      const delay = Math.round(base * (1 + Math.random() * (opts.jitter ?? 0.2)));
       opts.onRetry?.(err, attempt + 1, delay);
       await sleepFn(delay);
     }
@@ -82,4 +85,13 @@ export async function fetchWithTimeout(url: string, timeoutMs = 20_000, init: Re
   } catch (err) {
     throw new RetryableError(`network error: ${err instanceof Error ? err.message : String(err)}`);
   }
+}
+
+/** Reject with a RetryableError if `p` does not settle within `ms`. */
+export function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new RetryableError(`${label}: timed out after ${ms / 1000}s`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }

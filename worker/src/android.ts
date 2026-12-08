@@ -1,7 +1,16 @@
 // Google Play data via google-play-scraper (scraping; no official API).
 
 import gplay from 'google-play-scraper';
-import { RetryableError } from './rate-limit';
+import { RetryableError, withTimeout } from './rate-limit';
+
+/** got (inside google-play-scraper) has no default timeout and retries GETs itself. */
+export const GPLAY_REQUEST_OPTIONS = { retry: { limit: 0 }, timeout: { request: 25_000 } } as const;
+export const GPLAY_TIMEOUT_MS = 40_000;
+
+/** Every google-play-scraper call goes through here: hard timeout, no hidden retries. */
+export function gplayCall<T>(fn: (requestOptions: typeof GPLAY_REQUEST_OPTIONS) => Promise<T>, label = 'Google Play'): Promise<T> {
+  return withTimeout(fn(GPLAY_REQUEST_OPTIONS), GPLAY_TIMEOUT_MS, label);
+}
 import type { AppMetadata } from './types';
 
 export const ANDROID_SEARCH_LIMIT = 250;
@@ -38,7 +47,7 @@ export function parseAndroidSearch(results: unknown): string[] {
 
 export async function searchAndroid(term: string, country: string): Promise<string[]> {
   try {
-    const results: unknown = await gplay.search({ term, num: ANDROID_SEARCH_LIMIT, country, lang: 'en' });
+    const results: unknown = await gplayCall((requestOptions) => gplay.search({ term, num: ANDROID_SEARCH_LIMIT, country, lang: 'en', requestOptions } as never));
     return parseAndroidSearch(results);
   } catch (err) {
     throw wrap(err);
@@ -47,7 +56,7 @@ export async function searchAndroid(term: string, country: string): Promise<stri
 
 export async function lookupAndroid(appId: string, country: string): Promise<AppMetadata | null> {
   try {
-    const app = (await gplay.app({ appId, country, lang: 'en' })) as unknown as Record<string, unknown>;
+    const app = (await gplayCall((requestOptions) => gplay.app({ appId, country, lang: 'en', requestOptions } as never))) as unknown as Record<string, unknown>;
     if (typeof app.title !== 'string') return null;
     return {
       name: app.title,

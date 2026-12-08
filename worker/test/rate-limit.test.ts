@@ -53,7 +53,7 @@ describe('withRetry', () => {
       withRetry(async () => {
         calls++;
         throw new RetryableError('403', 403);
-      }, { sleepFn: c.sleep }),
+      }, { jitter: 0, sleepFn: c.sleep }),
     ).rejects.toThrow('403');
     expect(calls).toBe(4);
     expect(c.sleeps).toEqual([10_000, 30_000, 60_000]);
@@ -65,7 +65,7 @@ describe('withRetry', () => {
     const v = await withRetry(async () => {
       if (++calls < 2) throw new RetryableError('429', 429);
       return 'ok';
-    }, { sleepFn: c.sleep });
+    }, { jitter: 0, sleepFn: c.sleep });
     expect(v).toBe('ok');
     expect(c.sleeps).toEqual([10_000]);
   });
@@ -73,7 +73,7 @@ describe('withRetry', () => {
   it('does not retry other errors', async () => {
     const c = fakeClock();
     let calls = 0;
-    await expect(withRetry(async () => { calls++; throw new Error('404'); }, { sleepFn: c.sleep })).rejects.toThrow();
+    await expect(withRetry(async () => { calls++; throw new Error('404'); }, { jitter: 0, sleepFn: c.sleep })).rejects.toThrow();
     expect(calls).toBe(1);
   });
 

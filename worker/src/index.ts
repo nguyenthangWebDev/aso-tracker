@@ -9,7 +9,7 @@
 import './env';
 import { addDays, chunk, fetchAllPages, utcToday, type PlatformValue } from '@aso/shared';
 import { createAdminClient, type AdminClient } from './supabase';
-import { RateLimiter, withRetry } from './rate-limit';
+import { RateLimiter, sleep, withRetry } from './rate-limit';
 import { lookupIos, searchIos } from './ios';
 import { lookupAndroid, searchAndroid } from './android';
 import {
@@ -30,6 +30,14 @@ const IOS_INTERVAL_MS = Number(process.env.IOS_INTERVAL_MS ?? 3500);
 const ANDROID_INTERVAL_MS = Number(process.env.ANDROID_INTERVAL_MS ?? 2000);
 const MAX_RUNTIME_MS = Number(process.env.MAX_RUNTIME_MINUTES ?? 330) * 60_000;
 const FORCE = process.env.FORCE === '1';
+const MAX_CONSECUTIVE_FAILURES = 10;
+
+/** Cheap stable hash, used to rotate the group order per day. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 
 interface PlatformClient {
   search(term: string, country: string): Promise<string[]>;
@@ -45,6 +53,8 @@ const stats = {
   groups: 0,
   groupsSkippedDoneToday: 0,
   groupsSkippedTimeout: 0,
+  groupsEmpty: 0,
+  queuesAborted: 0,
   storeErrors: 0,
   rowsWritten: 0,
   metadataFilled: 0,
@@ -159,8 +169,21 @@ async function runQueue(
 ): Promise<void> {
   await fillMetadata(db, platform, appsMissingMeta, limiter, deadline);
   const client = CLIENTS[platform];
+  const search = (g: Group) =>
+    withRetry(() => limiter.schedule(() => client.search(g.term, g.country)), {
+      onRetry: (err, attempt, delay) =>
+        log(`[${platform}] retry ${attempt} "${g.term}" (${g.country}) in ${Math.round(delay / 1000)}s:`, err instanceof Error ? err.message : err),
+    });
   let i = 0;
+  let consecutiveFailures = 0;
   for (const g of groups) {
+    if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+      // The store is blocking us: stop instead of burning the whole budget on retries.
+      stats.queuesAborted++;
+      stats.groupsSkippedTimeout += groups.length - i;
+      log(`[${platform}] ${consecutiveFailures} failures in a row — aborting queue, ${groups.length - i} groups left`);
+      return;
+    }
     i++;
     if (Date.now() > deadline) {
       stats.groupsSkippedTimeout += groups.length - i + 1;
@@ -168,10 +191,19 @@ async function runQueue(
       return;
     }
     try {
-      const ids = await withRetry(() => limiter.schedule(() => client.search(g.term, g.country)), {
-        onRetry: (err, attempt, delay) =>
-          log(`[${platform}] retry ${attempt} "${g.term}" (${g.country}) in ${delay / 1000}s:`, err instanceof Error ? err.message : err),
-      });
+      let ids = await search(g);
+      if (ids.length === 0) {
+        // An empty list is usually a soft block, not "nobody ranks": try once
+        // more, and if still empty write nothing (no false "dropped out" alerts).
+        ids = await search(g);
+        if (ids.length === 0) {
+          stats.groupsEmpty++;
+          consecutiveFailures++;
+          log(`[${platform}] empty results for "${g.term}" (${g.country}) — skipped`);
+          continue;
+        }
+      }
+      consecutiveFailures = 0;
       const rows = computeRankings(ids, g.targets, today);
       fetched.set(g.key, rows);
       await writer.add(rows);
@@ -180,6 +212,7 @@ async function runQueue(
     } catch (err) {
       if (err instanceof Error && err.message.startsWith('DB ')) throw err;
       stats.storeErrors++;
+      consecutiveFailures++;
       log(`[${platform}] FAILED "${g.term}" (${g.country}):`, err instanceof Error ? err.message : err);
     }
   }
@@ -252,8 +285,12 @@ async function sendAlerts(
     const profile = profiles.get(userId);
     if (!profile || !profile.alerts_enabled || !profile.email) continue;
     try {
-      await sendEmail(apiKey, from, profile.email, buildAlertEmail(items, siteUrl, today));
+      await withRetry(() => sendEmail(apiKey, from, profile.email!, buildAlertEmail(items, siteUrl, today)), {
+        delaysMs: [2_000, 10_000],
+        isRetryable: (e) => e instanceof Error && /\b429\b|\b5\d\d\b/.test(e.message),
+      });
       stats.emailsSent++;
+      await sleep(600); // Resend free tier: 2 requests/second
     } catch (err) {
       stats.emailErrors++;
       log(`alerts: email to user ${userId} failed:`, err instanceof Error ? err.message : err);
@@ -273,9 +310,12 @@ async function main(): Promise<void> {
   const groups = buildGroups(set);
   const doneToday = await loadDoneToday(db, today);
 
-  const todo = FORCE
-    ? groups
-    : groups.filter((g) => !g.targets.every((t) => doneToday.has(pairKey(t.keywordId, t.appId))));
+  // Order changes every day so a run cut off by the deadline does not starve
+  // the same keywords forever.
+  const todo = (FORCE ? groups : groups.filter((g) => !g.targets.every((t) => doneToday.has(pairKey(t.keywordId, t.appId)))))
+    .map((g) => ({ g, h: hash(`${today}|${g.key}`) }))
+    .sort((a, b) => a.h - b.h)
+    .map((x) => x.g);
   stats.groupsSkippedDoneToday = groups.length - todo.length;
 
   log(
@@ -294,11 +334,13 @@ async function main(): Promise<void> {
   const fetched = new Map<string, RankingInsert[]>();
 
   // iOS and Android run in parallel; each queue is sequential.
-  await Promise.all([
+  const queues = await Promise.allSettled([
     runQueue(db, 'ios', todo.filter((g) => g.platform === 'ios'), missingMeta('ios'), ios, writer, today, deadline, fetched),
     runQueue(db, 'android', todo.filter((g) => g.platform === 'android'), missingMeta('android'), android, writer, today, deadline, fetched),
   ]);
   await writer.flush();
+  // Rows already written count as "done today" for backup runs, so alerts for
+  // them must go out now even if one queue crashed.
 
   await sendAlerts(
     db,
@@ -310,11 +352,14 @@ async function main(): Promise<void> {
     new Map(data.profiles.map((p) => [p.id, p])),
   );
 
+  const crashed = queues.find((q): q is PromiseRejectedResult => q.status === 'rejected');
+  if (crashed) throw crashed.reason;
+
   const minutes = ((Date.now() - started) / 60_000).toFixed(1);
   log(
     `done in ${minutes} min — groups=${stats.groups} requests(ios=${ios.requests}, android=${android.requests}) ` +
       `rows=${stats.rowsWritten} metadata=${stats.metadataFilled} storeErrors=${stats.storeErrors} ` +
-      `skippedDoneToday=${stats.groupsSkippedDoneToday} skippedTimeout=${stats.groupsSkippedTimeout} ` +
+      `skippedDoneToday=${stats.groupsSkippedDoneToday} skippedTimeout=${stats.groupsSkippedTimeout} empty=${stats.groupsEmpty} aborted=${stats.queuesAborted} ` +
       `emails=${stats.emailsSent} emailErrors=${stats.emailErrors}`,
   );
   if (process.env.GITHUB_STEP_SUMMARY) {

@@ -1,6 +1,7 @@
 // Top charts: fetch + parse (App Store RSS, google-play-scraper list()).
 
 import gplay from 'google-play-scraper';
+import { gplayCall } from './android';
 import {
   CHART_CATEGORIES,
   CHART_COUNTRIES,
@@ -108,13 +109,16 @@ export async function fetchAndroidChart(job: ChartJob): Promise<TopChartItem[]> 
   try {
     const collection = (gplay.collection as unknown as Record<string, string>)[ANDROID_COLLECTION[job.chart]];
     const category = (gplay.category as unknown as Record<string, string>)[job.category.android];
-    const results: unknown = await gplay.list({
-      collection: collection as never,
-      category: category as never,
-      country: job.country,
-      lang: 'en',
-      num: CHART_SIZE,
-    });
+    const results: unknown = await gplayCall((requestOptions) =>
+      gplay.list({
+        collection: collection as never,
+        category: category as never,
+        country: job.country,
+        lang: 'en',
+        num: CHART_SIZE,
+        requestOptions,
+      } as never),
+    );
     return parseAndroidChart(results);
   } catch (err) {
     // Google Play does not publish some charts (often Top Paid in small

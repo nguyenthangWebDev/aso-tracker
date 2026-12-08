@@ -1,6 +1,7 @@
 // Collect the top results of each idea niche and score them.
 
 import gplay from 'google-play-scraper';
+import { gplayCall } from './android';
 import type { NicheApp } from '@aso/shared';
 import { fetchWithTimeout, isRetryableStatus, RetryableError } from './rate-limit';
 
@@ -56,7 +57,7 @@ export function parseAndroidApp(a: Record<string, unknown>): NicheApp {
 
 export async function searchAndroidIds(term: string, country: string): Promise<string[]> {
   try {
-    const r = (await gplay.search({ term, num: 10, country, lang: 'en' })) as Array<{ appId?: string }>;
+    const r = (await gplayCall((requestOptions) => gplay.search({ term, num: 10, country, lang: 'en', requestOptions } as never))) as Array<{ appId?: string }>;
     return r.map((x) => x.appId).filter((x): x is string => Boolean(x)).slice(0, 5);
   } catch (err) {
     throw new RetryableError(`Google Play search: ${err instanceof Error ? err.message : String(err)}`);
@@ -65,7 +66,7 @@ export async function searchAndroidIds(term: string, country: string): Promise<s
 
 export async function fetchAndroidApp(appId: string, country: string): Promise<NicheApp | null> {
   try {
-    return parseAndroidApp((await gplay.app({ appId, country, lang: 'en' })) as unknown as Record<string, unknown>);
+    return parseAndroidApp((await gplayCall((requestOptions) => gplay.app({ appId, country, lang: 'en', requestOptions } as never))) as unknown as Record<string, unknown>);
   } catch (err) {
     if (err instanceof Error && /404|not found/i.test(err.message)) return null;
     throw new RetryableError(`Google Play app: ${err instanceof Error ? err.message : String(err)}`);

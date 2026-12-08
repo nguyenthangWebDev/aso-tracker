@@ -434,6 +434,21 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Chống spam đăng ký/magic link: Cloudflare Turnstile + `captchaToken`; giới hạn tổng nhóm từ khóa gói free.
 - `top_charts` đọc công khai qua REST (~22 MB/lượt kéo hết) → cân nhắc view/RPC chỉ trả dữ liệu cần.
 
+## 12d. Đa ngôn ngữ (i18n, 08/12/2026)
+
+- 5 ngôn ngữ: `en` (gốc, không tiền tố), `vi`, `zh` (giản thể), `ja`, `hi`. Cấu hình + helper: `apps/web/src/i18n/config.ts`
+  (`lp(locale, path)`, `languageAlternates`, `fmt`, `localCountryName`, `localDate`).
+- Chuỗi giao diện: `i18n/messages/<locale>/{common,home,charts,ideas,app}.ts`; tiếng Anh là chuẩn, kiểu `Messages` bắt các
+  ngôn ngữ khác phải đủ khóa (tsc). Thêm chuỗi mới = thêm vào `en` rồi dịch đủ 4 file kia. Mô tả ý tưởng: `ideas.pitches`
+  (khóa = keyword tiếng Anh); câu lý do dịch bằng `localizeReason` (khớp mẫu câu tiếng Anh lưu trong DB).
+- Trang công khai: thân trang ở `src/views/*.tsx` nhận `lang`; route tiếng Anh ở chỗ cũ, route dịch ở `app/[lang]/...`
+  (layout kiểm tra locale). Mỗi route tự khai báo `revalidate`. Metadata có canonical + hreflang; sitemap có mọi bản dịch.
+- `<html lang>`: layout gốc là `en`; trang dịch đặt lại bằng client `SetHtmlLang` (và lưu cookie `lang`).
+- Khu vực đăng nhập (login, dashboard, apps, billing): URL không đổi, ngôn ngữ lấy từ cookie `lang` (`cookieLocale()`).
+  Nút chọn ngôn ngữ: `components/language-switcher.tsx`. Email cảnh báo, Privacy/Terms, tên app/từ khóa: giữ tiếng Anh.
+- Middleware kiểm tra mọi đường dẫn (`lib/route-guard.ts`, có test) và trả 404 ngay cho đường dẫn lạ → không render,
+  không ghi KV. Thêm route mới ở gốc phải thêm vào `ROOT_SEGMENTS`.
+
 ## 13. Quy ước code
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. Không dùng `any` trừ khi bọc dữ liệu thô từ store, rồi parse ngay

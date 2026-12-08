@@ -1,0 +1,73 @@
+// साझा UI शब्द। {n} जैसे placeholders i18n/config के fmt() से भरे जाते हैं।
+import type { Messages } from '../types';
+
+export const common: Messages['common'] = {
+  skipToContent: 'सीधे कंटेंट पर जाएँ',
+  nav: {
+    features: 'फ़ीचर्स',
+    ideas: 'ऐप आइडियाज़',
+    ideasShort: 'आइडियाज़',
+    topCharts: 'टॉप चार्ट्स',
+    faq: 'सवाल-जवाब',
+    signIn: 'साइन इन',
+    startFree: 'मुफ़्त शुरू करें',
+    dashboard: 'डैशबोर्ड',
+    language: 'भाषा',
+    primary: 'मुख्य',
+  },
+  footer: {
+    label: 'फ़ुटर',
+    ideas: 'ऐप आइडियाज़',
+    topCharts: 'टॉप चार्ट्स',
+    freeBeta: 'मुफ़्त बीटा',
+    pricing: 'कीमत',
+    privacy: 'प्राइवेसी',
+    terms: 'शर्तें',
+  },
+  breadcrumb: 'ब्रेडक्रम्ब',
+  stores: { ios: 'App Store', android: 'Google Play' },
+  charts: { free: 'टॉप फ़्री', paid: 'टॉप पेड', grossing: 'टॉप ग्रॉसिंग' },
+  chartCategories: {
+    all: 'सभी ऐप्स',
+    games: 'गेम्स',
+    productivity: 'प्रोडक्टिविटी',
+    'health-fitness': 'हेल्थ और फ़िटनेस',
+    finance: 'फ़ाइनेंस',
+    education: 'एजुकेशन',
+    'photo-video': 'फ़ोटो और वीडियो',
+    social: 'सोशल',
+    entertainment: 'एंटरटेनमेंट',
+    lifestyle: 'लाइफ़स्टाइल',
+    business: 'बिज़नेस',
+    utilities: 'यूटिलिटीज़',
+  },
+  /** Keys डेटाबेस में सेव अंग्रेज़ी IDEA_CATEGORIES मान हैं। */
+  ideaCategories: {
+    Productivity: 'प्रोडक्टिविटी',
+    Health: 'हेल्थ',
+    Finance: 'फ़ाइनेंस',
+    Education: 'एजुकेशन',
+    Lifestyle: 'लाइफ़स्टाइल',
+    Utilities: 'यूटिलिटीज़',
+    'Photo & Video': 'फ़ोटो और वीडियो',
+  },
+  scoreParts: { demand: 'डिमांड', newcomers: 'नए ऐप्स', quality: 'क्वालिटी गैप', neglect: 'अनदेखी' },
+  ideaLabels: { hot: 'हॉट', good: 'उम्मीद भरा', fair: 'संभव', hard: 'भीड़ भरा' },
+  /** scoreNiche() से बनने वाले कारण-वाक्यों के अनुवाद। */
+  reasons: {
+    strongDemand: 'ज़बरदस्त डिमांड: टॉप ऐप्स के पास ~{n} रेटिंग्स हैं',
+    provenDemand: 'साबित डिमांड: टॉप ऐप्स के पास ~{n} रेटिंग्स हैं',
+    smallNiche: 'छोटा निश: टॉप ऐप्स के पास सिर्फ़ ~{n} रेटिंग्स हैं',
+    newcomers: '{n} में से {k} टॉप ऐप्स पिछले 18 महीनों में लॉन्च हुए — नए ऐप्स भी रैंक कर सकते हैं',
+    noNewcomers: 'टॉप नतीजों में कोई नया ऐप नहीं — पुराने ऐप्स की पकड़ मज़बूत है',
+    unhappy: 'यूज़र्स नाख़ुश हैं: औसत रेटिंग {r}★',
+    roomToImprove: 'बेहतर करने की गुंजाइश: औसत रेटिंग {r}★',
+    wellRated: 'कॉम्पिटिटर्स की रेटिंग अच्छी है ({r}★)',
+    stale: '{n} में से {k} टॉप ऐप्स एक साल से अपडेट नहीं हुए',
+  },
+  notFound: {
+    title: 'पेज नहीं मिला',
+    body: 'यह पेज मौजूद नहीं है, या आपके पास इसका एक्सेस नहीं है।',
+    home: 'होमपेज पर जाएँ',
+  },
+};

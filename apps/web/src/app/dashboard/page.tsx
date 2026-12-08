@@ -10,12 +10,23 @@ import { Delta, IconBell, IconTarget, IconTrend, IconTrophy } from '@/components
 import { Kpi } from '@/components/kpi';
 import { UsageBar } from '@/components/usage-bar';
 import { addApp, setAlerts } from './actions';
+import { fmt } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+import { cookieLocale } from '@/i18n/server';
+import { planLabel, plural } from '@/i18n/app-format';
 
-export const metadata: Metadata = { title: 'Overview' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getMessages(await cookieLocale()).app.dashboard.metaTitle };
+}
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ add?: string }> }) {
   const { add } = await searchParams;
   const { supabase, user, profile, plan } = await requireUserWithPlan();
+  const locale = await cookieLocale();
+  const msgs = getMessages(locale);
+  const t = msgs.app.dashboard;
+  const planName = planLabel(plan, msgs.app.plans);
+  const storeName = (p: 'ios' | 'android') => msgs.common.stores[p];
 
   const [appsRes, keywords] = await Promise.all([
     supabase
@@ -60,34 +71,34 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const firstName = (user.email ?? '').split('@')[0];
 
   return (
-    <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active="overview">
+    <AppShell supabase={supabase} email={user.email ?? ''} planName={planName} active="overview">
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-sm text-muted">Welcome back{firstName ? `, ${firstName}` : ''}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Overview</h1>
+            <p className="text-sm text-muted">{firstName ? fmt(t.welcomeName, { name: firstName }) : t.welcome}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
           </div>
-          <p className="text-xs text-faint">Ranks refresh daily around 01:00 UTC</p>
+          <p className="text-xs text-faint">{t.refreshNote}</p>
         </header>
 
-        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key numbers">
-          <Kpi label="Tracked keywords" value={keywords.length} hint={`${mains.length} app${mains.length === 1 ? '' : 's'}`} icon={<IconTarget />} />
+        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t.keyNumbers}>
+          <Kpi label={t.trackedKeywords} value={keywords.length} hint={plural(locale, t.appsHint, mains.length)} icon={<IconTarget />} />
           <Kpi
-            label="Average rank"
+            label={t.averageRank}
             value={total.avgRank === null ? '—' : Math.round(total.avgRank)}
-            hint={`${total.ranked} keyword${total.ranked === 1 ? '' : 's'} ranking`}
+            hint={plural(locale, t.rankingHint, total.ranked)}
             icon={<IconTrend />}
           />
-          <Kpi label="In top 10" value={total.top10} hint="keywords on the first screen" icon={<IconTrophy />} />
+          <Kpi label={t.inTop10} value={total.top10} hint={t.top10Hint} icon={<IconTrophy />} />
           <Kpi
-            label="Since last check"
+            label={t.sinceLastCheck}
             value={
               <span className="flex items-center gap-3">
                 <Delta up by={total.up} />
                 <Delta up={false} by={total.down} />
               </span>
             }
-            hint="keywords moved up / down"
+            hint={t.movedHint}
           />
         </section>
 
@@ -95,17 +106,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="min-w-0 space-y-6">
             <section className="card p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold">Your apps</h2>
+                <h2 className="font-semibold">{t.yourApps}</h2>
                 <span className="text-xs text-faint">
                   {mains.length} / {plan.maxApps}
                 </span>
               </div>
               {mains.length === 0 ? (
                 <div className="mt-4 rounded-xl border border-dashed border-border-strong p-8 text-center">
-                  <p className="font-medium">Add your first app</p>
-                  <p className="mt-1 text-sm text-muted">
-                    Paste its App Store or Google Play link below, then add keywords and competitors.
-                  </p>
+                  <p className="font-medium">{t.emptyTitle}</p>
+                  <p className="mt-1 text-sm text-muted">{t.emptyBody}</p>
                 </div>
               ) : (
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -116,7 +125,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       <li key={a.id} className="min-w-0">
                         <Link
                           href={`/apps/${a.id}`}
-                          aria-label={`${a.name ?? a.store_id}, ${a.platform === 'ios' ? 'App Store' : 'Google Play'}: ${kw} keywords, ${s.top10} in top 10`}
+                          aria-label={fmt(t.appCardLabel, { name: a.name ?? a.store_id, store: storeName(a.platform), keywords: kw, top10: s.top10 })}
                           className="lift group flex h-full flex-col rounded-xl border border-border bg-surface-2/40 p-4 hover:border-border-strong"
                         >
                           <div className="flex items-center gap-3">
@@ -124,28 +133,28 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-medium group-hover:text-accent-text">{a.name ?? a.store_id}</p>
                               <p className="truncate text-xs text-faint">
-                                {a.developer ?? (a.name ? '' : 'Fetching details…')}
+                                {a.developer ?? (a.name ? '' : t.fetchingDetails)}
                               </p>
                             </div>
                             <PlatformBadge platform={a.platform} />
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                             <div className="rounded-lg bg-bg/60 py-2">
-                              <dt className="text-[11px] text-faint">Keywords</dt>
+                              <dt className="text-[11px] text-faint">{t.keywords}</dt>
                               <dd className="font-semibold tabular-nums">{kw}</dd>
                             </div>
                             <div className="rounded-lg bg-bg/60 py-2">
-                              <dt className="text-[11px] text-faint">Top 10</dt>
+                              <dt className="text-[11px] text-faint">{t.top10}</dt>
                               <dd className="font-semibold tabular-nums">{s.top10}</dd>
                             </div>
                             <div className="rounded-lg bg-bg/60 py-2">
-                              <dt className="text-[11px] text-faint">Avg rank</dt>
+                              <dt className="text-[11px] text-faint">{t.avgRank}</dt>
                               <dd className="font-semibold tabular-nums">{s.avgRank === null ? '—' : Math.round(s.avgRank)}</dd>
                             </div>
                           </dl>
                           <p className="mt-3 flex items-center justify-between text-xs text-faint">
                             <span>
-                              {competitorCount(a.id)} competitor{competitorCount(a.id) === 1 ? '' : 's'} · {countryFlag(a.country)}
+                              {plural(locale, t.competitors, competitorCount(a.id))} · {countryFlag(a.country)}
                             </span>
                             {(s.up > 0 || s.down > 0) && (
                               <span className="flex gap-2">
@@ -161,9 +170,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </ul>
               )}
 
-              <ActionForm action={addApp} className="mt-5 border-t border-border pt-5">
+              <ActionForm action={addApp} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-5 border-t border-border pt-5">
                 <label htmlFor="url" className="label" id="add-app">
-                  Add an app
+                  {t.addAnApp}
                 </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <input
@@ -172,49 +181,57 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     required
                     defaultValue={typeof add === 'string' ? add.slice(0, 300) : undefined}
                     autoFocus={Boolean(add)}
-                    placeholder="Paste an App Store or Google Play link"
+                    placeholder={t.addAppPlaceholder}
                     className="input"
                   />
-                  <SubmitButton className="btn-primary whitespace-nowrap" pendingText="Adding…">
-                    Add app
+                  <SubmitButton className="btn-primary whitespace-nowrap" pendingText={t.adding}>
+                    {t.addApp}
                   </SubmitButton>
                 </div>
-                <p className="mt-2 text-xs text-faint">
-                  e.g. apps.apple.com/us/app/…/id123456789 · play.google.com/store/apps/details?id=com.example
-                </p>
+                <p className="mt-2 text-xs text-faint">{t.addAppExample}</p>
               </ActionForm>
             </section>
 
             <section className="card p-5">
-              <h2 className="font-semibold">Biggest moves</h2>
-              <p className="mt-1 text-xs text-faint">Your apps, latest check vs the one before</p>
+              <h2 className="font-semibold">{t.biggestMoves}</h2>
+              <p className="mt-1 text-xs text-faint">{t.biggestMovesHint}</p>
               {movers.length === 0 ? (
-                <p className="mt-4 text-sm text-muted">No changes yet — movements show up after the second daily check.</p>
+                <p className="mt-4 text-sm text-muted">{t.noMoves}</p>
               ) : (
                 <ul className="mt-3 divide-y divide-border">
                   {movers.map(({ r, app, kw, change }) => (
                     <li key={`${r.keyword_id}:${r.app_id}`}>
                       <Link
                         href={`/apps/${app.id}?k=${r.keyword_id}#chart`}
-                        aria-label={`${kw!.term}, ${app.name ?? app.store_id} ${app.platform === 'ios' ? 'App Store' : 'Google Play'} ${kw!.country.toUpperCase()}: ${change > 0 ? 'up' : 'down'} ${Math.abs(change)}`}
+                        aria-label={fmt(change > 0 ? t.moveLabelUp : t.moveLabelDown, {
+                          term: kw!.term,
+                          app: app.name ?? app.store_id,
+                          store: storeName(app.platform),
+                          country: kw!.country.toUpperCase(),
+                          n: Math.abs(change),
+                        })}
                         className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-surface-2/50"
                       >
                         <AppIcon src={app.icon_url} name={app.name ?? app.store_id} size={28} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{kw!.term}</p>
                           <p className="truncate text-xs text-faint">
-                            {app.name ?? app.store_id} · {app.platform === 'ios' ? 'App Store' : 'Google Play'} ·{' '}
+                            {app.name ?? app.store_id} · {storeName(app.platform)} ·{' '}
                             {kw!.country.toUpperCase()}
                           </p>
                         </div>
                         <span className="text-sm tabular-nums text-muted">
-                          {r.latest_rank === null ? `was #${r.prev_rank}` : r.prev_rank === null ? `now #${r.latest_rank}` : `#${r.prev_rank} → #${r.latest_rank}`}
+                          {r.latest_rank === null
+                            ? fmt(t.was, { rank: r.prev_rank ?? '' })
+                            : r.prev_rank === null
+                              ? fmt(t.now, { rank: r.latest_rank })
+                              : `#${r.prev_rank} → #${r.latest_rank}`}
                         </span>
                         <span className="w-24 text-right text-sm">
                           {r.latest_rank === null ? (
-                            <span className="rounded bg-down/15 px-1.5 py-0.5 text-[11px] font-semibold text-down">Dropped out</span>
+                            <span className="rounded bg-down/15 px-1.5 py-0.5 text-[11px] font-semibold text-down">{t.droppedOut}</span>
                           ) : r.prev_rank === null ? (
-                            <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">New</span>
+                            <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">{t.new}</span>
                           ) : (
                             <Delta up={change > 0} by={Math.abs(change)} />
                           )}
@@ -230,25 +247,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <aside className="space-y-4">
             <div className="card space-y-4 p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold">{plan.name}</h2>
+                <h2 className="font-semibold">{planName}</h2>
                 {canUpgrade(plan) && (
                   <Link href="/billing" className="text-sm text-accent-text hover:underline">
-                    Upgrade
+                    {t.upgrade}
                   </Link>
                 )}
               </div>
-              <UsageBar label="Keywords" used={keywords.length} max={plan.maxKeywords} />
-              <UsageBar label="Apps" used={mains.length} max={plan.maxApps} />
-              <p className="text-xs text-faint">Up to {plan.maxCompetitorsPerApp} competitors per app.</p>
+              <UsageBar label={t.usageKeywords} used={keywords.length} max={plan.maxKeywords} />
+              <UsageBar label={t.usageApps} used={mains.length} max={plan.maxApps} />
+              <p className="text-xs text-faint">{fmt(t.competitorsPerApp, { n: plan.maxCompetitorsPerApp })}</p>
             </div>
 
-            <ActionForm action={setAlerts} className="card p-5" resetOnSuccess={false}>
+            <ActionForm action={setAlerts} upgradeLabel={msgs.app.forms.upgradeToPro} className="card p-5" resetOnSuccess={false}>
               <h2 className="flex items-center gap-2 font-semibold">
-                <IconBell className="text-faint" /> Email alerts
+                <IconBell className="text-faint" /> {t.emailAlerts}
               </h2>
-              <p className="mt-1 text-sm text-muted">
-                One email per day when a keyword moves 5+ places, enters or leaves the top 10, or appears / disappears.
-              </p>
+              <p className="mt-1 text-sm text-muted">{t.alertsBody}</p>
               <label className="mt-4 flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -256,14 +271,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   defaultChecked={profile?.alerts_enabled ?? true}
                   className="mt-0.5 h-5 w-5 shrink-0 accent-[#2563eb]"
                 />
-                <span className="min-w-0 break-words">Send alerts to {profile?.email ?? user.email}</span>
+                <span className="min-w-0 break-words">{fmt(t.sendAlertsTo, { email: profile?.email ?? user.email ?? '' })}</span>
               </label>
-              <SubmitButton className="btn-ghost mt-4 w-full">Save</SubmitButton>
+              <SubmitButton className="btn-ghost mt-4 w-full" pendingText={msgs.app.forms.saving}>{t.save}</SubmitButton>
             </ActionForm>
 
-            <p className="px-1 text-xs leading-relaxed text-faint">
-              App Store ranks come from iTunes Search data and can differ slightly from what you see on a device.
-            </p>
+            <p className="px-1 text-xs leading-relaxed text-faint">{t.iosNote}</p>
           </aside>
         </div>
       </main>

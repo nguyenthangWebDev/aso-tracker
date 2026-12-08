@@ -5,6 +5,11 @@ import { useMemo, useState } from 'react';
 import { ConfirmButton } from './forms';
 import { Delta, IconSearch } from './icons';
 import { Sparkline } from './sparkline';
+import { fmt, localDate, type Locale } from '@/i18n/config';
+import type { Messages } from '@/i18n/messages';
+
+/** Strings for the table (plain data — passed from the server page). `outOfTop` already has top N filled in. */
+export type KeywordTableText = Messages['app']['keywordTable'];
 
 export interface KeywordRowData {
   id: string;
@@ -32,6 +37,8 @@ export function KeywordTable({
   selectedId,
   range,
   removeAction,
+  locale,
+  text: t,
 }: {
   appId: string;
   rows: KeywordRowData[];
@@ -40,6 +47,8 @@ export function KeywordTable({
   selectedId: string | null;
   range: number;
   removeAction: (formData: FormData) => Promise<void>;
+  locale: Locale;
+  text: KeywordTableText;
 }) {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<SortKey>('rank');
@@ -57,55 +66,55 @@ export function KeywordTable({
   }, [rows, q, sort]);
 
   const rankText = (rank: number | null, status: KeywordRowData['status']) =>
-    status === 'pending' ? 'Pending' : status === 'unranked' ? `>${topN}` : `#${rank}`;
+    status === 'pending' ? t.pending : status === 'unranked' ? `>${topN}` : `#${rank}`;
 
   return (
     <section className="card overflow-hidden" aria-labelledby="kw-heading">
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3">
         <h2 id="kw-heading" className="mr-auto font-semibold">
-          Keywords <span className="font-normal text-muted">({rows.length})</span>
+          {t.heading} <span className="font-normal text-muted">({rows.length})</span>
         </h2>
         <label className="relative">
-          <span className="sr-only">Filter keywords</span>
+          <span className="sr-only">{t.filterLabel}</span>
           <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-faint" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Filter…"
+            placeholder={t.filterPlaceholder}
             className="input w-40 py-1.5 pl-8 sm:w-48"
           />
         </label>
         <label className="flex items-center gap-2 text-xs text-muted">
-          Sort
+          {t.sort}
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="input w-auto py-1.5">
-            <option value="rank">Best rank</option>
-            <option value="change">Biggest change</option>
-            <option value="term">A–Z</option>
+            <option value="rank">{t.sortRank}</option>
+            <option value="change">{t.sortChange}</option>
+            <option value="term">{t.sortTerm}</option>
           </select>
         </label>
       </div>
 
       {rows.length === 0 ? (
-        <p className="px-5 py-12 text-center text-sm text-muted">No keywords yet — add some on the right.</p>
+        <p className="px-5 py-12 text-center text-sm text-muted">{t.empty}</p>
       ) : shown.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-muted">No keyword matches “{q}”.</p>
+        <p className="px-5 py-10 text-center text-sm text-muted">{fmt(t.noMatch, { q })}</p>
       ) : (
         <div className="relative max-h-[75vh] overflow-auto">
           <table className="w-full text-sm whitespace-nowrap">
             <thead className="sticky top-0 z-20 bg-surface text-left text-xs text-muted shadow-[0_1px_0_var(--color-border)]">
               <tr>
-                <th className="sticky left-0 z-30 bg-surface px-3 py-2.5 font-medium sm:px-5">Keyword</th>
-                <th className="px-2 py-2.5 text-right font-medium">Rank</th>
-                <th className="px-2 py-2.5 text-right font-medium">Change</th>
-                <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Last 14 days</th>
+                <th className="sticky left-0 z-30 bg-surface px-3 py-2.5 font-medium sm:px-5">{t.colKeyword}</th>
+                <th className="px-2 py-2.5 text-right font-medium">{t.colRank}</th>
+                <th className="px-2 py-2.5 text-right font-medium">{t.colChange}</th>
+                <th className="hidden px-3 py-2.5 font-medium sm:table-cell">{t.colLast14}</th>
                 {competitorNames.map((n) => (
                   <th key={n} className="hidden max-w-32 truncate px-2 py-2.5 text-right font-medium md:table-cell" title={n}>
                     {n}
                   </th>
                 ))}
                 <th className="w-10 px-2 py-2.5">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t.colActions}</span>
                 </th>
               </tr>
             </thead>
@@ -134,7 +143,7 @@ export function KeywordTable({
                             ? `font-semibold tabular-nums ${r.rank! <= 10 ? 'text-up' : ''}`
                             : 'text-xs text-faint'
                         }
-                        title={r.checkedOn ? `Checked ${r.checkedOn}` : 'Updates daily'}
+                        title={r.checkedOn ? fmt(t.checked, { date: localDate(locale, r.checkedOn) }) : t.updatesDaily}
                       >
                         {rankText(r.rank, r.status)}
                       </span>
@@ -142,10 +151,10 @@ export function KeywordTable({
                     <td className="px-1.5 py-2 text-right sm:px-2">
                       {r.changeKind === 'out' ? (
                         <span className="rounded bg-down/15 px-1.5 py-0.5 text-[11px] font-semibold text-down">
-                          Out<span className="hidden sm:inline"> of top {topN}</span>
+                          {t.out}<span className="hidden sm:inline">{t.outOfTop}</span>
                         </span>
                       ) : r.changeKind === 'new' ? (
-                        <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">New</span>
+                        <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">{t.new}</span>
                       ) : r.change === null || r.change === 0 ? (
                         <span className="text-faint">–</span>
                       ) : (
@@ -155,7 +164,7 @@ export function KeywordTable({
                     <td className="hidden px-3 py-2 sm:table-cell">
                       <Sparkline values={r.spark} />
                       <span className="sr-only">
-                        {r.spark.filter((v) => v !== null).length} ranked days in the last {r.spark.length}
+                        {fmt(t.rankedDays, { k: r.spark.filter((v) => v !== null).length, n: r.spark.length })}
                       </span>
                     </td>
                     {r.competitors.map((c, i) => (
@@ -167,7 +176,7 @@ export function KeywordTable({
                       <form action={removeAction}>
                         <input type="hidden" name="appId" value={appId} />
                         <input type="hidden" name="keywordId" value={r.id} />
-                        <ConfirmButton icon label={`Stop tracking ${r.term}`} confirmText={`Stop tracking “${r.term}”? Its history will be deleted.`} />
+                        <ConfirmButton icon label={fmt(t.stopTracking, { term: r.term })} confirmText={fmt(t.stopTrackingConfirm, { term: r.term })} />
                       </form>
                     </td>
                   </tr>

@@ -1,12 +1,19 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BETA, type Plan } from '@aso/shared';
+import { BETA } from '@aso/shared';
 import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';
 import { IconBarChart, IconBulb, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
 import { Logo } from './logo';
+import { LanguageSwitcher } from './language-switcher';
+import { SetHtmlLang } from './set-html-lang';
+import { HTML_LANG } from '@/i18n/config';
+import { getMessages, type Messages } from '@/i18n/messages';
+import { cookieLocale } from '@/i18n/server';
+
+type ShellText = Messages['app']['shell'];
 
 type NavApp = { id: string; name: string | null; store_id: string; icon_url: string | null; platform: 'ios' | 'android' };
 
@@ -33,41 +40,41 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
   );
 }
 
-function NavContent({ apps, active, planName, email }: { apps: NavApp[]; active: string; planName: string; email: string }) {
+function NavContent({ apps, active, planName, email, t }: { apps: NavApp[]; active: string; planName: string; email: string; t: ShellText }) {
   return (
     <>
-      <nav className="space-y-1" aria-label="Main">
+      <nav className="space-y-1" aria-label={t.main}>
         <NavLink href="/dashboard" active={active === 'overview'}>
-          <IconLayout /> Overview
+          <IconLayout /> {t.overview}
         </NavLink>
         <NavLink href="/ideas">
-          <IconBulb /> App ideas
+          <IconBulb /> {t.ideas}
         </NavLink>
         <NavLink href="/top-charts">
-          <IconTrophy /> Top charts
+          <IconTrophy /> {t.topCharts}
         </NavLink>
         {!BETA && (
           <NavLink href="/billing" active={active === 'billing'}>
-            <IconBarChart /> Billing
+            <IconBarChart /> {t.billing}
           </NavLink>
         )}
       </nav>
 
       <div className="mt-6">
         <div className="flex items-center justify-between px-2.5 text-[11px] font-semibold tracking-wider text-faint uppercase">
-          Your apps
-          <Link href="/dashboard#add-app" className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-surface-2 hover:text-text" aria-label="Add app">
+          {t.yourApps}
+          <Link href="/dashboard#add-app" className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-surface-2 hover:text-text" aria-label={t.addApp}>
             <IconPlus />
           </Link>
         </div>
         <ul className="mt-2 space-y-0.5">
-          {apps.length === 0 && <li className="px-2.5 py-2 text-xs text-faint">No apps yet</li>}
+          {apps.length === 0 && <li className="px-2.5 py-2 text-xs text-faint">{t.noApps}</li>}
           {apps.map((a) => (
             <li key={a.id}>
               <NavLink href={`/apps/${a.id}`} active={active === a.id}>
                 <AppIcon src={a.icon_url} name={a.name ?? a.store_id} size={22} />
                 <span className="min-w-0 flex-1 truncate">{a.name ?? a.store_id}</span>
-                <span className="text-[10px] text-faint">{a.platform === 'ios' ? 'iOS' : 'Play'}</span>
+                <span className="text-[10px] text-faint">{a.platform === 'ios' ? t.platformIos : t.platformAndroid}</span>
               </NavLink>
             </li>
           ))}
@@ -84,7 +91,7 @@ function NavContent({ apps, active, planName, email }: { apps: NavApp[]; active:
             <p className="text-xs text-faint">{planName}</p>
           </div>
           <form action={signOut}>
-            <button className="rounded-md p-2 text-faint hover:bg-surface-2 hover:text-text" aria-label="Sign out" title="Sign out">
+            <button className="rounded-md p-2 text-faint hover:bg-surface-2 hover:text-text" aria-label={t.signOut} title={t.signOut}>
               <IconLogOut />
             </button>
           </form>
@@ -104,33 +111,44 @@ export async function AppShell({
 }: {
   supabase: ServerClient;
   email: string;
-  planName: Plan['name'];
+  /** Already localized (see planLabel). */
+  planName: string;
   active: string;
   children: ReactNode;
 }) {
-  const apps = await loadApps(supabase);
-  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} />;
+  const [apps, locale] = await Promise.all([loadApps(supabase), cookieLocale()]);
+  const t = getMessages(locale).app.shell;
+  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} t={t} />;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-      <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen flex-col border-r border-border bg-surface/40 px-3 py-4 lg:flex">
-        <Link href="/" className="mb-6 flex items-center gap-2 px-2.5 font-semibold">
-          <Logo /> {SITE_NAME}
-        </Link>
+      <SetHtmlLang lang={HTML_LANG[locale]} />
+      <aside aria-label={t.sidebar} className="sticky top-0 hidden h-screen flex-col border-r border-border bg-surface/40 px-3 py-4 lg:flex">
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2 px-2.5 font-semibold">
+            <Logo /> {SITE_NAME}
+          </Link>
+          <LanguageSwitcher current={locale} label={t.language} />
+        </div>
         {nav}
       </aside>
 
       <div className="sticky top-0 z-30 border-b border-border bg-bg/80 backdrop-blur lg:hidden">
-        <details className="group">
-          <summary aria-label="Menu" className="flex list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-2 font-semibold">
-              <Logo /> {SITE_NAME}
-            </span>
-            <span className="rounded-md p-2 text-muted group-open:bg-surface-2" aria-hidden="true">
-              <IconMenu />
-            </span>
-          </summary>
-          <div className="flex max-h-[70vh] flex-col overflow-y-auto border-t border-border px-3 py-3">{nav}</div>
-        </details>
+        <div className="flex items-start">
+          <details className="group min-w-0 flex-1">
+            <summary aria-label={t.menu} className="flex list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2 font-semibold">
+                <Logo /> {SITE_NAME}
+              </span>
+              <span className="rounded-md p-2 text-muted group-open:bg-surface-2" aria-hidden="true">
+                <IconMenu />
+              </span>
+            </summary>
+            <div className="flex max-h-[70vh] flex-col overflow-y-auto border-t border-border px-3 py-3">{nav}</div>
+          </details>
+          <div className="py-3 pr-3">
+            <LanguageSwitcher current={locale} label={t.language} />
+          </div>
+        </div>
       </div>
 
       <div className="min-w-0">{children}</div>

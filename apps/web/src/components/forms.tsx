@@ -15,12 +15,15 @@ export function ActionForm({
   className,
   id,
   resetOnSuccess = true,
+  upgradeLabel,
 }: {
   action: Action;
   children: ReactNode;
   className?: string;
   id?: string;
   resetOnSuccess?: boolean;
+  /** Text of the "Upgrade to Pro" link shown next to plan-limit errors (localized by the page). */
+  upgradeLabel: string;
 }) {
   const [state, formAction] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
@@ -30,19 +33,19 @@ export function ActionForm({
   return (
     <form ref={ref} action={formAction} className={className} id={id}>
       {children}
-      <FormMessage state={state} />
+      <FormMessage state={state} upgradeLabel={upgradeLabel} />
     </form>
   );
 }
 
-export function FormMessage({ state }: { state: ActionState }) {
+export function FormMessage({ state, upgradeLabel }: { state: ActionState; upgradeLabel: string }) {
   if (!state) return null;
   return (
     <p role="status" className={`mt-2 text-sm ${state.ok ? 'text-up' : 'text-down'}`}>
       {state.message}{' '}
       {state.upgrade && (
         <Link href="/billing" className="font-medium text-accent-text underline underline-offset-2">
-          Upgrade to Pro
+          {upgradeLabel}
         </Link>
       )}
     </p>
@@ -55,7 +58,8 @@ export function SubmitButton({
   className = 'btn-primary',
 }: {
   children: ReactNode;
-  pendingText?: string;
+  /** Shown with a spinner while the form submits (localized by the page). */
+  pendingText: string;
   className?: string;
 }) {
   const { pending } = useFormStatus();
@@ -63,7 +67,7 @@ export function SubmitButton({
     <button type="submit" disabled={pending} aria-busy={pending} className={className}>
       {pending ? (
         <>
-          <IconSpinner className="animate-spin" /> {pendingText ?? 'Saving…'}
+          <IconSpinner className="animate-spin" /> {pendingText}
         </>
       ) : (
         children

@@ -1,0 +1,73 @@
+// 通用界面文案。{n} 等占位符由 i18n/config 中的 fmt() 填充。
+import type { Messages } from '../types';
+
+export const common: Messages['common'] = {
+  skipToContent: '跳到正文',
+  nav: {
+    features: '功能',
+    ideas: 'App 创意',
+    ideasShort: '创意',
+    topCharts: '排行榜',
+    faq: '常见问题',
+    signIn: '登录',
+    startFree: '免费开始',
+    dashboard: '控制台',
+    language: '语言',
+    primary: '主导航',
+  },
+  footer: {
+    label: '页脚',
+    ideas: 'App 创意',
+    topCharts: '排行榜',
+    freeBeta: '免费公测',
+    pricing: '价格',
+    privacy: '隐私政策',
+    terms: '服务条款',
+  },
+  breadcrumb: '面包屑导航',
+  stores: { ios: 'App Store', android: 'Google Play' },
+  charts: { free: '免费榜', paid: '付费榜', grossing: '畅销榜' },
+  chartCategories: {
+    all: '全部 App',
+    games: '游戏',
+    productivity: '效率',
+    'health-fitness': '健康健美',
+    finance: '财务',
+    education: '教育',
+    'photo-video': '摄影与录像',
+    social: '社交',
+    entertainment: '娱乐',
+    lifestyle: '生活',
+    business: '商务',
+    utilities: '工具',
+  },
+  /** 键为数据库中存储的英文 IDEA_CATEGORIES 值。 */
+  ideaCategories: {
+    Productivity: '效率',
+    Health: '健康',
+    Finance: '财务',
+    Education: '教育',
+    Lifestyle: '生活',
+    Utilities: '工具',
+    'Photo & Video': '摄影与录像',
+  },
+  scoreParts: { demand: '需求', newcomers: '新入局者', quality: '质量缺口', neglect: '更新停滞' },
+  ideaLabels: { hot: '火热', good: '有潜力', fair: '可尝试', hard: '拥挤' },
+  /** scoreNiche() 生成的理由句的翻译。 */
+  reasons: {
+    strongDemand: '需求强劲：头部 App 平均约有 {n} 条评分',
+    provenDemand: '需求已验证：头部 App 平均约有 {n} 条评分',
+    smallNiche: '细分市场较小：头部 App 仅有约 {n} 条评分',
+    newcomers: '{k}/{n} 款头部 App 在近 18 个月内上线——新 App 也有机会排上去',
+    noNewcomers: '头部结果中没有新 App——老牌产品地位稳固',
+    unhappy: '用户不太满意：平均评分 {r}★',
+    roomToImprove: '仍有改进空间：平均评分 {r}★',
+    wellRated: '竞品评分较高（{r}★）',
+    stale: '{k}/{n} 款头部 App 已超过一年未更新',
+  },
+  notFound: {
+    title: '页面不存在',
+    body: '该页面不存在，或你没有访问权限。',
+    home: '返回首页',
+  },
+};

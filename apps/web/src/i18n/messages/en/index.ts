@@ -1,0 +1,8 @@
+import { common } from './common';
+import { home } from './home';
+import { charts } from './charts';
+import { ideas } from './ideas';
+import { app } from './app';
+
+/** English source of truth. Every other locale must match this shape (checked by tsc). */
+export const en = { common, home, charts, ideas, app };

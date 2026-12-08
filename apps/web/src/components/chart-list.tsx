@@ -2,15 +2,17 @@ import Link from 'next/link';
 import { chartMovement, storeUrl, type Movement, type PlatformValue, type TopChartItem } from '@aso/shared';
 import { AppIcon } from './app-icon';
 import { Delta } from './icons';
+import { fmt, type Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
 
-function MovementBadge({ m }: { m: Movement }) {
+function MovementBadge({ m, newLabel }: { m: Movement; newLabel: string }) {
   switch (m.kind) {
     case 'up':
       return <Delta up by={m.by} className="text-xs" />;
     case 'down':
       return <Delta up={false} by={m.by} className="text-xs" />;
     case 'new':
-      return <span className="rounded bg-accent/15 px-1 text-[10px] font-semibold text-accent-text">NEW</span>;
+      return <span className="rounded bg-accent/15 px-1 text-[10px] font-semibold text-accent-text">{newLabel}</span>;
     case 'same':
       return <span className="text-xs text-faint">–</span>;
     default:
@@ -25,13 +27,16 @@ export function ChartList({
   platform,
   country,
   columns = true,
+  lang = 'en',
 }: {
   items: TopChartItem[];
   previous: TopChartItem[] | null;
   platform: PlatformValue;
   country: string;
   columns?: boolean;
+  lang?: Locale;
 }) {
+  const t = getMessages(lang).charts.list;
   return (
     <ol className={`card gap-x-6 p-2 ${columns ? 'lg:columns-2' : ''}`}>
       {items.map((app, i) => {
@@ -42,7 +47,7 @@ export function ChartList({
             <span className="w-7 shrink-0 text-right text-sm font-semibold tabular-nums text-muted">{position}</span>
             {previous && (
               <span className="flex w-9 shrink-0 justify-center">
-                <MovementBadge m={chartMovement(app.id, position, previous)} />
+                <MovementBadge m={chartMovement(app.id, position, previous)} newLabel={t.new} />
               </span>
             )}
             <AppIcon src={app.icon} name={app.name} size={40} />
@@ -55,9 +60,9 @@ export function ChartList({
             <Link
               href={`/dashboard?add=${encodeURIComponent(link)}`}
               className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-accent-text hover:bg-primary/15"
-              title={`Track keyword ranks for ${app.name}`}
+              title={fmt(t.trackTitle, { name: app.name })}
             >
-              Track<span className="sr-only"> {app.name}</span>
+              {t.track}<span className="sr-only"> {app.name}</span>
             </Link>
           </li>
         );

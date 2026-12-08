@@ -1,0 +1,8 @@
+import type { Messages } from '../types';
+import { common } from './common';
+import { home } from './home';
+import { charts } from './charts';
+import { ideas } from './ideas';
+import { app } from './app';
+
+export const hi: Messages = { common, home, charts, ideas, app };

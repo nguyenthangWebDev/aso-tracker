@@ -3,6 +3,7 @@ import { CHART_COUNTRIES, chartPath, ideaPath, type PlatformValue } from '@aso/s
 import { siteUrl } from '@/lib/site';
 import { getAvailableCharts } from '@/lib/top-charts';
 import { createPublicClient } from '@/lib/supabase/public';
+import { LOCALES, languageAlternates, lp } from '@/i18n/config';
 
 export const revalidate = 86400;
 
@@ -19,24 +20,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const now = new Date();
   const [charts, ideas] = await Promise.all([getAvailableCharts(), ideaRows()]);
-  const entries: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: now, changeFrequency: 'daily', priority: 1 },
-    { url: `${base}/top-charts`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${base}/ideas`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${base}/ideas/google-play`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
+  const entries: MetadataRoute.Sitemap = [];
+  const abs = (languages: Record<string, string>) => Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, `${base}${v}`]));
+  /** One entry per language for a page that exists in every locale (path = English path). */
+  const localized = (path: string, e: Omit<MetadataRoute.Sitemap[number], 'url'>) => {
+    const languages = abs(languageAlternates(path));
+    for (const l of LOCALES) entries.push({ url: `${base}${lp(l, path)}`, ...e, alternates: { languages } });
+  };
+
+  localized('/', { lastModified: now, changeFrequency: 'daily', priority: 1 });
+  localized('/top-charts', { lastModified: now, changeFrequency: 'daily', priority: 0.9 });
+  localized('/ideas', { lastModified: now, changeFrequency: 'weekly', priority: 0.9 });
+  localized('/ideas/google-play', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 });
+  entries.push(
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },
-  ];
+  );
   for (const platform of ['ios', 'android'] as const)
-    for (const c of CHART_COUNTRIES) entries.push({ url: `${base}${chartPath(platform, c)}`, lastModified: now, changeFrequency: 'daily', priority: 0.7 });
+    for (const c of CHART_COUNTRIES) localized(chartPath(platform, c), { lastModified: now, changeFrequency: 'daily', priority: 0.7 });
   for (const c of charts)
-    entries.push({
-      url: `${base}${chartPath(c.platform, c.country, c.category, c.chart)}`,
+    localized(chartPath(c.platform, c.country, c.category, c.chart), {
       lastModified: new Date(`${c.checked_on}T02:30:00Z`),
       changeFrequency: 'daily',
       priority: 0.6,
     });
   for (const i of ideas)
-    entries.push({ url: `${base}${ideaPath(i.platform, i.keyword)}`, lastModified: new Date(`${i.checked_on}T04:00:00Z`), changeFrequency: 'weekly', priority: 0.7 });
+    localized(ideaPath(i.platform, i.keyword), { lastModified: new Date(`${i.checked_on}T04:00:00Z`), changeFrequency: 'weekly', priority: 0.7 });
   return entries;
 }

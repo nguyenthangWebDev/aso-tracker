@@ -3,9 +3,9 @@ export function Bone({ className = '' }: { className?: string }) {
 }
 
 /** Shell-shaped placeholder while a signed-in page loads (keeps layout stable). */
-export function PageSkeleton({ table = false }: { table?: boolean }) {
+export function PageSkeleton({ table = false, label }: { table?: boolean; /** e.g. "Loading…" (localized) */ label: string }) {
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]" aria-busy="true" aria-label="Loading">
+    <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]" aria-busy="true" aria-label={label.replace(/[.…]+$/, '')}>
       <aside className="hidden h-screen flex-col gap-3 border-r border-border bg-surface/40 px-3 py-4 lg:flex">
         <Bone className="mb-4 h-7 w-36" />
         <Bone className="h-8" />
@@ -33,7 +33,7 @@ export function PageSkeleton({ table = false }: { table?: boolean }) {
         </div>
       </main>
       <span className="sr-only" role="status">
-        Loading…
+        {label}
       </span>
     </div>
   );

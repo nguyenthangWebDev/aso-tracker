@@ -8,6 +8,7 @@ import { fail, success, type ActionState } from '@/lib/action-state';
 import { fmt } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { cookieLocale } from '@/i18n/server';
+import { PASSWORD_MAX, normalizeEmail } from '@/lib/password';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,6 +59,32 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
   });
   if (error || !data.url) redirect('/login?error=google');
   redirect(data.url);
+}
+
+/** Email + password sign-in. Generic error: never reveal whether an account exists. */
+export async function signInWithPassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const t = getMessages(await cookieLocale()).auth;
+  const email = normalizeEmail(formData.get('email'));
+  const password = String(formData.get('password') ?? '');
+  if (!email || password.length === 0 || password.length > PASSWORD_MAX) return fail(t.wrongCredentials);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return fail(error.status === 429 ? t.tooManyAttempts : t.wrongCredentials);
+  redirect(safeNextPath(String(formData.get('next') ?? '')));
+}
+
+/** "Forgot password": email a recovery link that lands on /account/password. */
+export async function sendPasswordReset(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const msgs = getMessages(await cookieLocale());
+  const email = normalizeEmail(formData.get('email'));
+  if (!email) return fail(msgs.app.actions.invalidEmail);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent('/account/password')}`,
+  });
+  if (error?.status === 429) return fail(msgs.auth.tooManyAttempts);
+  // Same answer whether or not the account exists.
+  return success(fmt(msgs.auth.resetSent, { email }));
 }
 
 export async function signOut(): Promise<void> {

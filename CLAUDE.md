@@ -413,6 +413,17 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - Supabase Auth: Site URL `https://appranktracker.com`; Redirect URLs gồm `https://appranktracker.com/**` (giữ workers.dev, localhost).
 - Google OAuth không cần đổi (redirect URI là callback của Supabase).
 
+## 12f. Đăng nhập bằng mật khẩu (08/12/2026)
+
+- `/login` có 2 tab (`?mode=password` mặc định | `link`) + `?mode=reset` (quên mật khẩu); Google giữ nguyên. Server actions:
+  `signInWithPassword`, `sendPasswordReset`, `sendMagicLink` (`app/login/actions.ts`). Lỗi luôn chung chung ("sai email hoặc mật khẩu",
+  "nếu tài khoản tồn tại…") để không lộ email nào đã đăng ký.
+- Người đã đăng ký bằng link/Google đặt mật khẩu ở `/account/password` (biểu tượng chìa khóa ở sidebar; route được bảo vệ,
+  có trong `PROTECTED`, `SESSION_PATHS`, `ROOT_SEGMENTS`). Link "quên mật khẩu" của Supabase đổ về trang này qua `/auth/callback`.
+- Quy tắc mật khẩu: 8–72 ký tự (`lib/password.ts`, có test). Supabase: `password_min_length = 8` (kiểm tra HIBP cần gói Pro — chưa bật).
+- Chuỗi giao diện: `i18n/messages/<locale>/auth.ts`.
+- Chống brute-force dựa vào rate limit của Supabase Auth; muốn chặt hơn → Cloudflare Turnstile.
+
 ## 12c. Chịu tải & bảo mật (vòng test đa agent 08/12/2026)
 
 **Chịu tải — Workers Free giới hạn 10 ms CPU/request.** Render Next mỗi request làm 9–50% request bị lỗi 1102.

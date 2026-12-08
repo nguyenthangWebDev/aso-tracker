@@ -22,6 +22,7 @@ import {
   Trophy,
   X,
   type LucideProps,
+  KeyRound,
 } from 'lucide-react';
 
 // One icon set (Lucide, 2px stroke) with two size tokens. Decorative by default.
@@ -60,3 +61,4 @@ export function Delta({ by, up, className = '' }: { by: number; up: boolean; cla
     </span>
   );
 }
+export const IconKey = (p: LucideProps) => <KeyRound {...md} {...p} />;

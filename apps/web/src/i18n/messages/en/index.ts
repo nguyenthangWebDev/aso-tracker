@@ -3,6 +3,7 @@ import { home } from './home';
 import { charts } from './charts';
 import { ideas } from './ideas';
 import { app } from './app';
+import { auth } from './auth';
 
 /** English source of truth. Every other locale must match this shape (checked by tsc). */
-export const en = { common, home, charts, ideas, app };
+export const en = { common, home, charts, ideas, app, auth };

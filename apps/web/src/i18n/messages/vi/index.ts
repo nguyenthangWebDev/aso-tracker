@@ -4,5 +4,6 @@ import { home } from './home';
 import { charts } from './charts';
 import { ideas } from './ideas';
 import { app } from './app';
+import { auth } from './auth';
 
-export const vi: Messages = { common, home, charts, ideas, app };
+export const vi: Messages = { common, home, charts, ideas, app, auth };

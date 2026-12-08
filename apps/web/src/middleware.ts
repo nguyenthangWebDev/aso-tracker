@@ -20,7 +20,7 @@ function secure<T extends Response>(res: T): T {
 
 const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1120;color:#e2e8f0;font:16px system-ui,sans-serif;text-align:center}a{color:#93c5fd}</style></head><body><main><p style="font-size:48px;margin:0;color:#94a3b8">404</p><h1 style="font-size:20px">Page not found</h1><p><a href="/">Go to the homepage</a></p></main></body></html>`;
 
-const SESSION_PATHS = /^\/(dashboard|apps|billing|login|auth)(\/|$)/;
+const SESSION_PATHS = /^\/(dashboard|apps|billing|account|login|auth)(\/|$)/;
 
 /** Keep tracking params (utm_*, gclid…) when redirecting old URLs. */
 function keepTracking(from: URLSearchParams, drop: string[]): string {

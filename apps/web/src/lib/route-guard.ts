@@ -21,6 +21,7 @@ const ROOT_SEGMENTS = new Set([
   'dashboard',
   'apps',
   'billing',
+  'account',
   'login',
   'auth',
   'privacy',

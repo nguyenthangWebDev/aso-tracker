@@ -5,7 +5,7 @@ describe('isKnownPath', () => {
   it.each([
     '/', '/vi', '/ja/', '/top-charts', '/top-charts/app-store', '/top-charts/google-play/japan',
     '/top-charts/app-store/united-states/games/top-free', '/zh/top-charts/app-store/united-states/all/top-paid',
-    '/ideas', '/ideas/google-play', '/hi/ideas/app-store/habit-tracker', '/dashboard', '/apps/123', '/login',
+    '/ideas', '/ideas/google-play', '/hi/ideas/app-store/habit-tracker', '/dashboard', '/account/password', '/apps/123', '/login',
     '/auth/callback', '/privacy', '/sitemap.xml', '/robots.txt', '/opengraph-image',
   ])('accepts %s', (p) => expect(isKnownPath(p)).toBe(true));
 

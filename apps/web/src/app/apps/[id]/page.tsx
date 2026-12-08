@@ -25,15 +25,21 @@ import { dayRange, seriesColor } from '@/lib/format';
 import { deleteApp } from '@/app/dashboard/actions';
 import { addCompetitor, addKeywords, deleteCompetitor, removeKeyword } from './actions';
 import { Delta, IconExternal, IconSwords, IconTarget, IconTrend, IconTrophy } from '@/components/icons';
+import { fmt, localCountryName } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+import { cookieLocale } from '@/i18n/server';
+import { planLabel } from '@/i18n/app-format';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  if (!UUID_RE.test(id)) return { title: 'App' };
+  const msgs = getMessages(await cookieLocale());
+  const fallback = msgs.app.appPage.metaFallback;
+  if (!UUID_RE.test(id)) return { title: fallback };
   const supabase = await createClient();
   const { data } = await supabase.from('apps').select('name, store_id, platform').eq('id', id).maybeSingle();
-  return { title: data ? `${data.name ?? data.store_id} (${data.platform === 'ios' ? 'App Store' : 'Google Play'})` : 'App' };
+  return { title: data ? `${data.name ?? data.store_id} (${msgs.common.stores[data.platform]})` : fallback };
 }
 
 
@@ -48,6 +54,9 @@ export default async function AppPage({
   const sp = await searchParams;
   if (!UUID_RE.test(id)) notFound();
   const { supabase, user, plan } = await requireUserWithPlan();
+  const locale = await cookieLocale();
+  const msgs = getMessages(locale);
+  const t = msgs.app.appPage;
 
   const { data: app } = await supabase.from('apps').select('*').eq('id', id).is('parent_app_id', null).maybeSingle();
   if (!app) notFound();
@@ -155,9 +164,14 @@ export default async function AppPage({
   const stats = rankStats(summary.filter((s) => s.app_id === id));
   const atCompetitorLimit = competitors.length >= plan.maxCompetitorsPerApp;
   const link = (k: string, r = range) => `/apps/${id}?k=${k}&r=${r}#chart`;
+  const kt = msgs.app.keywordTable;
+  const tableText = {
+    ...kt,
+    outOfTop: fmt(kt.outOfTop, { n: topN }),
+  };
 
   return (
-    <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active={app.id}>
+    <AppShell supabase={supabase} email={user.email ?? ''} planName={planLabel(plan, msgs.app.plans)} active={app.id}>
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <header className="flex flex-wrap items-center gap-4">
           <AppIcon src={app.icon_url} name={appName(app)} size={56} />
@@ -167,40 +181,40 @@ export default async function AppPage({
               <PlatformBadge platform={app.platform} />
             </div>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-              <span>{app.developer ?? (app.name ? '' : 'Fetching app details — updates within 24h')}</span>
+              <span>{app.developer ?? (app.name ? '' : t.fetchingDetails)}</span>
               <a
                 href={storeUrl(app.platform, app.store_id, app.country)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-accent-text hover:underline"
               >
-                View in store <IconExternal />
+                {t.viewInStore} <IconExternal />
               </a>
             </p>
           </div>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <a href="#add" className="btn-primary py-1.5 xl:hidden">
-              Add keywords
+              {t.addKeywords}
             </a>
             <form action={deleteApp.bind(null, app.id)}>
-              <ConfirmButton label="Delete app" confirmText="Delete this app, its keywords, competitors and all ranking history?" />
+              <ConfirmButton label={t.deleteApp} confirmText={t.deleteAppConfirm} />
             </form>
           </div>
         </header>
 
-        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key numbers">
-          <Kpi label="Keywords" value={keywords.length} hint={`${stats.ranked} ranking in top ${topN}`} icon={<IconTarget />} />
-          <Kpi label="Average rank" value={stats.avgRank === null ? '—' : Math.round(stats.avgRank)} hint="across ranked keywords" icon={<IconTrend />} />
-          <Kpi label="In top 10" value={stats.top10} hint="first screen of results" icon={<IconTrophy />} />
+        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t.keyNumbers}>
+          <Kpi label={t.keywords} value={keywords.length} hint={fmt(t.rankingInTop, { n: stats.ranked, top: topN })} icon={<IconTarget />} />
+          <Kpi label={t.averageRank} value={stats.avgRank === null ? '—' : Math.round(stats.avgRank)} hint={t.acrossRanked} icon={<IconTrend />} />
+          <Kpi label={t.inTop10} value={stats.top10} hint={t.firstScreen} icon={<IconTrophy />} />
           <Kpi
-            label="Since last check"
+            label={t.sinceLastCheck}
             value={
               <span className="flex items-center gap-3">
                 <Delta up by={stats.up} />
                 <Delta up={false} by={stats.down} />
               </span>
             }
-            hint="moved up / down"
+            hint={t.moved}
           />
         </section>
 
@@ -209,7 +223,7 @@ export default async function AppPage({
             <section id="chart" className="card scroll-mt-20 p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-faint">Rank history</p>
+                  <p className="text-xs text-faint">{t.rankHistory}</p>
                   <h2 className="font-semibold">
                     {selected ? (
                       <>
@@ -219,12 +233,12 @@ export default async function AppPage({
                         </span>
                       </>
                     ) : (
-                      'No keyword selected'
+                      t.noKeywordSelected
                     )}
                   </h2>
                 </div>
                 {selected && (
-                  <div className="flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Time range">
+                  <div className="flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label={t.timeRange}>
                     {[30, 90].map((r) => (
                       <Link
                         key={r}
@@ -233,50 +247,57 @@ export default async function AppPage({
                         aria-current={r === range ? 'true' : undefined}
                         className={`rounded-md px-3 py-1.5 ${r === range ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`}
                       >
-                        {r} days
+                        {fmt(t.days, { n: r })}
                       </Link>
                     ))}
                   </div>
                 )}
               </div>
               {selected ? (
-                <RankChart series={series} data={chartData} notRankedLabel={`top ${topN}`} title={`Rank history for “${selected.term}” (${selected.country.toUpperCase()}), last ${range} days`} />
+                <RankChart
+                  series={series}
+                  data={chartData}
+                  notRankedLabel={fmt(t.notRankedLabel, { n: topN })}
+                  title={fmt(t.chartTitle, { term: selected.term, country: selected.country.toUpperCase(), n: range })}
+                  locale={locale}
+                  text={msgs.app.chart}
+                />
               ) : (
-                <p className="py-12 text-center text-sm text-muted">Add keywords to see rank history.</p>
+                <p className="py-12 text-center text-sm text-muted">{t.addKeywordsToSee}</p>
               )}
             </section>
 
           </div>
 
           <aside className="space-y-6">
-            <ActionForm action={addKeywords.bind(null, app.id)} className="card scroll-mt-20 space-y-3 p-5" id="add">
-              <h2 className="font-semibold">Add keywords</h2>
+            <ActionForm action={addKeywords.bind(null, app.id)} upgradeLabel={msgs.app.forms.upgradeToPro} className="card scroll-mt-20 space-y-3 p-5" id="add">
+              <h2 className="font-semibold">{t.addKeywords}</h2>
               <div>
                 <label htmlFor="keywords" className="label">
-                  Keywords <span className="font-normal text-faint">— one per line</span>
+                  {t.keywordsLabel} <span className="font-normal text-faint">{t.onePerLine}</span>
                 </label>
-                <textarea id="keywords" name="keywords" rows={5} required className="input" placeholder={'habit tracker\nroutine planner'} />
+                <textarea id="keywords" name="keywords" rows={5} required className="input" placeholder={t.keywordsPlaceholder} />
               </div>
               <div>
                 <label htmlFor="country" className="label">
-                  Country
+                  {t.country}
                 </label>
                 <select id="country" name="country" defaultValue={app.country} className="input">
                   {COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
-                      {countryFlag(c.code)} {c.name}
+                      {countryFlag(c.code)} {localCountryName(locale, c.code, c.name)}
                     </option>
                   ))}
                 </select>
               </div>
-              <SubmitButton className="btn-primary w-full" pendingText="Adding…">
-                Add keywords
+              <SubmitButton className="btn-primary w-full" pendingText={t.adding}>
+                {t.addKeywords}
               </SubmitButton>
             </ActionForm>
 
             <section className="card p-5">
               <h2 className="flex items-center gap-2 font-semibold">
-                <IconSwords className="text-faint" /> Competitors{' '}
+                <IconSwords className="text-faint" /> {t.competitors}{' '}
                 <span className="font-normal text-muted">
                   ({competitors.length}/{plan.maxCompetitorsPerApp})
                 </span>
@@ -297,7 +318,7 @@ export default async function AppPage({
                         {appName(c)}
                       </a>
                       <form action={deleteCompetitor.bind(null, app.id, c.id)}>
-                        <ConfirmButton icon label={`Remove competitor ${appName(c)}`} confirmText={`Remove ${appName(c)} and its ranking history?`} />
+                        <ConfirmButton icon label={fmt(t.removeCompetitor, { name: appName(c) })} confirmText={fmt(t.removeCompetitorConfirm, { name: appName(c) })} />
                       </form>
                     </li>
                   ))}
@@ -305,27 +326,27 @@ export default async function AppPage({
               )}
               {atCompetitorLimit ? (
                 <p className="mt-3 text-sm text-muted">
-                  Competitor limit reached.{' '}
+                  {t.competitorLimitReached}{' '}
                   {canUpgrade(plan) && (
                     <Link href="/billing" className="text-accent-text hover:underline">
-                      Upgrade for more
+                      {t.upgradeForMore}
                     </Link>
                   )}
                 </p>
               ) : (
-                <ActionForm action={addCompetitor.bind(null, app.id)} className="mt-4 space-y-2">
+                <ActionForm action={addCompetitor.bind(null, app.id)} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-4 space-y-2">
                   <label htmlFor="comp-url" className="label">
-                    Add a competitor
+                    {t.addACompetitor}
                   </label>
                   <input
                     id="comp-url"
                     name="url"
                     required
                     className="input"
-                    placeholder={app.platform === 'ios' ? 'App Store link or id' : 'Google Play link or package'}
+                    placeholder={app.platform === 'ios' ? t.competitorPlaceholderIos : t.competitorPlaceholderAndroid}
                   />
-                  <SubmitButton className="btn-ghost w-full" pendingText="Adding…">
-                    Add competitor
+                  <SubmitButton className="btn-ghost w-full" pendingText={t.adding}>
+                    {t.addCompetitor}
                   </SubmitButton>
                 </ActionForm>
               )}
@@ -342,10 +363,11 @@ export default async function AppPage({
             selectedId={selected?.id ?? null}
             range={range}
             removeAction={removeKeyword}
+            locale={locale}
+            text={tableText}
           />
           <p className="px-1 text-xs text-faint">
-            {app.platform === 'ios' ? 'App Store ranks from iTunes Search data' : 'Google Play ranks from public search'} · top{' '}
-            {topN} · refreshed daily around 01:00 UTC
+            {fmt(t.sourceFooter, { source: app.platform === 'ios' ? t.sourceIos : t.sourceAndroid, n: topN })}
           </p>
         </div>
       </main>

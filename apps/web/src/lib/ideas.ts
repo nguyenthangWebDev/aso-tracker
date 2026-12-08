@@ -1,7 +1,30 @@
 import 'server-only';
 import type { PlatformValue } from '@aso/shared';
 import { createPublicClient } from './supabase/public';
-import type { IdeaCard } from '@/components/ideas-browser';
+import { fmt } from '@/i18n/config';
+import { localizeReason, type Messages } from '@/i18n/messages';
+
+/** Raw idea card as stored (English reasons / pitch). */
+export interface IdeaCard {
+  id: string;
+  keyword: string;
+  category: string;
+  pitch: string;
+  score: number;
+  reasons: string[];
+  competitors: number;
+  icons: Array<{ id: string; name: string; icon: string | null }>;
+}
+
+/** Reasons that count against a niche (shown with a warning icon). Tested on the English sentence. */
+export function isNegativeReason(reason: string): boolean {
+  return /entrenched|well rated|Small niche/.test(reason);
+}
+
+/** English reason sentences → { text in the page language, negative }. */
+export function localizeReasons(reasons: readonly string[], m: Messages): Array<{ text: string; negative: boolean }> {
+  return reasons.map((r) => ({ text: localizeReason(r, m.common.reasons, fmt), negative: isNegativeReason(r) }));
+}
 
 /** Compact idea cards for the list page. Throws on DB errors so ISR keeps the last good page. */
 export async function loadIdeaCards(platform: PlatformValue): Promise<{ cards: IdeaCard[]; updated: string | null }> {

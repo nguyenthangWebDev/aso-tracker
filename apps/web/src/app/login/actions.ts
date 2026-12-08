@@ -5,6 +5,9 @@ import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/redirect';
 import { fail, success, type ActionState } from '@/lib/action-state';
+import { fmt } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+import { cookieLocale } from '@/i18n/server';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,10 +21,11 @@ async function origin(): Promise<string> {
 }
 
 export async function sendMagicLink(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const t = getMessages(await cookieLocale()).app.actions;
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  if (!EMAIL_RE.test(email) || email.length > 254) return fail('Please enter a valid email address.');
+  if (!EMAIL_RE.test(email) || email.length > 254) return fail(t.invalidEmail);
   if (formData.get('consent') !== 'on') {
-    return fail('Please accept the Terms of Service and Privacy Policy to continue.');
+    return fail(t.consentRequired);
   }
   const next = safeNextPath(String(formData.get('next') ?? ''));
 
@@ -36,14 +40,12 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
   if (error) {
     if (error.status === 429) {
       return fail(
-        process.env.NEXT_PUBLIC_AUTH_GOOGLE === '1'
-          ? 'We are sending a lot of sign-in emails right now. Please try again later, or continue with Google.'
-          : 'We are sending a lot of sign-in emails right now. Please try again in a little while.',
+        process.env.NEXT_PUBLIC_AUTH_GOOGLE === '1' ? t.rateLimitedGoogle : t.rateLimited,
       );
     }
-    return fail('Could not send the sign-in link. Please try again.');
+    return fail(t.sendFailed);
   }
-  return success(`Check your inbox — we sent a sign-in link to ${email}. Open it in this browser.`);
+  return success(fmt(t.linkSent, { email }));
 }
 
 /** Google OAuth (PKCE): Supabase redirects back to /auth/callback?code=… */

@@ -80,7 +80,7 @@ export const home: Messages['home'] = {
     perMonth: ' / 月',
     startPro: 'Pro で始める',
     startFree: '無料で始める',
-    planNames: { free: free.name, pro: pro.name } as Record<string, string>,
+    planNames: { free: BETA ? '無料ベータ' : '無料', pro: 'Pro' } as Record<string, string>,
   },
   /** プランの特徴（PLANS[x].features のローカライズ版。プランの数値から生成）。 */
   planFeatures: {

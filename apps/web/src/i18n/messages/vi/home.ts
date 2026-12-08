@@ -81,7 +81,7 @@ export const home: Messages['home'] = {
     perMonth: ' / tháng',
     startPro: 'Dùng gói Pro',
     startFree: 'Dùng miễn phí',
-    planNames: { free: free.name, pro: pro.name } as Record<string, string>,
+    planNames: { free: BETA ? 'Bản beta miễn phí' : 'Miễn phí', pro: 'Pro' } as Record<string, string>,
   },
   /** Plan bullets (localized copies of PLANS[x].features, built from the plan numbers). */
   planFeatures: {

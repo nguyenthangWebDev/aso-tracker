@@ -78,7 +78,7 @@ export const home: Messages['home'] = {
     perMonth: ' / महीना',
     startPro: 'Pro के साथ शुरू करें',
     startFree: 'मुफ़्त शुरू करें',
-    planNames: { free: free.name, pro: pro.name },
+    planNames: { free: BETA ? 'मुफ़्त बीटा' : 'फ़्री', pro: 'Pro' },
   },
   /** प्लान बुलेट्स (PLANS[x].features की अनूदित कॉपी, प्लान के नंबरों से बनी)। */
   planFeatures: {

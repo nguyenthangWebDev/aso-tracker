@@ -80,7 +80,7 @@ export const home: Messages['home'] = {
     perMonth: ' / 月',
     startPro: '开通 Pro',
     startFree: '免费开始',
-    planNames: { free: free.name, pro: pro.name },
+    planNames: { free: BETA ? '免费公测版' : '免费版', pro: 'Pro 版' },
   },
   /** 方案要点（PLANS[x].features 的本地化版本，由方案数值生成）。 */
   planFeatures: {

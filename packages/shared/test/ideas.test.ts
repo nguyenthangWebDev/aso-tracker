@@ -53,6 +53,11 @@ describe('scoreNiche', () => {
     expect(r.metrics.avgRating).toBe(4.8);
   });
 
+  it('keeps small niches out of the Hot/Promising bands', () => {
+    const small = scoreNiche(Array.from({ length: 5 }, () => app({ ratingCount: 650, rating: 3.9, released: '2026-05-01', updated: '2024-01-01' })), now);
+    expect(small.score).toBeLessThanOrEqual(41);
+  });
+
   it('handles empty results', () => {
     expect(scoreNiche([], now).score).toBeLessThanOrEqual(30);
   });

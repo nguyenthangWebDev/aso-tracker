@@ -223,7 +223,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
               <li><strong className="text-text">Neglect (20)</strong> — top apps without an update for 12+ months.</li>
             </ul>
             <p className="mt-3">
-              Niches with very little demand are capped at 30. Scores are a starting point for research, not a guarantee — validate
+              Small niches are capped (under 300 ratings → 30, under 1,000 → 41), so they never show as Hot. Scores are a starting point for research, not a guarantee — validate
               with your own keyword tracking before you build.
             </p>
           </div>

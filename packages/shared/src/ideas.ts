@@ -130,7 +130,7 @@ const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `
  *  25  new entrants  — top apps launched in the last 18 months (newcomers can still rank)
  *  20  quality gap   — average rating below 4.7 (users are not fully happy)
  *  20  neglect       — top apps without an update for 12+ months
- * A niche with almost no demand (median < 300 ratings) is capped at 30.
+ * Little demand caps the score: median < 300 ratings → 30, < 1,000 → 41.
  */
 export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): IdeaScore {
   const top = apps.slice(0, 5);
@@ -156,7 +156,9 @@ export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): I
   const gap = avgRating === null ? 0.5 : Math.min(1, Math.max(0, (4.7 - avgRating) / 0.7));
   const neglect = stale / n;
   let score = Math.round(35 * demand + 25 * fresh + 20 * gap + 20 * neglect);
+  // Small niches can be worth it, but never rank as Hot/Promising.
   if (med < 300) score = Math.min(score, 30);
+  else if (med < 1_000) score = Math.min(score, 41);
 
   const reasons: string[] = [];
   reasons.push(
@@ -170,7 +172,7 @@ export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): I
   else reasons.push('No newcomers in the top results — incumbents are entrenched');
   if (avgRating !== null) {
     reasons.push(
-      avgRating < 4.3
+      avgRating < 4.2
         ? `Users are unhappy: average rating ${avgRating.toFixed(1)}★`
         : avgRating < 4.6
           ? `Room to do better: average rating ${avgRating.toFixed(1)}★`

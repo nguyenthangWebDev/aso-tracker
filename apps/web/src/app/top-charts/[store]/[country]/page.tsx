@@ -4,7 +4,7 @@ import { CountryCharts, countryChartsMetadata, type CountryChartsParams } from '
 type Params = Promise<CountryChartsParams>;
 
 // Cached HTML (ISR); charts are collected ~3×/day.
-export const revalidate = 21600;
+export const revalidate = 43200;
 export function generateStaticParams() {
   return [];
 }

@@ -5,7 +5,7 @@ import { IdeaDetail, ideaMetadata } from '@/views/idea-detail';
 type Params = Promise<{ lang: string; store: string; slug: string }>;
 
 // Cached HTML (ISR); ideas are rescored weekly. Errors throw so the cache keeps the last good page.
-export const revalidate = 86400;
+export const revalidate = 259200; // ideas are rescored weekly
 export function generateStaticParams() {
   return [];
 }

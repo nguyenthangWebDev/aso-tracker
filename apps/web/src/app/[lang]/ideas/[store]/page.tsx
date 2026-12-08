@@ -5,7 +5,7 @@ import { lp } from '@/i18n/config';
 import { routeLocale } from '@/i18n/server';
 import { IdeasIndex, ideasIndexMetadata } from '@/views/ideas';
 
-export const revalidate = 21600;
+export const revalidate = 43200;
 export const dynamicParams = false;
 // The [lang] layout supplies the language params.
 export function generateStaticParams() {

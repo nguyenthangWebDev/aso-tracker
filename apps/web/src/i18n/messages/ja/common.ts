@@ -1,0 +1,73 @@
+// 共通 UI 文言（日本語）。{n} などのプレースホルダーは i18n/config の fmt() で埋めます。
+import type { Messages } from '../types';
+
+export const common: Messages['common'] = {
+  skipToContent: 'メインコンテンツへスキップ',
+  nav: {
+    features: '機能',
+    ideas: 'アプリのアイデア',
+    ideasShort: 'アイデア',
+    topCharts: 'ランキング',
+    faq: 'よくある質問',
+    signIn: 'ログイン',
+    startFree: '無料で始める',
+    dashboard: 'ダッシュボード',
+    language: '言語',
+    primary: 'メイン',
+  },
+  footer: {
+    label: 'フッター',
+    ideas: 'アプリのアイデア',
+    topCharts: 'ランキング',
+    freeBeta: '無料ベータ',
+    pricing: '料金',
+    privacy: 'プライバシー',
+    terms: '利用規約',
+  },
+  breadcrumb: 'パンくずリスト',
+  stores: { ios: 'App Store', android: 'Google Play' },
+  charts: { free: '無料ランキング', paid: '有料ランキング', grossing: '売上ランキング' },
+  chartCategories: {
+    all: 'すべてのアプリ',
+    games: 'ゲーム',
+    productivity: '仕事効率化',
+    'health-fitness': 'ヘルスケア/フィットネス',
+    finance: 'ファイナンス',
+    education: '教育',
+    'photo-video': '写真/ビデオ',
+    social: 'ソーシャル',
+    entertainment: 'エンターテインメント',
+    lifestyle: 'ライフスタイル',
+    business: 'ビジネス',
+    utilities: 'ユーティリティ',
+  },
+  /** キーはデータベースに保存されている英語の IDEA_CATEGORIES の値です。 */
+  ideaCategories: {
+    Productivity: '仕事効率化',
+    Health: 'ヘルスケア',
+    Finance: 'ファイナンス',
+    Education: '教育',
+    Lifestyle: 'ライフスタイル',
+    Utilities: 'ユーティリティ',
+    'Photo & Video': '写真/ビデオ',
+  } as Record<string, string>,
+  scoreParts: { demand: '需要', newcomers: '新規参入', quality: '品質ギャップ', neglect: '放置度' } as Record<string, string>,
+  ideaLabels: { hot: '注目', good: '有望', fair: '可能性あり', hard: '激戦' },
+  /** scoreNiche() が生成する理由文の翻訳。 */
+  reasons: {
+    strongDemand: '需要が大きい：上位アプリの評価数は各約{n}件',
+    provenDemand: '需要あり：上位アプリの評価数は各約{n}件',
+    smallNiche: '小さなニッチ：上位アプリの評価数は約{n}件のみ',
+    newcomers: '上位{n}アプリ中{k}件が直近18か月以内のリリース — 新規参入でも上位を狙えます',
+    noNewcomers: '上位に新規アプリなし — 既存アプリが強固です',
+    unhappy: 'ユーザーの不満が大きい：平均評価 {r}★',
+    roomToImprove: '改善の余地あり：平均評価 {r}★',
+    wellRated: '競合アプリの評価は高め（{r}★）',
+    stale: '上位{n}アプリ中{k}件が1年以上更新されていません',
+  },
+  notFound: {
+    title: 'ページが見つかりません',
+    body: 'このページは存在しないか、アクセス権がありません。',
+    home: 'ホームページへ戻る',
+  },
+};

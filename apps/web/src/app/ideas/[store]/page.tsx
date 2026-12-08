@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { storeFromSlug } from '@aso/shared';
 import { IdeasIndex, ideasIndexMetadata } from '@/views/ideas';
 
-export const revalidate = 21600;
+export const revalidate = 43200;
 export const dynamicParams = false;
 export function generateStaticParams() {
   return [{ store: 'app-store' }, { store: 'google-play' }];

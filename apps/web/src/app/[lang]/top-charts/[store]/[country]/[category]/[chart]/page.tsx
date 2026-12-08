@@ -5,7 +5,7 @@ import { ChartPage, chartPageMetadata, type ChartPageParams } from '@/views/char
 type Params = Promise<ChartPageParams & { lang: string }>;
 
 // Cached HTML (ISR). Charts are collected ~3×/day; 12h keeps KV writes low.
-export const revalidate = 43200;
+export const revalidate = 86400; // KV free tier: ~1 write per page per day
 export function generateStaticParams() {
   return []; // rendered on first visit, then served from the cache
 }

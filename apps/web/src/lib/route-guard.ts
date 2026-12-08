@@ -30,6 +30,7 @@ const ROOT_SEGMENTS = new Set([
   'sitemap.xml',
   'opengraph-image',
   'icon.svg',
+  'apple-icon',
   'favicon.ico',
 ]);
 /** Under /vi, /zh… only the localized public pages exist. */

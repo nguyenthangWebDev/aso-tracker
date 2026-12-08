@@ -555,3 +555,10 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Màn hình Google hiển thị domain của `redirect_uri`. Luồng mặc định của Supabase dùng `tnlwgdnmcjpojxppqbcy.supabase.co` (đổi bằng Custom Domain cần gói Pro), nên app tự chạy OAuth code flow: `lib/google-oauth.ts` (PKCE S256 + state + nonce, cookie `g_oauth` httpOnly path `/auth/google` 10 phút) → `app/auth/google/callback/route.ts` đổi code lấy `id_token` → `supabase.auth.signInWithIdToken({ provider: 'google', token, nonce })`.
 - Bật khi Worker có secret `GOOGLE_CLIENT_SECRET` (`GOOGLE_CLIENT_ID` nằm trong `wrangler.jsonc` vars, cùng client với Google provider của Supabase để audience khớp). Thiếu secret → quay về `signInWithOAuth` của Supabase.
 - Google Cloud Console phải có redirect URI `https://appranktracker.com/auth/google/callback`.
+
+### 12i. SEO
+- Mọi trang public có canonical, hreflang (+x-default), OG/Twitter card (`socialMetadata()` trong `views/page-metadata.ts`; trang con đặt `openGraph` phải kèm `OG_IMAGE`, nếu không Next làm mất ảnh).
+- `<html lang>` của /vi, /zh, /ja, /hi được sửa ở `worker.ts` bằng HTMLRewriter (root layout không biết locale khi ISR).
+- JSON-LD: trang chủ (SoftwareApplication, Organization, WebSite, FAQPage), chart (BreadcrumbList + ItemList), idea (BreadcrumbList + Article).
+- IndexNow: key file `public/fd2a052e634bdda95e9cd2488984fbd4.txt` (được phép trong route-guard), `scripts/indexnow.mjs`; chạy sau deploy (toàn sitemap), sau top-charts hằng ngày (/top-charts), sau app-ideas hằng tuần (/ideas); workflow `indexnow.yml` để chạy tay.
+- Xác minh Search Console / Bing: DNS (khuyên dùng) hoặc thẻ meta qua `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` trong deploy.yml.

@@ -1,4 +1,4 @@
-# ASO Tracker
+# AppRank
 
 Web app SaaS theo dõi thứ hạng từ khóa của app (và đối thủ) trên **App Store** và **Google Play**.
 Kiến trúc, quyết định kỹ thuật và tiến độ: xem [`CLAUDE.md`](./CLAUDE.md).
@@ -90,7 +90,7 @@ npm run check -w @aso/worker -- android "photo editor" us com.example.app
 
 1. Tạo tài khoản https://resend.com → **Domains** → thêm tên miền → thêm các bản ghi DNS (trong Cloudflare).
 2. Tạo **API key**.
-3. Địa chỉ gửi, vd `ASO Tracker <alerts@yourdomain.com>`.
+3. Địa chỉ gửi, vd `AppRank <alerts@yourdomain.com>`.
 
 ### Bước 3 — GitHub (job hằng ngày)
 
@@ -101,7 +101,7 @@ Repo → **Settings → Secrets and variables → Actions**:
 | Secret | `NEXT_PUBLIC_SUPABASE_URL` | Project URL của Supabase |
 | Secret | `SUPABASE_SERVICE_ROLE_KEY` | Secret key `sb_secret_…` |
 | Secret | `RESEND_API_KEY` | Resend API key |
-| Secret | `ALERT_FROM_EMAIL` | `ASO Tracker <alerts@yourdomain.com>` |
+| Secret | `ALERT_FROM_EMAIL` | `AppRank <alerts@yourdomain.com>` |
 | Variable | `NEXT_PUBLIC_SITE_URL` | `https://yourdomain.com` |
 
 Job `Daily rank check` chạy lúc 01:00 UTC mỗi ngày. Chạy tay: tab **Actions → Daily rank check → Run workflow**.
@@ -176,7 +176,7 @@ Làm ở **Test mode** trước.
 
 ### Bước 7 — Trước khi mời người dùng
 
-- [ ] Đổi tên sản phẩm trong `apps/web/src/lib/site.ts` (đang là "ASO Tracker").
+- [ ] Đổi tên sản phẩm trong `apps/web/src/lib/site.ts` (đang là "AppRank").
 - [ ] Sửa email liên hệ trong `/privacy` và `/terms`, **nhờ luật sư xem lại** (xem CLAUDE.md §12).
 - [ ] Chạy job tay 1 lần, so tay 3–5 từ khóa với App Store / Google Play trên điện thoại.
 - [ ] Thử email cảnh báo (cần 2 ngày dữ liệu; hoặc sửa tay 1 dòng `rankings` hôm qua trong Supabase rồi chạy lại job với `force`).

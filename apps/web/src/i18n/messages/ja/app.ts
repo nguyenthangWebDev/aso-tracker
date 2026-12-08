@@ -29,7 +29,7 @@ export const app: Messages['app'] = {
   },
   login: {
     metaTitle: 'ログイン',
-    metaDescription: 'Google またはワンタイムのメールリンクで、ASO Tracker にログイン、または無料アカウントを作成できます。',
+    metaDescription: 'Google またはワンタイムのメールリンクで、AppRank にログイン、または無料アカウントを作成できます。',
     title: 'ログインまたはアカウント作成',
     subtitle: 'パスワードは不要です。ワンタイムのログインリンクをメールでお送りします。',
     errorGoogle: '現在 Google ログインはご利用いただけません。メールアドレスでログインしてください。',

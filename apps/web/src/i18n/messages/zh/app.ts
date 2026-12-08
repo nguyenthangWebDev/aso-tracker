@@ -29,7 +29,7 @@ export const app: Messages['app'] = {
   },
   login: {
     metaTitle: '登录',
-    metaDescription: '使用 Google 或一次性邮件链接登录，或免费创建 ASO Tracker 账号。',
+    metaDescription: '使用 Google 或一次性邮件链接登录，或免费创建 AppRank 账号。',
     title: '登录或创建账号',
     subtitle: '无需密码——我们会给你发送一次性登录链接。',
     errorGoogle: 'Google 登录暂时不可用，请改用邮箱登录。',

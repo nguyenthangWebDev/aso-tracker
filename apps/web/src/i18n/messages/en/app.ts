@@ -27,7 +27,7 @@ export const app = {
   },
   login: {
     metaTitle: 'Sign in',
-    metaDescription: 'Sign in or create a free ASO Tracker account with Google or a one-time email link.',
+    metaDescription: 'Sign in or create a free AppRank account with Google or a one-time email link.',
     title: 'Sign in or create an account',
     subtitle: 'No password needed — we email you a one-time sign-in link.',
     errorGoogle: 'Google sign-in is not available right now. Please use your email instead.',

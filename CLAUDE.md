@@ -1,4 +1,4 @@
-# ASO Tracker — Tài liệu dự án
+# AppRank — Tài liệu dự án
 
 Tài liệu này mô tả toàn bộ dự án để người lập trình (hoặc AI coding agent) đọc là hiểu và làm tiếp.
 Đọc hết file này trước khi viết code. Khi thay đổi quyết định kiến trúc, cập nhật lại file này.

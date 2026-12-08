@@ -29,7 +29,7 @@ export const app: Messages['app'] = {
   },
   login: {
     metaTitle: 'Đăng nhập',
-    metaDescription: 'Đăng nhập hoặc tạo tài khoản ASO Tracker miễn phí bằng Google hoặc link email dùng một lần.',
+    metaDescription: 'Đăng nhập hoặc tạo tài khoản AppRank miễn phí bằng Google hoặc link email dùng một lần.',
     title: 'Đăng nhập hoặc tạo tài khoản',
     subtitle: 'Không cần mật khẩu — chúng tôi gửi cho bạn link đăng nhập dùng một lần qua email.',
     errorGoogle: 'Đăng nhập bằng Google hiện không khả dụng. Vui lòng dùng email.',

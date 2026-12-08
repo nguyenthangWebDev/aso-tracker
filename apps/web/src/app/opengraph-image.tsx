@@ -28,12 +28,16 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 700 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 40 }}>
-            <div style={{ width: 10, height: 18, background: '#338ced', opacity: 0.55, borderRadius: 3 }} />
-            <div style={{ width: 10, height: 28, background: '#338ced', opacity: 0.8, borderRadius: 3 }} />
-            <div style={{ width: 10, height: 40, background: '#338ced', borderRadius: 3 }} />
+          <div style={{ width: 52, height: 52, borderRadius: 14, display: 'flex', background: 'linear-gradient(135deg,#2563eb,#06b6d4)' }}>
+            <svg width="52" height="52" viewBox="0 0 32 32">
+              <path d="M7.5 22.5l6-6 4 3.5 7-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M19.5 10.5h5.5v5.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
-          {SITE_NAME}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <span style={{ fontWeight: 800 }}>{SITE_NAME}</span>
+            <span style={{ color: '#94a3b8', fontWeight: 600 }}>Tracker</span>
+          </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05 }}>Know where your app ranks.</div>

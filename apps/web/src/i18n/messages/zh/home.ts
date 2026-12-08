@@ -8,7 +8,7 @@ const pro = PLANS.pro;
 
 export const home: Messages['home'] = {
   meta: {
-    /** 完整页面标题（不带“· ASO Tracker”后缀）。{site} = 站点名称。 */
+    /** 完整页面标题（不带“· AppRank”后缀）。{site} = 站点名称。 */
     title: '{site}——App Store 与 Google Play 关键词排名每日追踪',
     description:
       '追踪你的 App 在 App Store 和 Google Play 上每个关键词的排名，与竞品对比，排名变动时邮件提醒。',

@@ -7,7 +7,7 @@ const pro = PLANS.pro;
 
 export const home = {
   meta: {
-    /** Full page title (no "· ASO Tracker" suffix). {site} = site name. */
+    /** Full page title (no "· AppRank" suffix). {site} = site name. */
     title: '{site} — Daily keyword rank tracking for App Store & Google Play',
     description:
       'Track where your app ranks for every keyword on the App Store and Google Play, compare against competitors, and get an email when rankings move.',

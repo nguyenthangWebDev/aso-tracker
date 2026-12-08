@@ -3,10 +3,9 @@ import type { ReactNode } from 'react';
 import { BETA } from '@aso/shared';
 import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
-import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';
 import { IconBarChart, IconBulb, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
-import { Logo } from './logo';
+import { Wordmark } from './wordmark';
 import { LanguageSwitcher } from './language-switcher';
 import { SetHtmlLang } from './set-html-lang';
 import { HTML_LANG } from '@/i18n/config';
@@ -128,7 +127,7 @@ export async function AppShell({
       <aside aria-label={t.sidebar} className="sticky top-0 hidden h-screen flex-col border-r border-border bg-surface/40 px-3 py-4 lg:flex">
         <div className="mb-6 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 px-2.5 font-semibold">
-            <Logo /> {SITE_NAME}
+            <Wordmark logoClassName="h-7 w-7" />
           </Link>
           <LanguageSwitcher current={locale} label={t.language} />
         </div>
@@ -140,7 +139,7 @@ export async function AppShell({
           <details className="group min-w-0 flex-1">
             <summary aria-label={t.menu} className="flex list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2 font-semibold">
-                <Logo /> {SITE_NAME}
+                <Wordmark logoClassName="h-7 w-7" />
               </span>
               <span className="rounded-md p-2 text-muted group-open:bg-surface-2" aria-hidden="true">
                 <IconMenu />

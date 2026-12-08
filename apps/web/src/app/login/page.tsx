@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ActionForm, SubmitButton } from '@/components/forms';
-import { Logo } from '@/components/logo';
-import { SITE_NAME } from '@/lib/site';
+import { Wordmark } from '@/components/wordmark';
 import { sendMagicLink, sendPasswordReset, signInWithGoogle, signInWithPassword } from './actions';
 import { SiteFooter } from '@/components/site-footer';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -43,7 +42,7 @@ export default async function LoginPage({
       </header>
       <main id="main" tabIndex={-1} className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-6 py-16">
         <Link href="/" className="mb-8 flex items-center gap-2 font-semibold">
-          <Logo /> {SITE_NAME}
+          <Wordmark logoClassName="h-7 w-7" />
         </Link>
         <h1 className="text-2xl font-semibold">{t.title}</h1>
         <p className="mt-2 text-sm text-muted">{mode === 'password' ? a.subtitlePassword : mode === 'reset' ? a.subtitleReset : t.subtitle}</p>

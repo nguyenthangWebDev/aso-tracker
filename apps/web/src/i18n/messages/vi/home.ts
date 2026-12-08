@@ -8,7 +8,7 @@ const pro = PLANS.pro;
 
 export const home: Messages['home'] = {
   meta: {
-    /** Full page title (no "· ASO Tracker" suffix). {site} = site name. */
+    /** Full page title (no "· AppRank" suffix). {site} = site name. */
     title: '{site} — Theo dõi thứ hạng từ khóa App Store & Google Play hằng ngày',
     description:
       'Theo dõi thứ hạng ứng dụng của bạn cho từng từ khóa trên App Store và Google Play, so sánh với đối thủ và nhận email khi thứ hạng thay đổi.',

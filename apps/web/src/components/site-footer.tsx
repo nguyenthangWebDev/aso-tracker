@@ -12,7 +12,7 @@ export function SiteFooter() {
             </Link>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
               <Link href="/ideas" className="hover:text-text">App ideas</Link>
-              <Link href="/#top-charts" className="hover:text-text">Top charts</Link>
+              <Link href="/top-charts" className="hover:text-text">Top charts</Link>
               <Link href="/#pricing" className="hover:text-text">{BETA ? 'Free beta' : 'Pricing'}</Link>
               <Link href="/privacy" className="hover:text-text">Privacy</Link>
               <Link href="/terms" className="hover:text-text">Terms</Link>

@@ -43,7 +43,7 @@ function NavContent({ apps, active, planName, email }: { apps: NavApp[]; active:
         <NavLink href="/ideas">
           <IconBulb /> App ideas
         </NavLink>
-        <NavLink href="/#top-charts">
+        <NavLink href="/top-charts">
           <IconTrophy /> Top charts
         </NavLink>
         {!BETA && (

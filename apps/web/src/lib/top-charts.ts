@@ -70,3 +70,53 @@ export async function getChart(sel: ChartSelection): Promise<ChartData> {
     return { items: [], previous: null, checkedOn: null };
   }
 }
+
+export interface ChartSummary {
+  category: string;
+  chart: ChartType;
+  checked_on: string;
+  items: TopChartItem[];
+}
+
+/** Latest chart per (category, chart) for one store + country (country hub page). */
+export async function getCountryCharts(platform: PlatformValue, country: string): Promise<ChartSummary[]> {
+  try {
+    const { data } = await createPublicClient()
+      .from('top_charts')
+      .select('category, chart, checked_on, items')
+      .eq('platform', platform)
+      .eq('country', country)
+      .order('checked_on', { ascending: false })
+      .limit(200);
+    const seen = new Set<string>();
+    const out: ChartSummary[] = [];
+    for (const r of data ?? []) {
+      const k = `${r.category}|${r.chart}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(r);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** Every (platform, country, category, chart) stored on the latest day — for the sitemap. */
+export async function getAvailableCharts(): Promise<Array<{ platform: PlatformValue; country: string; category: string; chart: ChartType; checked_on: string }>> {
+  try {
+    const db = createPublicClient();
+    const { data: latest } = await db.from('top_charts').select('checked_on').order('checked_on', { ascending: false }).limit(1);
+    const day = latest?.[0]?.checked_on;
+    if (!day) return [];
+    const { data } = await db
+      .from('top_charts')
+      .select('platform, country, category, chart, checked_on')
+      .eq('checked_on', day)
+      .order('id')
+      .limit(1000);
+    return data ?? [];
+  } catch {
+    return [];
+  }
+}

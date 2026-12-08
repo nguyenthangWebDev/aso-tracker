@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { IDEA_CATEGORIES, ideaLabel, storeUrl, type AppIdeaRow, type PlatformValue } from '@aso/shared';
+import { IDEA_CATEGORIES, ideaLabel, ideaPath, keywordTitle, type AppIdeaRow, type PlatformValue } from '@aso/shared';
 import { createPublicClient } from '@/lib/supabase/public';
 import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { AppIcon } from '@/components/app-icon';
-import { IconAlert, IconCheck, IconExternal } from '@/components/icons';
+import { IconAlert, IconCheck } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'App ideas with real demand',
@@ -21,16 +21,12 @@ const TONE: Record<ReturnType<typeof ideaLabel>['tone'], { ring: string; badge: 
   hard: { ring: '#64748b', badge: 'bg-surface-2 text-muted' },
 };
 
-const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-const year = (d: string | null) => (d ? new Date(d).getUTCFullYear() : null);
-const ACRONYMS: Record<string, string> = { ai: 'AI', pdf: 'PDF', qr: 'QR', gif: 'GIF' };
-const title = (k: string) => k.split(' ').map((w) => ACRONYMS[w] ?? w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 async function loadIdeas(platform: PlatformValue): Promise<AppIdeaRow[]> {
   try {
     const { data } = await createPublicClient()
       .from('app_ideas')
-      .select('*')
+      .select('id, platform, country, keyword, category, pitch, score, metrics, top_apps, checked_on')
       .eq('platform', platform)
       .eq('country', 'us')
       .order('score', { ascending: false })
@@ -141,7 +137,11 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs text-faint">#{i + 1}</span>
-                          <h2 className="text-lg font-semibold">{title(idea.keyword)}</h2>
+                          <h2 className="text-lg font-semibold">
+                            <Link href={ideaPath(platform, idea.keyword)} className="hover:text-accent-text">
+                              {keywordTitle(idea.keyword)}
+                            </Link>
+                          </h2>
                           <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.badge}`}>{label.label}</span>
                         </div>
                         <p className="mt-0.5 text-xs text-faint">{idea.category}</p>
@@ -161,52 +161,20 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
                       })}
                     </ul>
 
-                    <details className="group mt-4 rounded-xl border border-border bg-bg/40">
-                      <summary className="flex min-h-10 list-none items-center justify-between px-3 text-sm text-muted hover:text-text [&::-webkit-details-marker]:hidden">
-                        <span className="flex items-center gap-2">
-                          <span className="flex -space-x-2" aria-hidden="true">
-                            {idea.top_apps.slice(0, 5).map((a) => (
-                              <span key={a.id} className="rounded-[22%] ring-2 ring-bg">
-                                <AppIcon src={a.icon} name={a.name} size={22} />
-                              </span>
-                            ))}
+                    <div className="mt-4 flex items-center gap-2 text-sm text-muted">
+                      <span className="flex -space-x-2" aria-hidden="true">
+                        {idea.top_apps.slice(0, 5).map((a) => (
+                          <span key={a.id} className="rounded-[22%] ring-2 ring-surface">
+                            <AppIcon src={a.icon} name={a.name} size={22} />
                           </span>
-                          Top {idea.top_apps.length} competitors<span className="sr-only"> for {idea.keyword}</span>
-                        </span>
-                        <span className="text-xs group-open:hidden">Show</span>
-                        <span className="hidden text-xs group-open:inline">Hide</span>
-                      </summary>
-                      <ul className="divide-y divide-border border-t border-border">
-                        {idea.top_apps.map((a) => (
-                          <li key={a.id} className="flex items-center gap-3 px-3 py-2 text-sm">
-                            <AppIcon src={a.icon} name={a.name} size={28} />
-                            <div className="min-w-0 flex-1">
-                              <a
-                                href={storeUrl(platform, a.id, 'us')}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex max-w-full items-center gap-1 truncate font-medium hover:text-accent-text"
-                              >
-                                <span className="truncate">{a.name}</span> <IconExternal className="shrink-0" />
-                              </a>
-                              <p className="truncate text-xs text-faint">
-                                {a.developer}
-                                {year(a.released) && ` · since ${year(a.released)}`}
-                              </p>
-                            </div>
-                            <span className="text-right text-xs text-muted tabular-nums">
-                              {a.rating ? `${a.rating.toFixed(1)}★` : '—'}
-                              <br />
-                              {fmt(a.ratingCount)} ratings
-                            </span>
-                          </li>
                         ))}
-                      </ul>
-                    </details>
+                      </span>
+                      Top {idea.top_apps.length} competitors
+                    </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 pt-1">
-                      <Link href={signedIn ? '/dashboard' : `/login?next=${encodeURIComponent('/dashboard')}`} className="btn-ghost py-1.5 text-xs">
-                        Track “{idea.keyword}” rankings
+                    <div className="mt-auto pt-4">
+                      <Link href={ideaPath(platform, idea.keyword)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+                        See the full analysis<span className="sr-only"> of {idea.keyword}</span> →
                       </Link>
                     </div>
                   </li>
@@ -223,7 +191,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
           )}
         </section>
 
-        <section className="mx-auto max-w-3xl px-6 pb-20">
+        <section id="method" className="mx-auto max-w-3xl scroll-mt-20 px-6 pb-20">
           <div className="card p-6 text-sm text-muted">
             <h2 className="text-base font-semibold text-text">How the score works</h2>
             <p className="mt-2">

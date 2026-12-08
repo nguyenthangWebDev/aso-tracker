@@ -257,6 +257,20 @@ Vượt mức → chuyển worker lên VPS (code chạy được ngay bằng `np
 - Job `worker/src/ideas-job.ts` (`npm run ideas -w @aso/worker`), workflow `app-ideas.yml` thứ Hai hằng tuần.
   iOS: 1 request iTunes search/ngách (có sẵn rating, ngày ra mắt/cập nhật). Android: search + `app()` cho top 5 (6 request/ngách).
 
+## 7d. Trang SEO lập trình (programmatic pages)
+
+| URL | Nội dung |
+|---|---|
+| `/top-charts` | Hub: 8 quốc gia × 2 store, top 10 Free US mỗi store |
+| `/top-charts/<app-store|google-play>/<country>` | 12 danh mục, top 3 mỗi danh mục, link Free/Paid/Grossing |
+| `/top-charts/<store>/<country>/<category>/<top-free|top-paid|top-grossing>` | Đủ 100 hạng, ▲▼/NEW, "Biggest climbers today", link chéo, ItemList JSON-LD |
+| `/ideas/<store>/<idea-slug>` | Điểm + 4 thành phần (`scoreParts`), lý do, bảng 5 đối thủ, store kia, ý tưởng liên quan, Article JSON-LD |
+
+- Slug: `packages/shared/src/slugs.ts` (`chartPath`, `ideaPath`, `countrySlug`… có test). Quốc gia dùng tên (`japan`, `south-korea`).
+- Mỗi trang có `generateMetadata` (title/description/canonical/OG riêng), `Breadcrumbs` (BreadcrumbList JSON-LD), slug sai → 404.
+- `app/sitemap.ts` động: hub + 16 hub quốc gia + mọi bảng có dữ liệu ngày mới nhất + 102 ý tưởng (~670 URL).
+- Trang chủ giữ bảng top chart rút gọn (20 dòng) với nút "See the full top 100" sang trang riêng; `/ideas` chỉ còn thẻ gọn + link phân tích.
+
 ## 8. Web app — màn hình & hành vi
 
 | Route | Cần đăng nhập | Nội dung |
@@ -436,6 +450,7 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
       provider Google bật trong Supabase, `NEXT_PUBLIC_AUTH_GOOGLE: '1'` trong `deploy.yml` (07/12/2026)
 - [x] Nâng cấp giao diện theo skill ui-ux-pro-max: màu/độ tương phản, font, icon Lucide, a11y (08/12/2026)
 - [x] Lịch chạy dự phòng cho job tra hạng (05:17, 11:43 UTC) và top charts (07:47, 14:13 UTC) — ngày 08/12 GitHub bỏ lỡ lịch 01:00
+- [x] Trang riêng cho từng top chart (~540) và từng ý tưởng (102), hub quốc gia, sitemap động (08/12/2026)
 - [x] Trang App ideas `/ideas` + job hằng tuần chấm điểm ~50 ngách (08/12/2026)
 - [x] Top charts trên trang chủ (theo store / quốc gia / danh mục / Free-Paid-Grossing) + job hằng ngày (07/12/2026)
 

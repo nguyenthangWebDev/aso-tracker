@@ -192,6 +192,22 @@ export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): I
  * Labels calibrated on real data (Dec 2026, US, 102 niches): median 37,
  * top quartile 41+, top decile ~47+. Mature markets rarely score above 55.
  */
+/** The four weighted parts of the score, for the idea detail page. */
+export function scoreParts(m: Pick<IdeaMetrics, 'medianRatings' | 'avgRating' | 'newEntrants' | 'stale' | 'sample'>) {
+  const n = Math.max(m.sample, 1);
+  return [
+    { key: 'demand', label: 'Demand', max: 35, value: Math.round(35 * Math.min(1, Math.log10(Math.max(m.medianRatings, 1)) / Math.log10(50_000))) },
+    { key: 'newcomers', label: 'Newcomers', max: 25, value: Math.round((25 * m.newEntrants) / n) },
+    {
+      key: 'quality',
+      label: 'Quality gap',
+      max: 20,
+      value: Math.round(20 * (m.avgRating === null ? 0.5 : Math.min(1, Math.max(0, (4.7 - m.avgRating) / 0.7)))),
+    },
+    { key: 'neglect', label: 'Neglect', max: 20, value: Math.round((20 * m.stale) / n) },
+  ];
+}
+
 export function ideaLabel(score: number): { label: string; tone: 'hot' | 'good' | 'fair' | 'hard' } {
   if (score >= 47) return { label: 'Hot', tone: 'hot' };
   if (score >= 42) return { label: 'Promising', tone: 'good' };

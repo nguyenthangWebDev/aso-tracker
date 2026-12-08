@@ -1,5 +1,8 @@
 import type { Messages } from '../types';
-import { en } from '../en';
+import { common } from './common';
+import { home } from './home';
+import { charts } from './charts';
+import { ideas } from './ideas';
+import { app } from './app';
 
-// TODO(i18n): translate — placeholder copies English.
-export const zh: Messages = en;
+export const zh: Messages = { common, home, charts, ideas, app };

@@ -19,17 +19,17 @@ export function useSignedIn(): boolean {
   return signedIn;
 }
 
-export function AuthNav() {
+export function AuthNav({ labels }: { labels: { signIn: string; startFree: string; dashboard: string } }) {
   const signedIn = useSignedIn();
   return (
     <>
       {!signedIn && (
         <Link href="/login" className="px-2 text-muted hover:text-text sm:px-3">
-          Sign in
+          {labels.signIn}
         </Link>
       )}
       <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-3 py-1.5 sm:px-4">
-        {signedIn ? 'Dashboard' : 'Start free'}
+        {signedIn ? labels.dashboard : labels.startFree}
       </Link>
     </>
   );

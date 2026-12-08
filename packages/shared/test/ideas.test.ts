@@ -39,6 +39,10 @@ describe('scoreNiche', () => {
     expect(crowded.reasons.join(' ')).toMatch(/entrenched/);
   });
 
+  it('labels scores by calibrated bands', () => {
+    expect([50, 44, 38, 30].map((x) => ideaLabel(x).label)).toEqual(['Hot', 'Promising', 'Possible', 'Crowded']);
+  });
+
   it('caps niches without demand', () => {
     const tiny = scoreNiche(Array.from({ length: 5 }, () => app({ ratingCount: 20, rating: 3.5, released: '2026-06-01' })), now);
     expect(tiny.score).toBeLessThanOrEqual(30);

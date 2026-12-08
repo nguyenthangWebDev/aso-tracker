@@ -186,9 +186,13 @@ export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): I
   };
 }
 
+/**
+ * Labels calibrated on real data (Dec 2026, US, 102 niches): median 37,
+ * top quartile 41+, top decile ~47+. Mature markets rarely score above 55.
+ */
 export function ideaLabel(score: number): { label: string; tone: 'hot' | 'good' | 'fair' | 'hard' } {
-  if (score >= 70) return { label: 'Hot', tone: 'hot' };
-  if (score >= 55) return { label: 'Promising', tone: 'good' };
-  if (score >= 40) return { label: 'Possible', tone: 'fair' };
+  if (score >= 47) return { label: 'Hot', tone: 'hot' };
+  if (score >= 42) return { label: 'Promising', tone: 'good' };
+  if (score >= 36) return { label: 'Possible', tone: 'fair' };
   return { label: 'Crowded', tone: 'hard' };
 }

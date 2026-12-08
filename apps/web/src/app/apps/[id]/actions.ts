@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { canUpgrade, isSupportedCountry, parseKeywordList, parseStoreInput } from '@aso/shared';
 import { requireUser, requireUserWithPlan } from '@/lib/auth';
 import { lookupApp } from '@/lib/store-lookup';
-import { fail, success, type ActionState } from '@/lib/action-state';
+import { fail, planLimitMessage, success, type ActionState } from '@/lib/action-state';
 
 async function loadMainApp(supabase: Awaited<ReturnType<typeof requireUser>>['supabase'], appId: string) {
   const { data } = await supabase
@@ -57,7 +57,11 @@ export async function addKeywords(appId: string, _prev: ActionState, formData: F
   const { error } = await supabase
     .from('keywords')
     .insert(fresh.map((term) => ({ user_id: user.id, app_id: appId, term, country })));
-  if (error) return fail(error.code === '23505' ? 'Some keywords were already added.' : 'Could not add keywords. Please try again.');
+  if (error) {
+    const limit = planLimitMessage(error);
+    if (limit) return fail(limit, canUpgrade(plan));
+    return fail(error.code === '23505' ? 'Some keywords were already added.' : 'Could not add keywords. Please try again.');
+  }
 
   revalidatePath(`/apps/${appId}`);
   const skipped = keywords.length - fresh.length;
@@ -114,7 +118,11 @@ export async function addCompetitor(appId: string, _prev: ActionState, formData:
     developer: meta.developer ?? null,
     parent_app_id: appId,
   });
-  if (error) return fail(error.code === '23505' ? 'This competitor is already added.' : 'Could not add competitor. Please try again.');
+  if (error) {
+    const limit = planLimitMessage(error);
+    if (limit) return fail(limit, canUpgrade(plan));
+    return fail(error.code === '23505' ? 'This competitor is already added.' : 'Could not add competitor. Please try again.');
+  }
 
   revalidatePath(`/apps/${appId}`);
   return success(`Added ${meta.name ?? parsed.storeId}. Its ranks appear after the next daily check.`);

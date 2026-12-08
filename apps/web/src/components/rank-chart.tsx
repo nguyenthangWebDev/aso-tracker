@@ -73,16 +73,38 @@ function IsolatedDot({
   return <circle key={`${seriesId}-${i}`} cx={cx} cy={cy} r={4} fill={color} stroke="#18181b" strokeWidth={2} />;
 }
 
-export function RankChart({ series, data, notRankedLabel }: { series: ChartSeries[]; data: ChartPoint[]; notRankedLabel: string }) {
+const NICE_TICKS = [1, 3, 5, 10, 20, 30, 50, 100, 150, 200, 250];
+const DASHES = [undefined, '6 3', '2 3', '8 3 2 3', '1 4', '10 4'];
+
+export function RankChart({
+  series,
+  data,
+  notRankedLabel,
+  title,
+}: {
+  series: ChartSeries[];
+  data: ChartPoint[];
+  notRankedLabel: string;
+  title?: string;
+}) {
   const hasAny = data.some((p) => series.some((s) => typeof p[s.id] === 'number'));
+  const values = data.flatMap((p) => series.map((s) => p[s.id])).filter((v): v is number => typeof v === 'number');
+  const worst = values.length ? Math.max(...values) : 10;
+  const ticks = NICE_TICKS.filter((t) => t <= worst);
+  if (ticks[ticks.length - 1] !== worst && worst > 1) ticks.push(worst);
+  const datedPoints = data.filter((p) => series.some((s) => typeof p[s.id] === 'number')).length;
+  const sparse = datedPoints < 3;
   return (
     <div>
       {series.length > 1 && (
         <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Legend">
           {series.map((s, i) => (
             <li key={s.id} className="flex items-center gap-2">
-              <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: s.color }} aria-hidden="true" />
-              <span className={i === 0 ? 'font-medium text-text' : ''}>{s.name}</span>
+              <svg width="18" height="4" aria-hidden="true"><line x1="0" x2="18" y1="2" y2="2" stroke={s.color} strokeWidth="2.5" strokeDasharray={DASHES[i]} /></svg>
+              <span className={i === 0 ? 'font-medium text-text' : ''}>
+                {s.name}
+                {i === 0 && <span className="text-faint"> (you)</span>}
+              </span>
             </li>
           ))}
         </ul>
@@ -90,23 +112,25 @@ export function RankChart({ series, data, notRankedLabel }: { series: ChartSerie
       <div className="h-72 w-full">
         {hasAny ? (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
-              <CartesianGrid stroke="#2e2e35" strokeDasharray="0" vertical={false} />
+            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }} title={title} desc={`Rank 1 is best. The keyword table below lists exact ranks.`}>
+              <CartesianGrid stroke="var(--color-border)" strokeDasharray="0" vertical={false} />
               <XAxis
                 dataKey="date"
                 tickFormatter={fmtDate}
-                stroke="#71717a"
-                tick={{ fontSize: 11 }}
+                stroke="var(--color-muted)"
+                tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                 tickLine={false}
-                axisLine={{ stroke: '#2e2e35' }}
+                axisLine={{ stroke: 'var(--color-border)' }}
                 minTickGap={28}
               />
               <YAxis
                 reversed
                 allowDecimals={false}
-                domain={[1, 'dataMax']}
-                stroke="#71717a"
-                tick={{ fontSize: 11 }}
+                domain={[1, worst]}
+                ticks={ticks}
+                interval={0}
+                stroke="var(--color-muted)"
+                tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(v: number) => `#${v}`}
@@ -114,7 +138,7 @@ export function RankChart({ series, data, notRankedLabel }: { series: ChartSerie
               />
               <Tooltip
                 content={(props) => <RankTooltip {...(props as TooltipContentProps<number, string>)} series={series} />}
-                cursor={{ stroke: '#71717a', strokeWidth: 1 }}
+                cursor={{ stroke: 'var(--color-faint)', strokeWidth: 1 }}
               />
               {series.map((s, i) => (
                 <Line
@@ -124,10 +148,15 @@ export function RankChart({ series, data, notRankedLabel }: { series: ChartSerie
                   name={s.name}
                   stroke={s.color}
                   strokeWidth={i === 0 ? 2.5 : 2}
-                  dot={(props: { cx?: number; cy?: number; index?: number }) => (
-                    <IsolatedDot cx={props.cx} cy={props.cy} index={props.index} data={data} seriesId={s.id} color={s.color} />
-                  )}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: '#18181b' }}
+                  dot={
+                    sparse
+                      ? { r: 3.5, fill: s.color, strokeWidth: 0 }
+                      : (props: { cx?: number; cy?: number; index?: number }) => (
+                          <IsolatedDot cx={props.cx} cy={props.cy} index={props.index} data={data} seriesId={s.id} color={s.color} />
+                        )
+                  }
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-surface)' }}
+                  strokeDasharray={DASHES[i]}
                   connectNulls={false}
                   isAnimationActive={false}
                 />
@@ -140,7 +169,11 @@ export function RankChart({ series, data, notRankedLabel }: { series: ChartSerie
           </div>
         )}
       </div>
-      <p className="mt-2 text-xs text-faint">Rank 1 is at the top. Gaps mean the app was not in the top results that day.</p>
+      <p className="mt-2 text-xs text-faint">
+        {sparse && hasAny
+          ? `Collecting history — ${datedPoints} day${datedPoints === 1 ? '' : 's'} so far. Trends appear after a few daily checks.`
+          : 'Rank 1 is at the top. Gaps mean the app was not in the top results that day. Your app is the solid line.'}
+      </p>
     </div>
   );
 }

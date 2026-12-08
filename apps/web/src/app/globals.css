@@ -11,7 +11,8 @@
   --color-border: #2a3750;
   --color-border-strong: #3b4b66;
   --color-text: #f1f5f9;
-  --color-muted: #94a3b8;
+  --color-secondary: #cbd5e1; /* body copy / descriptions */
+  --color-muted: #94a3b8; /* labels */
   --color-faint: #8292a8;
   /* Buttons use primary (white text 5.2:1); links/highlights use accent-text. */
   --color-primary: #2563eb;
@@ -70,7 +71,7 @@ label:has(input[type="checkbox"]) {
 
 a,
 button {
-  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform, filter;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
@@ -92,7 +93,7 @@ button {
   @apply rounded-xl border border-border bg-surface;
 }
 @utility btn {
-  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold active:translate-y-px active:brightness-95 transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
   @apply btn bg-primary text-white shadow-sm shadow-primary/20 hover:bg-primary-hover;
@@ -107,7 +108,7 @@ button {
   @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-faint focus:border-accent-text focus:outline-none focus-visible:outline-none;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+  @apply mb-1.5 block text-sm font-medium text-text;
 }
 
 @layer components {

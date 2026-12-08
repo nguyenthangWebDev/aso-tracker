@@ -27,6 +27,20 @@ export async function POST(req: Request) {
   if (result.kind === 'ignore') return NextResponse.json({ ok: true, ignored: result.reason });
 
   const db = createAdminClient();
+
+  // An event for a different subscription than the one on file (e.g. an old,
+  // cancelled one expiring) must not downgrade a user with a newer active plan.
+  if (result.userId && result.update.plan === 'free') {
+    const { data: current } = await db
+      .from('profiles')
+      .select('ls_subscription_id, plan')
+      .eq('id', result.userId)
+      .maybeSingle();
+    if (current?.plan === 'pro' && current.ls_subscription_id && current.ls_subscription_id !== result.subscriptionId) {
+      return NextResponse.json({ ok: true, ignored: 'event for a superseded subscription' });
+    }
+  }
+
   let query = db.from('profiles').update(result.update);
   if (result.userId) {
     query = query.eq('id', result.userId);

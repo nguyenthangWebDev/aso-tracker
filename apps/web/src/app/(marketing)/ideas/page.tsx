@@ -50,7 +50,10 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
         <circle cx="28" cy="28" r={r} fill="none" stroke="#1e293b" strokeWidth="5" />
         <circle cx="28" cy="28" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">{score}</span>
+      <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+        <span className="text-sm font-semibold tabular-nums">{score}</span>
+        <span className="mt-0.5 text-[9px] text-faint">/100</span>
+      </span>
     </div>
   );
 }
@@ -60,7 +63,9 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
   const platform: PlatformValue = sp.store === 'android' ? 'android' : 'ios';
   const cat = typeof sp.cat === 'string' && (IDEA_CATEGORIES as readonly string[]).includes(sp.cat) ? sp.cat : 'all';
   const [signedIn, all] = await Promise.all([isSignedIn(), loadIdeas(platform)]);
-  const ideas = cat === 'all' ? all : all.filter((i) => i.category === cat);
+  const filtered = cat === 'all' ? all : all.filter((i) => i.category === cat);
+  const showAll = sp.all === '1';
+  const ideas = showAll ? filtered : filtered.slice(0, 12);
   const updated = all[0]?.checked_on;
   const href = (o: { store?: PlatformValue; cat?: string }) => {
     const p = new URLSearchParams({ store: o.store ?? platform });
@@ -73,7 +78,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
   return (
     <>
       <SiteHeader signedIn={signedIn} active="ideas" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="relative overflow-hidden border-b border-border/60">
           <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[800px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.14),transparent)]" />
           <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-12">
@@ -140,7 +145,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
                           <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.badge}`}>{label.label}</span>
                         </div>
                         <p className="mt-0.5 text-xs text-faint">{idea.category}</p>
-                        <p className="mt-2 text-sm text-text">{idea.pitch}</p>
+                        <p className="mt-2 text-sm text-secondary">{idea.pitch}</p>
                       </div>
                     </div>
 
@@ -166,7 +171,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
                               </span>
                             ))}
                           </span>
-                          Top {idea.top_apps.length} competitors
+                          Top {idea.top_apps.length} competitors<span className="sr-only"> for {idea.keyword}</span>
                         </span>
                         <span className="text-xs group-open:hidden">Show</span>
                         <span className="hidden text-xs group-open:inline">Hide</span>
@@ -208,6 +213,13 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
                 );
               })}
             </ol>
+          )}
+          {!showAll && filtered.length > ideas.length && (
+            <div className="mt-6 text-center">
+              <Link href={`${href({})}&all=1`} scroll={false} className="btn-ghost">
+                Show all {filtered.length} ideas
+              </Link>
+            </div>
           )}
         </section>
 

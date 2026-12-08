@@ -89,16 +89,16 @@ export function KeywordTable({
       ) : shown.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-muted">No keyword matches “{q}”.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm whitespace-nowrap">
-            <thead className="sticky top-0 bg-surface text-left text-xs text-muted">
+            <thead className="text-left text-xs text-muted">
               <tr>
-                <th className="px-5 py-2.5 font-medium">Keyword</th>
+                <th className="sticky left-0 z-10 bg-surface px-5 py-2.5 font-medium">Keyword</th>
                 <th className="px-2 py-2.5 text-right font-medium">Rank</th>
                 <th className="px-2 py-2.5 text-right font-medium">Change</th>
-                <th className="px-3 py-2.5 font-medium">{range > 14 ? 'Last 14 days' : 'Trend'}</th>
+                <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Last 14 days</th>
                 {competitorNames.map((n) => (
-                  <th key={n} className="max-w-28 truncate px-2 py-2.5 text-right font-medium" title={n}>
+                  <th key={n} className="hidden max-w-32 truncate px-2 py-2.5 text-right font-medium md:table-cell" title={n}>
                     {n}
                   </th>
                 ))}
@@ -116,7 +116,7 @@ export function KeywordTable({
                     className={`border-t border-border ${isSelected ? 'bg-primary/10' : 'hover:bg-surface-2/40'}`}
                     aria-current={isSelected ? 'true' : undefined}
                   >
-                    <td className="px-5 py-2">
+                    <td className={`sticky left-0 z-10 px-5 py-2 ${isSelected ? 'bg-[#17233d]' : 'bg-surface'}`}>
                       <Link href={`/apps/${appId}?k=${r.id}&r=${range}#chart`} scroll={false} className="font-medium hover:text-accent-text">
                         {r.term}
                       </Link>
@@ -144,14 +144,14 @@ export function KeywordTable({
                         <Delta up={r.change > 0} by={Math.abs(r.change)} />
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="hidden px-3 py-2 sm:table-cell">
                       <Sparkline values={r.spark} />
                       <span className="sr-only">
                         {r.spark.filter((v) => v !== null).length} ranked days in the last {r.spark.length}
                       </span>
                     </td>
                     {r.competitors.map((c, i) => (
-                      <td key={i} className="px-2 py-2 text-right text-muted tabular-nums">
+                      <td key={i} className="hidden px-2 py-2 text-right text-muted tabular-nums md:table-cell">
                         {c.status === 'ranked' ? `#${c.rank}` : <span className="text-xs text-faint">{rankText(null, c.status)}</span>}
                       </td>
                     ))}

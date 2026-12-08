@@ -22,7 +22,8 @@ export default async function BillingPage() {
 
   return (
     <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active="billing">
-      <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+        <div className="max-w-3xl">
         <h1 className="text-2xl font-semibold">Billing</h1>
 
         <section className="card mt-6 p-6">
@@ -98,6 +99,7 @@ export default async function BillingPage() {
           If you downgrade, nothing is deleted — only your oldest items within the Free limits keep being checked.{' '}
           <Link href="/terms" className="underline underline-offset-2">Terms</Link>
         </p>
+        </div>
       </main>
     </AppShell>
   );

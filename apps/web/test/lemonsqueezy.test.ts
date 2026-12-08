@@ -116,6 +116,12 @@ describe('helpers', () => {
     expect(safeNextPath('https://evil.com')).toBe('/dashboard');
     expect(safeNextPath('/\\evil.com')).toBe('/dashboard');
     expect(safeNextPath(null)).toBe('/dashboard');
+    // control characters are stripped by URL parsers → would become //evil.com
+    for (const bad of ['/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/%09/evil.com'.replace('%09', '\t'), '/\\evil.com', '/\x00x']) {
+      const out = safeNextPath(bad);
+      expect(new URL(out, 'https://site.test').origin).toBe('https://site.test');
+    }
+    expect(safeNextPath('/apps/1?k=2#chart')).toBe('/apps/1?k=2#chart');
   });
 
   it('rankDelta', () => {

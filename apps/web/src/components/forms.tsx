@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { ActionState } from '@/lib/action-state';
-import { IconClose } from './icons';
+import { IconClose, IconSpinner } from './icons';
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -13,11 +13,13 @@ export function ActionForm({
   action,
   children,
   className,
+  id,
   resetOnSuccess = true,
 }: {
   action: Action;
   children: ReactNode;
   className?: string;
+  id?: string;
   resetOnSuccess?: boolean;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -26,7 +28,7 @@ export function ActionForm({
     if (state?.ok && resetOnSuccess) ref.current?.reset();
   }, [state, resetOnSuccess]);
   return (
-    <form ref={ref} action={formAction} className={className}>
+    <form ref={ref} action={formAction} className={className} id={id}>
       {children}
       <FormMessage state={state} />
     </form>
@@ -58,8 +60,14 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={className}>
-      {pending ? (pendingText ?? 'Saving…') : children}
+    <button type="submit" disabled={pending} aria-busy={pending} className={className}>
+      {pending ? (
+        <>
+          <IconSpinner className="animate-spin" /> {pendingText ?? 'Saving…'}
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

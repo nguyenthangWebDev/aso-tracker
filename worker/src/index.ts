@@ -116,9 +116,11 @@ async function fillMetadata(
   platform: PlatformValue,
   apps: AppLite[],
   limiter: RateLimiter,
+  deadline: number,
 ): Promise<void> {
   const client = CLIENTS[platform];
   for (const app of apps) {
+    if (Date.now() > deadline) return;
     try {
       let meta = await withRetry(() => limiter.schedule(() => client.lookup(app.store_id, app.country)));
       if (!meta && app.country !== 'us') {
@@ -155,7 +157,7 @@ async function runQueue(
   deadline: number,
   fetched: Map<string, RankingInsert[]>,
 ): Promise<void> {
-  await fillMetadata(db, platform, appsMissingMeta, limiter);
+  await fillMetadata(db, platform, appsMissingMeta, limiter, deadline);
   const client = CLIENTS[platform];
   let i = 0;
   for (const g of groups) {
@@ -281,7 +283,11 @@ async function main(): Promise<void> {
       `groups=${groups.length} todo=${todo.length} skipped(plan)=${JSON.stringify(set.skipped)}`,
   );
 
-  const missingMeta = (p: PlatformValue) => [...set.apps.values()].filter((a) => a.platform === p && (!a.name || !a.developer));
+  // Missing name always; missing developer only for apps added in the last 7 days
+  // (delisted or developer-less apps would otherwise be looked up forever).
+  const recent = Date.now() - 7 * 24 * 3600 * 1000;
+  const missingMeta = (p: PlatformValue) =>
+    [...set.apps.values()].filter((a) => a.platform === p && (!a.name || (!a.developer && Date.parse(a.created_at) > recent)));
   const ios = new RateLimiter(IOS_INTERVAL_MS);
   const android = new RateLimiter(ANDROID_INTERVAL_MS);
   const writer = new RankingWriter(db);

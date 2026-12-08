@@ -20,7 +20,7 @@ export default async function LoginPage({
 }) {
   const { next = '/dashboard', error } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-6 py-16">
+    <main id="main" tabIndex={-1} className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-6 py-16">
       <Link href="/" className="mb-8 flex items-center gap-2 font-semibold">
         <Logo /> {SITE_NAME}
       </Link>
@@ -66,7 +66,7 @@ export default async function LoginPage({
           <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@studio.com" className="input" />
         </div>
         <label className="flex items-start gap-2 text-sm text-muted">
-          <input type="checkbox" name="consent" required className="mt-0.5 accent-[#338ced]" />
+          <input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#2563eb]" />
           <span>
             I agree to the{' '}
             <Link href="/terms" className="text-text underline underline-offset-2" target="_blank">Terms of Service</Link> and{' '}

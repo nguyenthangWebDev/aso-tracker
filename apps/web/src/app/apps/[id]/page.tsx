@@ -13,6 +13,7 @@ import {
   type RankSummaryRow,
 } from '@aso/shared';
 import { requireUserWithPlan } from '@/lib/auth';
+import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/app-shell';
 import { Kpi } from '@/components/kpi';
 import { KeywordTable, type KeywordRowData } from '@/components/keyword-table';
@@ -25,9 +26,16 @@ import { deleteApp } from '@/app/dashboard/actions';
 import { addCompetitor, addKeywords, deleteCompetitor, removeKeyword } from './actions';
 import { Delta, IconExternal, IconSwords, IconTarget, IconTrend, IconTrophy } from '@/components/icons';
 
-export const metadata: Metadata = { title: 'App' };
-
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID_RE.test(id)) return { title: 'App' };
+  const supabase = await createClient();
+  const { data } = await supabase.from('apps').select('name, store_id').eq('id', id).maybeSingle();
+  return { title: data ? (data.name ?? data.store_id) : 'App' };
+}
+
 
 export default async function AppPage({
   params,
@@ -143,12 +151,12 @@ export default async function AppPage({
 
   return (
     <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active={app.id}>
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <header className="flex flex-wrap items-center gap-4">
           <AppIcon src={app.icon_url} name={appName(app)} size={56} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-2xl font-semibold tracking-tight">{appName(app)}</h1>
+              <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{appName(app)}</h1>
               <PlatformBadge platform={app.platform} />
             </div>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
@@ -163,19 +171,24 @@ export default async function AppPage({
               </a>
             </p>
           </div>
-          <form action={deleteApp.bind(null, app.id)}>
-            <ConfirmButton label="Delete app" confirmText="Delete this app, its keywords, competitors and all ranking history?" />
-          </form>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <a href="#add" className="btn-primary py-1.5 xl:hidden">
+              Add keywords
+            </a>
+            <form action={deleteApp.bind(null, app.id)}>
+              <ConfirmButton label="Delete app" confirmText="Delete this app, its keywords, competitors and all ranking history?" />
+            </form>
+          </div>
         </header>
 
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key numbers">
           <Kpi label="Keywords" value={keywords.length} hint={`${stats.ranked} ranking in top ${topN}`} icon={<IconTarget />} />
-          <Kpi label="Average rank" value={stats.avgRank === null ? '—' : `#${stats.avgRank}`} hint="across ranked keywords" icon={<IconTrend />} />
+          <Kpi label="Average rank" value={stats.avgRank === null ? '—' : Math.round(stats.avgRank)} hint="across ranked keywords" icon={<IconTrend />} />
           <Kpi label="In top 10" value={stats.top10} hint="first screen of results" icon={<IconTrophy />} />
           <Kpi
             label="Since last check"
             value={
-              <span className="flex items-center gap-3 text-xl">
+              <span className="flex items-center gap-3">
                 <Delta up by={stats.up} />
                 <Delta up={false} by={stats.down} />
               </span>
@@ -220,33 +233,20 @@ export default async function AppPage({
                 )}
               </div>
               {selected ? (
-                <RankChart series={series} data={chartData} notRankedLabel={`top ${topN}`} />
+                <RankChart series={series} data={chartData} notRankedLabel={`top ${topN}`} title={`Rank history for “${selected.term}” (${selected.country.toUpperCase()}), last ${range} days`} />
               ) : (
                 <p className="py-12 text-center text-sm text-muted">Add keywords to see rank history.</p>
               )}
             </section>
 
-            <KeywordTable
-              appId={app.id}
-              rows={rows}
-              competitorNames={competitors.map(appName)}
-              topN={topN}
-              selectedId={selected?.id ?? null}
-              range={range}
-              removeAction={removeKeyword}
-            />
-            <p className="px-1 text-xs text-faint">
-              {app.platform === 'ios' ? 'App Store ranks from iTunes Search data' : 'Google Play ranks from public search'} · top{' '}
-              {topN} · refreshed daily around 01:00 UTC
-            </p>
           </div>
 
           <aside className="space-y-6">
-            <ActionForm action={addKeywords.bind(null, app.id)} className="card space-y-3 p-5">
+            <ActionForm action={addKeywords.bind(null, app.id)} className="card scroll-mt-20 space-y-3 p-5" id="add">
               <h2 className="font-semibold">Add keywords</h2>
               <div>
                 <label htmlFor="keywords" className="label">
-                  One per line
+                  Keywords <span className="font-normal text-faint">— one per line</span>
                 </label>
                 <textarea id="keywords" name="keywords" rows={5} required className="input" placeholder={'habit tracker\nroutine planner'} />
               </div>
@@ -324,6 +324,22 @@ export default async function AppPage({
               )}
             </section>
           </aside>
+        </div>
+
+        <div className="mt-6 space-y-2">
+          <KeywordTable
+            appId={app.id}
+            rows={rows}
+            competitorNames={competitors.map(appName)}
+            topN={topN}
+            selectedId={selected?.id ?? null}
+            range={range}
+            removeAction={removeKeyword}
+          />
+          <p className="px-1 text-xs text-faint">
+            {app.platform === 'ios' ? 'App Store ranks from iTunes Search data' : 'Google Play ranks from public search'} · top{' '}
+            {topN} · refreshed daily around 01:00 UTC
+          </p>
         </div>
       </main>
     </AppShell>

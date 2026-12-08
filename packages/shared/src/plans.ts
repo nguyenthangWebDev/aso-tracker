@@ -22,6 +22,8 @@ export interface Plan {
   features: string[];
 }
 
+// KEEP IN SYNC with public.plan_limits() in supabase/migrations/0004_plan_limits.sql —
+// the database enforces these limits too.
 export const PLANS: Record<PlanId, Plan> = {
   free: BETA
     ? {

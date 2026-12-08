@@ -66,7 +66,7 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
   const storeName = sel.platform === 'ios' ? 'App Store' : 'Google Play';
 
   return (
-    <section id="top-charts" className="mx-auto max-w-6xl scroll-mt-4 px-6 py-12">
+    <section id="top-charts" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">Top charts</h2>
@@ -151,7 +151,7 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
                 </div>
                 <Link
                   href={`/dashboard?add=${encodeURIComponent(link)}`}
-                  className="inline-flex min-h-8 shrink-0 items-center rounded-md border border-border px-2.5 text-xs font-medium text-muted opacity-100 hover:border-accent-text hover:text-text sm:opacity-60 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-accent-text hover:bg-primary/15"
                   title={`Track keyword ranks for ${app.name}`}
                 >
                   Track

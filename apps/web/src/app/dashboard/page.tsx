@@ -61,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active="overview">
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm text-muted">Welcome back{firstName ? `, ${firstName}` : ''}</p>
@@ -74,7 +74,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <Kpi label="Tracked keywords" value={keywords.length} hint={`${mains.length} app${mains.length === 1 ? '' : 's'}`} icon={<IconTarget />} />
           <Kpi
             label="Average rank"
-            value={total.avgRank === null ? '—' : `#${total.avgRank}`}
+            value={total.avgRank === null ? '—' : Math.round(total.avgRank)}
             hint={`${total.ranked} keyword${total.ranked === 1 ? '' : 's'} ranking`}
             icon={<IconTrend />}
           />
@@ -82,7 +82,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <Kpi
             label="Since last check"
             value={
-              <span className="flex items-center gap-3 text-xl">
+              <span className="flex items-center gap-3">
                 <Delta up by={total.up} />
                 <Delta up={false} by={total.down} />
               </span>
@@ -116,6 +116,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       <li key={a.id} className="min-w-0">
                         <Link
                           href={`/apps/${a.id}`}
+                          aria-label={`${a.name ?? a.store_id}, ${a.platform === 'ios' ? 'App Store' : 'Google Play'}: ${kw} keywords, ${s.top10} in top 10`}
                           className="lift group flex h-full flex-col rounded-xl border border-border bg-surface-2/40 p-4 hover:border-border-strong"
                         >
                           <div className="flex items-center gap-3">
@@ -139,7 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                             </div>
                             <div className="rounded-lg bg-bg/60 py-2">
                               <dt className="text-[11px] text-faint">Avg rank</dt>
-                              <dd className="font-semibold tabular-nums">{s.avgRank === null ? '—' : `#${s.avgRank}`}</dd>
+                              <dd className="font-semibold tabular-nums">{s.avgRank === null ? '—' : Math.round(s.avgRank)}</dd>
                             </div>
                           </dl>
                           <p className="mt-3 flex items-center justify-between text-xs text-faint">
@@ -195,6 +196,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <li key={`${r.keyword_id}:${r.app_id}`}>
                       <Link
                         href={`/apps/${app.id}?k=${r.keyword_id}#chart`}
+                        aria-label={`${kw!.term}, ${app.name ?? app.store_id} ${app.platform === 'ios' ? 'App Store' : 'Google Play'} ${kw!.country.toUpperCase()}: ${change > 0 ? 'up' : 'down'} ${Math.abs(change)}`}
                         className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-surface-2/50"
                       >
                         <AppIcon src={app.icon_url} name={app.name ?? app.store_id} size={28} />
@@ -206,7 +208,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                           </p>
                         </div>
                         <span className="text-sm tabular-nums text-muted">
-                          {r.prev_rank === null ? '—' : `#${r.prev_rank}`} → {r.latest_rank === null ? '—' : `#${r.latest_rank}`}
+                          {r.latest_rank === null
+                            ? `#${r.prev_rank} → out of top ${app.platform === 'ios' ? 200 : 250}`
+                            : r.prev_rank === null
+                              ? `new → #${r.latest_rank}`
+                              : `#${r.prev_rank} → #${r.latest_rank}`}
                         </span>
                         <span className="w-12 text-right text-sm">
                           <Delta up={change > 0} by={Math.abs(change)} />
@@ -246,7 +252,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   type="checkbox"
                   name="enabled"
                   defaultChecked={profile?.alerts_enabled ?? true}
-                  className="mt-1 accent-[#2563eb]"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[#2563eb]"
                 />
                 <span className="min-w-0 break-words">Send alerts to {profile?.email ?? user.email}</span>
               </label>

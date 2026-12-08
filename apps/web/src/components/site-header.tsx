@@ -29,7 +29,7 @@ export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: '
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
           <Logo /> {SITE_NAME}
         </Link>
-        <nav className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-5">
+        <nav aria-label="Primary" className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-5">
           {link('/#features', 'Features')}
           {link('/ideas', 'App ideas', active === 'ideas')}
           {link('/#top-charts', 'Top charts')}

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Terms of Service' };
 // TEMPLATE — have a lawyer review before selling (see CLAUDE.md §12).
 export default function TermsPage() {
   return (
-    <main className="prose-legal mx-auto max-w-2xl px-6 py-16">
+    <main id="main" tabIndex={-1} className="prose-legal mx-auto max-w-2xl px-6 py-16">
       <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"><IconBack /> {SITE_NAME}</Link>
       <h1 className="mt-6 text-3xl font-semibold">Terms of Service</h1>
       <p className="mt-2">Last updated: December 2026</p>

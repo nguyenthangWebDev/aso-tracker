@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { canUpgrade, isSupportedCountry, parseStoreInput } from '@aso/shared';
 import { requireUser, requireUserWithPlan } from '@/lib/auth';
 import { lookupApp } from '@/lib/store-lookup';
-import { fail, success, type ActionState } from '@/lib/action-state';
+import { fail, planLimitMessage, success, type ActionState } from '@/lib/action-state';
 
 /** Add a MAIN app from a store link. Plan limit checked here (server side). */
 export async function addApp(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -46,6 +46,8 @@ export async function addApp(_prev: ActionState, formData: FormData): Promise<Ac
     .single();
   if (error) {
     if (error.code === '23505') return fail('You already track this app.');
+    const limit = planLimitMessage(error);
+    if (limit) return fail(limit, canUpgrade(plan));
     return fail('Could not add the app. Please try again.');
   }
   revalidatePath('/dashboard');

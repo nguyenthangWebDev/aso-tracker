@@ -165,6 +165,11 @@ aso-tracker/
 - iOS: chỉ phần số, vd link `https://apps.apple.com/us/app/whatsapp/id310633997` → `310633997`.
 - Android: package name, vd `https://play.google.com/store/apps/details?id=com.whatsapp` → `com.whatsapp`.
 
+**Giới hạn gói ở database** (migration `0004_plan_limits.sql`): trigger `enforce_plan_limits` trước INSERT vào
+`apps`/`keywords` đếm theo `public.plan_limits(plan)` (khóa dòng profile để tuần tự hóa) và báo `plan_limit:<loại>`;
+server action đổi lỗi này thành câu dễ hiểu (`planLimitMessage`). Service role (worker/webhook) được bỏ qua.
+**Phải giữ khớp với `plans.ts`.**
+
 **RLS:** user chỉ thấy dữ liệu có `user_id = auth.uid()`. `rankings` chỉ đọc từ phía user; ghi bằng service role.
 `profiles`: user chỉ được sửa cột `alerts_enabled` (column-level grant); `plan` chỉ webhook (service role) sửa.
 `apps`: user chỉ được update cột `country`. `keywords`: không update (xóa rồi thêm lại).
@@ -370,6 +375,13 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - Focus `:focus-visible` toàn cục, `cursor: pointer` cho mọi thứ bấm được, transition 150ms, tôn trọng `prefers-reduced-motion`,
   tiêu đề `text-wrap: balance`, vùng bấm tối thiểu ~36–40px, không có tương tác chỉ hiện khi hover.
 - Bảng màu biểu đồ đã kiểm tra CVD trên nền mới — giữ nguyên thứ tự.
+- **Route group** `app/(marketing)/` (/, /ideas, /login, /privacy, /terms) có layout riêng với footer (`components/site-footer.tsx`);
+  trang trong app (dashboard, apps, billing) không có footer. Skip link "Skip to content" → `<main id="main">` mọi trang.
+- **Vòng review đa agent (08/12/2026):** UI/UX, accessibility WCAG 2.2, code/bảo mật, SEO/tăng trưởng. Đã sửa: open redirect
+  qua `next` (ký tự điều khiển), giới hạn gói ở DB, webhook bỏ qua sự kiện của subscription cũ, ideas-job không ghi đè khi
+  store trả rỗng, worker không tra metadata vô hạn; SEO (sitemap, robots, canonical, OG image, JSON-LD); a11y (tương phản trục
+  biểu đồ & nút Track, tên biểu đồ, nhãn menu, landmark, vùng bấm); trang app (bảng full-width, cột từ khóa dính, ẩn cột trên mobile),
+  biểu đồ (mốc trục, nét đứt cho đối thủ, trạng thái ít dữ liệu), nhãn form kiểu câu, spinner khi gửi form, trang 404.
 - **Bố cục hiện đại (08/12/2026):** trang đăng nhập dùng `components/app-shell.tsx` (sidebar desktop + menu `<details>`
   trên mobile, danh sách app). Dashboard = Overview: 4 ô KPI (`components/kpi.tsx`), thẻ app, "Biggest moves".
   Trang app: KPI + biểu đồ + `components/keyword-table.tsx` (client: lọc, sắp xếp, sparkline 14 ngày `components/sparkline.tsx`).

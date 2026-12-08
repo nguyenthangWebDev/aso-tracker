@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Globe2,
   LayoutDashboard,
+  Loader2,
   Lightbulb,
   LogOut,
   Menu,
@@ -45,6 +46,7 @@ export const IconTarget = (p: LucideProps) => <Target {...md} {...p} />;
 export const IconTrend = (p: LucideProps) => <TrendingUp {...md} {...p} />;
 export const IconAlert = (p: LucideProps) => <AlertTriangle {...md} {...p} />;
 export const IconBulb = (p: LucideProps) => <Lightbulb {...md} {...p} />;
+export const IconSpinner = (p: LucideProps) => <Loader2 {...md} {...p} />;
 export const IconSwords = (p: LucideProps) => <Swords {...md} {...p} />;
 
 /** Rank change: arrow icon + amount, with screen-reader text (not color alone). */

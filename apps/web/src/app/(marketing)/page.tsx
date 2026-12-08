@@ -52,7 +52,7 @@ export default async function Landing({
 }) {
   const sel = parseChartSelection(await searchParams);
   const signedIn = await isSignedIn();
-  const cta = signedIn ? { href: '/dashboard', label: 'Open dashboard' } : { href: '/login', label: BETA ? 'Start free — beta' : 'Start free' };
+  const cta = signedIn ? { href: '/dashboard', label: 'Open dashboard' } : { href: '/login', label: "Track your app's keywords — free" };
 
   return (
     <>
@@ -80,7 +80,7 @@ export default async function Landing({
         }}
       />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         {/* HERO */}
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -145,13 +145,13 @@ export default async function Landing({
 
           <div className="mt-10 grid auto-rows-[minmax(180px,auto)] gap-4 md:grid-cols-6">
             <BentoCard className="md:col-span-4 md:row-span-2" icon={<IconTrend />} title="Daily rank history" body="Every keyword gets a 30/90-day chart, with your competitors on the same axis.">
-              <div className="mt-6 rounded-xl border border-border bg-bg/60 p-4">
+              <div className="mt-6 flex flex-1 flex-col rounded-xl border border-border bg-bg/60 p-4">
                 <div className="flex items-center justify-between text-xs text-faint">
                   <span>“habit tracker” · US</span>
                   <span>sample data</span>
                 </div>
-                <div className="mt-3 flex items-end gap-6">
-                  <Sparkline values={SAMPLE.you} width={420} height={120} className="h-auto w-full max-w-full" />
+                <div className="mt-3 flex flex-1 items-center">
+                  <Sparkline values={SAMPLE.you} width={420} height={140} className="h-auto w-full max-w-full" />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
                   <span className="flex items-center gap-1.5">
@@ -211,7 +211,9 @@ export default async function Landing({
         </section>
 
         {/* HOW IT WORKS */}
-        <section className="mx-auto max-w-6xl px-6 pb-8">
+        <section className="mx-auto max-w-6xl px-6 pb-8" aria-labelledby="how-heading">
+          <p className="text-sm font-medium text-accent-text">How it works</p>
+          <h2 id="how-heading" className="mt-2 mb-6 text-2xl font-semibold tracking-tight">Tracking in two minutes</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {STEPS.map((s) => (
               <li key={s.n} className="card p-6">
@@ -309,11 +311,11 @@ function BentoCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={`lift group relative overflow-hidden rounded-2xl border border-border bg-surface p-6 hover:border-border-strong ${className}`}>
+    <div className={`lift group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-6 hover:border-border-strong ${className}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-accent-text">{icon}</span>
       <h3 className="mt-4 font-semibold">{title}</h3>
-      <p className="mt-1.5 text-sm text-muted">{body}</p>
+      <p className="mt-1.5 text-sm text-secondary">{body}</p>
       {children}
     </div>
   );
@@ -358,7 +360,7 @@ function HeroMockup() {
               <th className="px-4 py-2.5 font-medium">Keyword</th>
               <th className="px-2 py-2.5 text-right font-medium">Rank</th>
               <th className="px-2 py-2.5 text-right font-medium">Change</th>
-              <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Last 14 days</th>
+              <th className="hidden w-[38%] px-4 py-2.5 font-medium sm:table-cell">Last 14 days</th>
             </tr>
           </thead>
           <tbody>
@@ -370,7 +372,7 @@ function HeroMockup() {
                   <Delta up={r.delta > 0} by={Math.abs(r.delta)} />
                 </td>
                 <td className="hidden px-4 py-2.5 sm:table-cell">
-                  <Sparkline values={r.spark} width={140} height={26} />
+                  <Sparkline values={r.spark} width={220} height={26} className="h-auto w-full" />
                 </td>
               </tr>
             ))}

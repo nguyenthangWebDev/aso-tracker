@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BETA, type Plan } from '@aso/shared';
-import { signOut } from '@/app/login/actions';
+import { signOut } from '@/app/(marketing)/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';
@@ -56,7 +56,7 @@ function NavContent({ apps, active, planName, email }: { apps: NavApp[]; active:
       <div className="mt-6">
         <div className="flex items-center justify-between px-2.5 text-[11px] font-semibold tracking-wider text-faint uppercase">
           Your apps
-          <Link href="/dashboard#add-app" className="rounded p-1 hover:bg-surface-2 hover:text-text" aria-label="Add app">
+          <Link href="/dashboard#add-app" className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-surface-2 hover:text-text" aria-label="Add app">
             <IconPlus />
           </Link>
         </div>
@@ -112,7 +112,7 @@ export async function AppShell({
   const nav = <NavContent apps={apps} active={active} planName={planName} email={email} />;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-border bg-surface/40 px-3 py-4 lg:flex">
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen flex-col border-r border-border bg-surface/40 px-3 py-4 lg:flex">
         <Link href="/" className="mb-6 flex items-center gap-2 px-2.5 font-semibold">
           <Logo /> {SITE_NAME}
         </Link>
@@ -121,11 +121,11 @@ export async function AppShell({
 
       <div className="sticky top-0 z-30 border-b border-border bg-bg/80 backdrop-blur lg:hidden">
         <details className="group">
-          <summary className="flex list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <summary aria-label="Menu" className="flex list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-2 font-semibold">
               <Logo /> {SITE_NAME}
             </span>
-            <span className="rounded-md p-2 text-muted group-open:bg-surface-2" aria-label="Menu">
+            <span className="rounded-md p-2 text-muted group-open:bg-surface-2" aria-hidden="true">
               <IconMenu />
             </span>
           </summary>

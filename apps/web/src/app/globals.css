@@ -3,28 +3,40 @@
 /* Dark theme by default. Chart series colors are a validated categorical
    palette (CVD-safe on the dark surface) — keep their order fixed. */
 @theme {
-  --color-bg: #0b0b0e;
-  --color-surface: #18181b;
-  --color-surface-2: #222227;
-  --color-border: #2e2e35;
-  --color-text: #ededf0;
-  --color-muted: #a1a1aa;
-  --color-faint: #71717a;
+  /* Slate-navy dark theme (ui-ux-pro-max: Dark Mode / SaaS). Text tokens all
+     clear WCAG 4.5:1 on bg, surface and surface-2. */
+  --color-bg: #0b1120;
+  --color-surface: #131c2e;
+  --color-surface-2: #1e293b;
+  --color-border: #2a3750;
+  --color-border-strong: #3b4b66;
+  --color-text: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-faint: #8292a8;
+  /* Buttons use primary (white text 5.2:1); links/highlights use accent-text. */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
   --color-accent: #338ced;
   --color-accent-hover: #519ced;
+  --color-accent-text: #60a5fa;
   --color-up: #22c55e;
   --color-down: #f87171;
+  /* Chart series: validated categorical order (CVD-safe on surface) — keep fixed. */
   --color-series-1: #338ced;
   --color-series-2: #e76624;
   --color-series-3: #00a888;
   --color-series-4: #d28e05;
   --color-series-5: #e24d8b;
   --color-series-6: #0aac23;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 :root {
   color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -32,25 +44,67 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Every clickable thing shows a pointer (Tailwind v4 resets buttons to default). */
+button:not(:disabled),
+[role="button"],
+select,
+summary,
+label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+
+/* Visible keyboard focus everywhere, never on mouse click. */
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a,
+button {
+  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @utility card {
   @apply rounded-xl border border-border bg-surface;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-accent text-white hover:bg-accent-hover;
+  @apply btn bg-primary text-white shadow-sm shadow-primary/20 hover:bg-primary-hover;
 }
 @utility btn-ghost {
-  @apply btn border border-border text-text hover:bg-surface-2;
+  @apply btn border border-border-strong text-text hover:bg-surface-2;
 }
 @utility btn-danger {
-  @apply inline-flex items-center rounded-md px-2 py-1 text-xs text-faint hover:bg-red-500/10 hover:text-down;
+  @apply inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-md px-2 text-xs text-faint hover:bg-red-500/10 hover:text-down;
 }
 @utility input {
-  @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none;
+  @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-faint focus:border-accent-text focus:outline-none focus-visible:outline-none;
 }
 @utility label {
   @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;

@@ -3,6 +3,8 @@ name: Daily top charts
 on:
   schedule:
     - cron: '30 2 * * *' # 02:30 UTC, after the rank check
+    - cron: '47 7 * * *' # backup (charts already stored today are skipped)
+    - cron: '13 14 * * *' # backup
   workflow_dispatch:
     inputs:
       force:

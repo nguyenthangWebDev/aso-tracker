@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { ActionState } from '@/lib/action-state';
+import { IconClose } from './icons';
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -38,7 +39,7 @@ export function FormMessage({ state }: { state: ActionState }) {
     <p role="status" className={`mt-2 text-sm ${state.ok ? 'text-up' : 'text-down'}`}>
       {state.message}{' '}
       {state.upgrade && (
-        <Link href="/billing" className="font-medium text-accent underline underline-offset-2">
+        <Link href="/billing" className="font-medium text-accent-text underline underline-offset-2">
           Upgrade to Pro
         </Link>
       )}
@@ -64,18 +65,20 @@ export function SubmitButton({
 }
 
 /** Small delete button that asks for confirmation. */
-export function ConfirmButton({ label, confirmText }: { label: string; confirmText: string }) {
+export function ConfirmButton({ label, confirmText, icon = false }: { label: string; confirmText: string; icon?: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
       className="btn-danger"
+      aria-label={icon ? label : undefined}
+      title={icon ? label : undefined}
       onClick={(e) => {
         if (!window.confirm(confirmText)) e.preventDefault();
       }}
     >
-      {pending ? '…' : label}
+      {pending ? '…' : icon ? <IconClose /> : label}
     </button>
   );
 }

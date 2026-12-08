@@ -48,12 +48,12 @@ export default async function DashboardPage({
                   required
                   defaultValue={typeof add === 'string' ? add.slice(0, 300) : undefined}
                   autoFocus={Boolean(add)}
-                  placeholder="https://apps.apple.com/us/app/…/id123456789  or  https://play.google.com/store/apps/details?id=com.example"
+                  placeholder="Paste an App Store or Google Play link"
                   className="input"
                 />
-                <SubmitButton pendingText="Adding…">Add app</SubmitButton>
+                <SubmitButton className="btn-primary whitespace-nowrap" pendingText="Adding…">Add app</SubmitButton>
               </div>
-              <p className="mt-2 text-xs text-faint">Paste an App Store or Google Play link, an App Store id, or an Android package name.</p>
+              <p className="mt-2 text-xs text-faint">e.g. apps.apple.com/us/app/…/id123456789 · play.google.com/store/apps/details?id=com.example · or just the id / package name</p>
             </ActionForm>
 
             {mains.length === 0 ? (
@@ -98,7 +98,7 @@ export default async function DashboardPage({
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">{plan.name} plan</h2>
                 {canUpgrade(plan) && (
-                  <Link href="/billing" className="text-sm text-accent hover:underline">Upgrade</Link>
+                  <Link href="/billing" className="text-sm text-accent-text hover:underline">Upgrade</Link>
                 )}
               </div>
               <UsageBar label="Keywords" used={keywordCount ?? 0} max={plan.maxKeywords} />

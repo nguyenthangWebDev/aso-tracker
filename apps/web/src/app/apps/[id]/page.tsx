@@ -20,6 +20,7 @@ import { RankChart, type ChartPoint, type ChartSeries } from '@/components/rank-
 import { dayRange, rankDelta, seriesColor, type RankDelta } from '@/lib/format';
 import { deleteApp } from '@/app/dashboard/actions';
 import { addCompetitor, addKeywords, deleteCompetitor, deleteKeyword } from './actions';
+import { Delta, IconBack, IconExternal } from '@/components/icons';
 
 export const metadata: Metadata = { title: 'App' };
 
@@ -98,7 +99,7 @@ export default async function AppPage({
     <>
       <AppHeader email={user.email ?? ''} planName={plan.name} />
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-text">← All apps</Link>
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"><IconBack /> All apps</Link>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <AppIcon src={app.icon_url} name={appName(app)} size={64} />
@@ -109,8 +110,8 @@ export default async function AppPage({
             </div>
             <p className="text-sm text-muted">
               {app.developer ?? (app.name ? '' : 'Fetching app details — updates within 24h')}{' '}
-              <a href={storeUrl(app.platform, app.store_id, app.country)} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-                View in store ↗
+              <a href={storeUrl(app.platform, app.store_id, app.country)} target="_blank" rel="noreferrer" className="text-accent-text hover:underline">
+                View in store <IconExternal className="inline" />
               </a>
             </p>
           </div>
@@ -189,7 +190,7 @@ export default async function AppPage({
                         return (
                           <tr key={k.id} className={`border-t border-border ${isSelected ? 'bg-surface-2/60' : 'hover:bg-surface-2/30'}`}>
                             <td className="whitespace-nowrap px-5 py-2.5">
-                              <Link href={link(k.id)} className="hover:text-accent">{k.term}</Link>
+                              <Link href={link(k.id)} className="hover:text-accent-text">{k.term}</Link>
                               {sameCountry && <span className="ml-2 text-xs text-faint">{k.country.toUpperCase()}</span>}
                             </td>
                             {!sameCountry && (
@@ -208,7 +209,7 @@ export default async function AppPage({
                             ))}
                             <td className="px-2 py-2.5 text-right">
                               <form action={deleteKeyword.bind(null, app.id, k.id)}>
-                                <ConfirmButton label="✕" confirmText={`Stop tracking “${k.term}”? Its history will be deleted.`} />
+                                <ConfirmButton icon label={`Stop tracking ${k.term}`} confirmText={`Stop tracking “${k.term}”? Its history will be deleted.`} />
                               </form>
                             </td>
                           </tr>
@@ -255,13 +256,13 @@ export default async function AppPage({
                         href={storeUrl(c.platform, c.store_id, c.country)}
                         target="_blank"
                         rel="noreferrer"
-                        className="min-w-0 flex-1 truncate text-sm hover:text-accent"
+                        className="min-w-0 flex-1 truncate text-sm hover:text-accent-text"
                         title={appName(c)}
                       >
                         {appName(c)}
                       </a>
                       <form action={deleteCompetitor.bind(null, app.id, c.id)}>
-                        <ConfirmButton label="✕" confirmText={`Remove ${appName(c)} and its ranking history?`} />
+                        <ConfirmButton icon label={`Remove competitor ${appName(c)}`} confirmText={`Remove ${appName(c)} and its ranking history?`} />
                       </form>
                     </li>
                   ))}
@@ -270,7 +271,7 @@ export default async function AppPage({
               {atCompetitorLimit ? (
                 <p className="mt-3 text-sm text-muted">
                   Competitor limit reached.{' '}
-                  {canUpgrade(plan) && <Link href="/billing" className="text-accent hover:underline">Upgrade for more</Link>}
+                  {canUpgrade(plan) && <Link href="/billing" className="text-accent-text hover:underline">Upgrade for more</Link>}
                 </p>
               ) : (
                 <ActionForm action={addCompetitor.bind(null, app.id)} className="mt-4 space-y-2">
@@ -313,9 +314,9 @@ function RankCell({ row, topN, strong = false }: { row: RankSummaryRow | undefin
 function DeltaCell({ delta }: { delta: RankDelta }) {
   switch (delta.kind) {
     case 'up':
-      return <span className="tabular-nums text-up">▲ {delta.amount}</span>;
+      return <Delta up by={delta.amount} />;
     case 'down':
-      return <span className="tabular-nums text-down">▼ {delta.amount}</span>;
+      return <Delta up={false} by={delta.amount} />;
     case 'new':
       return <span className="text-xs text-up">new</span>;
     case 'lost':

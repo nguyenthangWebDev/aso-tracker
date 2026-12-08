@@ -12,6 +12,7 @@ import {
 import { CHART_PREVIEW, chartHref, getChart, type ChartSelection } from '@/lib/top-charts';
 import { AppIcon } from './app-icon';
 import { ChartCountrySelect } from './chart-country-select';
+import { Delta } from './icons';
 
 const fmtDate = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -47,11 +48,11 @@ function Segmented<T extends string>({
 function MovementBadge({ m }: { m: Movement }) {
   switch (m.kind) {
     case 'up':
-      return <span className="text-xs tabular-nums text-up">▲{m.by}</span>;
+      return <Delta up by={m.by} className="text-xs" />;
     case 'down':
-      return <span className="text-xs tabular-nums text-down">▼{m.by}</span>;
+      return <Delta up={false} by={m.by} className="text-xs" />;
     case 'new':
-      return <span className="rounded bg-accent/15 px-1 text-[10px] font-semibold text-accent">NEW</span>;
+      return <span className="rounded bg-accent/15 px-1 text-[10px] font-semibold text-accent-text">NEW</span>;
     case 'same':
       return <span className="text-xs text-faint">–</span>;
     default:
@@ -143,14 +144,14 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
                 )}
                 <AppIcon src={app.icon} name={app.name} size={40} />
                 <div className="min-w-0 flex-1">
-                  <a href={link} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-accent" title={app.name}>
+                  <a href={link} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-accent-text" title={app.name}>
                     {app.name}
                   </a>
                   <p className="truncate text-xs text-faint">{app.developer}</p>
                 </div>
                 <Link
                   href={`/dashboard?add=${encodeURIComponent(link)}`}
-                  className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted opacity-100 transition hover:border-accent hover:text-text sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                  className="inline-flex min-h-8 shrink-0 items-center rounded-md border border-border px-2.5 text-xs font-medium text-muted opacity-100 hover:border-accent-text hover:text-text sm:opacity-60 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   title={`Track keyword ranks for ${app.name}`}
                 >
                   Track
@@ -168,7 +169,7 @@ export async function TopCharts({ sel }: { sel: ChartSelection }) {
         </div>
       )}
       <p className="mt-3 text-xs text-faint">
-        Source: public {storeName} charts. ▲▼ compare with the previous day. Not affiliated with Apple or Google.
+        Source: public {storeName} charts. Arrows compare with the previous day. Not affiliated with Apple or Google.
       </p>
     </section>
   );

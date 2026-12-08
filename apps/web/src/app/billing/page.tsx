@@ -4,6 +4,7 @@ import { BETA, PLANS } from '@aso/shared';
 import { requireUserWithPlan } from '@/lib/auth';
 import { checkoutUrl } from '@/lib/lemonsqueezy';
 import { AppHeader } from '@/components/app-header';
+import { IconCheck, IconExternal } from '@/components/icons';
 
 export const metadata: Metadata = { title: 'Billing' };
 
@@ -51,14 +52,14 @@ export default async function BillingPage() {
               rel="noreferrer"
               className="btn-ghost mt-6"
             >
-              Manage subscription ↗
+              Manage subscription <IconExternal />
             </a>
           )}
         </section>
 
         {BETA && plan.id === 'free' && (
           <section className="card mt-6 border-accent p-6">
-            <h2 className="text-lg font-semibold">Free during the public beta 🎉</h2>
+            <h2 className="text-lg font-semibold">Free during the public beta</h2>
             <p className="mt-2 text-sm text-muted">
               Everything is free while we&apos;re in beta — no card needed. We&apos;ll email you well before any paid plans start,
               and early users will keep a discount.
@@ -78,7 +79,7 @@ export default async function BillingPage() {
             <ul className="mt-4 space-y-1.5 text-sm text-muted">
               {pro.features.map((f) => (
                 <li key={f} className="flex gap-2">
-                  <span className="text-up" aria-hidden="true">✓</span> {f}
+                  <IconCheck className="mt-0.5 shrink-0 text-up" /> {f}
                 </li>
               ))}
             </ul>

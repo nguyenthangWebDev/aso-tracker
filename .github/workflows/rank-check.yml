@@ -3,6 +3,10 @@ name: Daily rank check
 on:
   schedule:
     - cron: '0 1 * * *' # 01:00 UTC every day
+    # Backups: GitHub sometimes delays or drops scheduled runs. Groups already
+    # checked today are skipped, so a backup run that finds nothing to do is cheap.
+    - cron: '17 5 * * *'
+    - cron: '43 11 * * *'
   workflow_dispatch:
     inputs:
       force:

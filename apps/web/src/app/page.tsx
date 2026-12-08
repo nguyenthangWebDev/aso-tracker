@@ -5,6 +5,7 @@ import { SITE_NAME } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
 import { parseChartSelection } from '@/lib/top-charts';
 import { createClient } from '@/lib/supabase/server';
+import { Delta, IconCheck } from '@/components/icons';
 
 async function isSignedIn(): Promise<boolean> {
   try {
@@ -75,10 +76,10 @@ export default async function Landing({
               <p className="mb-4 inline-block rounded-full border border-border px-3 py-1 text-xs text-muted">
                 {BETA ? 'Free public beta · App Store & Google Play' : 'App Store & Google Play keyword tracking'}
               </p>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+              <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
                 Know where your app ranks.
                 <br />
-                <span className="text-accent">Every keyword, every day.</span>
+                <span className="text-accent-text">Every keyword, every day.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-muted">
                 Track your keyword rankings and your competitors&apos; in 48 countries. See the trend, spot the drop, and get an
@@ -118,7 +119,7 @@ export default async function Landing({
               <ul className="mt-6 space-y-2 text-sm text-muted">
                 {PLANS.free.features.map((f) => (
                   <li key={f} className="flex gap-2">
-                    <span className="text-up" aria-hidden="true">✓</span> {f}
+                    <IconCheck className="mt-0.5 shrink-0 text-up" /> {f}
                   </li>
                 ))}
               </ul>
@@ -143,7 +144,7 @@ export default async function Landing({
                 <ul className="mt-6 space-y-2 text-sm text-muted">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-2">
-                      <span className="text-up" aria-hidden="true">✓</span> {f}
+                      <IconCheck className="mt-0.5 shrink-0 text-up" /> {f}
                     </li>
                   ))}
                 </ul>
@@ -178,7 +179,7 @@ function RankPreview() {
         <span>Example dashboard — sample data</span>
         <span>Updated daily</span>
       </div>
-      <table className="w-full text-sm">
+      <table className="w-full text-sm whitespace-nowrap">
         <thead className="text-left text-xs text-muted">
           <tr>
             <th className="px-5 py-3 font-medium">Keyword</th>
@@ -186,7 +187,7 @@ function RankPreview() {
             <th className="px-3 py-3 text-right font-medium">Your app</th>
             <th className="px-3 py-3 text-right font-medium">Change</th>
             <th className="px-3 py-3 text-right font-medium">Rival A</th>
-            <th className="px-5 py-3 text-right font-medium">Rival B</th>
+            <th className="hidden px-5 py-3 text-right font-medium sm:table-cell">Rival B</th>
           </tr>
         </thead>
         <tbody>
@@ -196,10 +197,10 @@ function RankPreview() {
               <td className="hidden px-3 py-3 text-muted sm:table-cell">{r.cc}</td>
               <td className="px-3 py-3 text-right font-semibold tabular-nums">#{r.rank}</td>
               <td className={`px-3 py-3 text-right tabular-nums ${r.delta > 0 ? 'text-up' : r.delta < 0 ? 'text-down' : 'text-faint'}`}>
-                {r.delta > 0 ? `▲ ${r.delta}` : r.delta < 0 ? `▼ ${-r.delta}` : '–'}
+                {r.delta === 0 ? '–' : <Delta up={r.delta > 0} by={Math.abs(r.delta)} />}
               </td>
               {r.comp.map((c, i) => (
-                <td key={i} className={`py-3 text-right tabular-nums text-muted ${i === 1 ? 'px-5' : 'px-3'}`}>
+                <td key={i} className={`py-3 text-right tabular-nums text-muted ${i === 1 ? 'hidden px-5 sm:table-cell' : 'px-3'}`}>
                   {c === null ? '—' : `#${c}`}
                 </td>
               ))}

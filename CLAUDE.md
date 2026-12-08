@@ -49,7 +49,8 @@ quản lý quảng cáo, team/nhiều thành viên, app mobile.
 |---|---|---|
 | Ngôn ngữ | TypeScript 5.9 | Dùng chung cho web và worker (không dùng TS 7 — chưa chắc tương thích Next 15) |
 | Web (frontend + backend) | Next.js 15.5 (App Router, Server Actions) | |
-| Giao diện | Tailwind CSS v4 | Dark theme mặc định; class dùng chung khai báo bằng `@utility` trong `globals.css` |
+| Giao diện | Tailwind CSS v4 | Dark theme slate-navy; token màu trong `@theme` (`globals.css`), class dùng chung bằng `@utility` |
+| Font / icon | Plus Jakarta Sans (`@fontsource-variable`, tự host) · Lucide (`components/icons.tsx`) | Theo skill ui-ux-pro-max; không dùng emoji/ký tự làm icon |
 | Biểu đồ | Recharts 3 | Client component `rank-chart.tsx` |
 | Hosting web | Cloudflare Workers qua `@opennextjs/cloudflare` | **Không dùng Vercel Hobby** (cấm dùng thương mại) |
 | Database | Supabase Postgres (region **Singapore**) | |
@@ -347,6 +348,18 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 
 ---
 
+## 12b. Quy tắc giao diện (từ skill ui-ux-pro-max, 08/12/2026)
+
+- Design system: Dark Mode (SaaS / micro-SaaS), nền `#0b1120`, card `#131c2e`, font Plus Jakarta Sans.
+- **Tương phản:** mọi màu chữ (`text`, `muted`, `faint`, `accent-text`) ≥ 4.5:1 trên bg/surface/surface-2.
+  Nút chính dùng `bg-primary` `#2563eb` (chữ trắng 5.2:1) — **không** đặt chữ trắng trên `#338ced` (3.4:1).
+  `#338ced` chỉ dùng cho biểu đồ (series 1) và điểm nhấn; link dùng `text-accent-text`.
+- Icon: chỉ Lucide qua `components/icons.tsx` (2 cỡ 14/16). Nút chỉ có icon phải có `aria-label` (`ConfirmButton icon`).
+  Thay đổi hạng dùng `<Delta>` (mũi tên + số + chữ ẩn cho screen reader), không dựa vào màu.
+- Focus `:focus-visible` toàn cục, `cursor: pointer` cho mọi thứ bấm được, transition 150ms, tôn trọng `prefers-reduced-motion`,
+  tiêu đề `text-wrap: balance`, vùng bấm tối thiểu ~36–40px, không có tương tác chỉ hiện khi hover.
+- Bảng màu biểu đồ đã kiểm tra CVD trên nền mới — giữ nguyên thứ tự.
+
 ## 13. Quy ước code
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. Không dùng `any` trừ khi bọc dữ liệu thô từ store, rồi parse ngay
@@ -392,6 +405,8 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 
 - [x] Đăng nhập Google: Google Cloud project `aso-tracker` (OAuth client Web, redirect `https://tnlwgdnmcjpojxppqbcy.supabase.co/auth/v1/callback`),
       provider Google bật trong Supabase, `NEXT_PUBLIC_AUTH_GOOGLE: '1'` trong `deploy.yml` (07/12/2026)
+- [x] Nâng cấp giao diện theo skill ui-ux-pro-max: màu/độ tương phản, font, icon Lucide, a11y (08/12/2026)
+- [x] Lịch chạy dự phòng cho job tra hạng (05:17, 11:43 UTC) và top charts (07:47, 14:13 UTC) — ngày 08/12 GitHub bỏ lỡ lịch 01:00
 - [x] Top charts trên trang chủ (theo store / quốc gia / danh mục / Free-Paid-Grossing) + job hằng ngày (07/12/2026)
 
 ### ⏭️ Việc tiếp theo

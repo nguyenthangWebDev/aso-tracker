@@ -122,3 +122,20 @@ button {
     @apply ml-5 list-disc space-y-1;
   }
 }
+
+/* Card hover lift (200ms). Under reduced motion the global rule makes it instant. */
+@utility lift {
+  transition-property: transform, border-color, background-color, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover {
+    transform: none;
+  }
+}

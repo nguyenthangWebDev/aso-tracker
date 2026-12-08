@@ -359,6 +359,12 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - Focus `:focus-visible` toàn cục, `cursor: pointer` cho mọi thứ bấm được, transition 150ms, tôn trọng `prefers-reduced-motion`,
   tiêu đề `text-wrap: balance`, vùng bấm tối thiểu ~36–40px, không có tương tác chỉ hiện khi hover.
 - Bảng màu biểu đồ đã kiểm tra CVD trên nền mới — giữ nguyên thứ tự.
+- **Bố cục hiện đại (08/12/2026):** trang đăng nhập dùng `components/app-shell.tsx` (sidebar desktop + menu `<details>`
+  trên mobile, danh sách app). Dashboard = Overview: 4 ô KPI (`components/kpi.tsx`), thẻ app, "Biggest moves".
+  Trang app: KPI + biểu đồ + `components/keyword-table.tsx` (client: lọc, sắp xếp, sparkline 14 ngày `components/sparkline.tsx`).
+  Số liệu tính bằng hàm thuần `lib/rank-stats.ts` (có test). Skeleton `loading.tsx` cho dashboard/app.
+  Landing: hero + mockup sản phẩm (ghi "sample data"), dải số liệu thật từ config, Bento grid tính năng, 3 bước, Top charts,
+  thẻ beta, FAQ (`<details>`). Hiệu ứng `lift` khi hover (tắt khi reduced-motion). Kính mờ chỉ dùng cho thanh điều hướng.
 
 ## 13. Quy ước code
 

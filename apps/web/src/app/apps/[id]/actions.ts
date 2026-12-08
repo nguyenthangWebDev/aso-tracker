@@ -72,6 +72,13 @@ export async function deleteKeyword(appId: string, keywordId: string): Promise<v
   revalidatePath(`/apps/${appId}`);
 }
 
+/** Form variant used by the client-side keyword table (ids come from hidden inputs). */
+export async function removeKeyword(formData: FormData): Promise<void> {
+  const appId = String(formData.get('appId') ?? '');
+  const keywordId = String(formData.get('keywordId') ?? '');
+  if (appId && keywordId) await deleteKeyword(appId, keywordId);
+}
+
 export async function addCompetitor(appId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user, plan } = await requireUserWithPlan();
   const app = await loadMainApp(supabase, appId);

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { BETA, PLANS } from '@aso/shared';
 import { requireUserWithPlan } from '@/lib/auth';
 import { checkoutUrl } from '@/lib/lemonsqueezy';
-import { AppHeader } from '@/components/app-header';
+import { AppShell } from '@/components/app-shell';
 import { IconCheck, IconExternal } from '@/components/icons';
 
 export const metadata: Metadata = { title: 'Billing' };
@@ -12,7 +12,7 @@ const fmt = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : null;
 
 export default async function BillingPage() {
-  const { user, profile, plan } = await requireUserWithPlan();
+  const { supabase, user, profile, plan } = await requireUserWithPlan();
   const base = process.env.NEXT_PUBLIC_LS_CHECKOUT_URL;
   const checkout = base ? checkoutUrl(base, user.id, profile?.email ?? user.email ?? null) : null;
   const status = profile?.ls_subscription_status;
@@ -21,9 +21,8 @@ export default async function BillingPage() {
   const pro = PLANS.pro;
 
   return (
-    <>
-      <AppHeader email={user.email ?? ''} planName={plan.name} />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+    <AppShell supabase={supabase} email={user.email ?? ''} planName={plan.name} active="billing">
+      <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
         <h1 className="text-2xl font-semibold">Billing</h1>
 
         <section className="card mt-6 p-6">
@@ -100,6 +99,6 @@ export default async function BillingPage() {
           <Link href="/terms" className="underline underline-offset-2">Terms</Link>
         </p>
       </main>
-    </>
+    </AppShell>
   );
 }

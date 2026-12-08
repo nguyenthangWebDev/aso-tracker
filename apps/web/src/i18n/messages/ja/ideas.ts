@@ -53,7 +53,7 @@ export const ideas: Messages['ideas'] = {
     country: '米国',
     heading: '{name}アプリ',
     score: 'チャンススコア',
-    pending: このニッチ市場は分析中です。毎週の更新後に再度ご確認ください。',
+    pending: 'このニッチ市場は分析中です。毎週の更新後に再度ご確認ください。',
     breakdownLabel: 'スコアの内訳',
     why: 'このスコアの理由',
     breakdown: 'スコアの内訳',

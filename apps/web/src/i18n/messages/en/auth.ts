@@ -10,6 +10,7 @@ export const auth = {
   noPasswordYet: 'Signed up with an email link or Google? Sign in that way once, then set a password in your account.',
   wrongCredentials: 'Wrong email or password.',
   tooManyAttempts: 'Too many attempts. Please wait a minute and try again.',
+  captcha: 'Please complete the security check, then try again.',
   resetSubmit: 'Send reset link',
   resetSent: "If an account exists for {email}, we've sent a link to set a new password.",
   backToSignIn: 'Back to sign in',

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ActionForm, SubmitButton } from '@/components/forms';
+import { Turnstile } from '@/components/turnstile';
 import { Wordmark } from '@/components/wordmark';
 import { sendMagicLink, sendPasswordReset, signInWithGoogle, signInWithPassword } from './actions';
 import { SiteFooter } from '@/components/site-footer';
@@ -108,6 +109,7 @@ export default async function LoginPage({
               </div>
               <input id="password" name="password" type="password" required autoComplete="current-password" maxLength={72} className="input" />
             </div>
+            <Turnstile />
             <SubmitButton className="btn-primary w-full" pendingText={a.signingIn}>{a.signIn}</SubmitButton>
             <p className="text-xs text-faint">{a.noPasswordYet}</p>
           </ActionForm>
@@ -119,6 +121,7 @@ export default async function LoginPage({
               <label htmlFor="email" className="label">{t.email}</label>
               <input id="email" name="email" type="email" required autoComplete="email" placeholder={t.emailPlaceholder} className="input" />
             </div>
+            <Turnstile />
             <SubmitButton className="btn-primary w-full" pendingText={t.sending}>{a.resetSubmit}</SubmitButton>
             <p className="text-center text-sm"><Link href={q('password')} className="text-accent-text hover:underline">{a.backToSignIn}</Link></p>
           </ActionForm>
@@ -140,6 +143,7 @@ export default async function LoginPage({
               })}
             </span>
           </label>
+          <Turnstile />
           <SubmitButton className="btn-primary w-full" pendingText={t.sending}>{t.submit}</SubmitButton>
         </ActionForm>
         )}

@@ -10,6 +10,15 @@ import { getMessages } from '@/i18n/messages';
 import { cookieLocale } from '@/i18n/server';
 import { PASSWORD_MAX, normalizeEmail } from '@/lib/password';
 
+/** Turnstile token from the form; Supabase verifies it when CAPTCHA protection is on. */
+function captcha(formData: FormData): string | undefined {
+  const v = formData.get('cf-turnstile-response');
+  return typeof v === 'string' && v ? v.slice(0, 4096) : undefined;
+}
+const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const isCaptchaError = (e: { code?: string; message?: string }) =>
+  e.code === 'captcha_failed' || /captcha/i.test(e.message ?? '');
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function origin(): Promise<string> {
@@ -29,6 +38,8 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
     return fail(t.consentRequired);
   }
   const next = safeNextPath(String(formData.get('next') ?? ''));
+  const captchaToken = captcha(formData);
+  if (CAPTCHA_ON && !captchaToken) return fail(getMessages(await cookieLocale()).auth.captcha);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
@@ -36,9 +47,11 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
     options: {
       emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
       shouldCreateUser: true,
+      captchaToken,
     },
   });
   if (error) {
+    if (isCaptchaError(error)) return fail(getMessages(await cookieLocale()).auth.captcha);
     if (error.status === 429) {
       return fail(
         process.env.NEXT_PUBLIC_AUTH_GOOGLE === '1' ? t.rateLimitedGoogle : t.rateLimited,
@@ -67,8 +80,11 @@ export async function signInWithPassword(_prev: ActionState, formData: FormData)
   const email = normalizeEmail(formData.get('email'));
   const password = String(formData.get('password') ?? '');
   if (!email || password.length === 0 || password.length > PASSWORD_MAX) return fail(t.wrongCredentials);
+  const captchaToken = captcha(formData);
+  if (CAPTCHA_ON && !captchaToken) return fail(t.captcha);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+  if (error && isCaptchaError(error)) return fail(t.captcha);
   if (error) return fail(error.status === 429 ? t.tooManyAttempts : t.wrongCredentials);
   redirect(safeNextPath(String(formData.get('next') ?? '')));
 }
@@ -78,10 +94,14 @@ export async function sendPasswordReset(_prev: ActionState, formData: FormData):
   const msgs = getMessages(await cookieLocale());
   const email = normalizeEmail(formData.get('email'));
   if (!email) return fail(msgs.app.actions.invalidEmail);
+  const captchaToken = captcha(formData);
+  if (CAPTCHA_ON && !captchaToken) return fail(msgs.auth.captcha);
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    captchaToken,
     redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent('/account/password')}`,
   });
+  if (error && isCaptchaError(error)) return fail(msgs.auth.captcha);
   if (error?.status === 429) return fail(msgs.auth.tooManyAttempts);
   // Same answer whether or not the account exists.
   return success(fmt(msgs.auth.resetSent, { email }));

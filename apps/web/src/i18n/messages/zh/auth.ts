@@ -11,6 +11,7 @@ export const auth: Messages['auth'] = {
   noPasswordYet: '通过邮件链接或 Google 注册？请先用该方式登录一次，然后在账户中设置密码。',
   wrongCredentials: '邮箱或密码错误。',
   tooManyAttempts: '尝试次数过多，请稍等一分钟后再试。',
+  captcha: '请先完成安全验证，然后重试。',
   resetSubmit: '发送重置链接',
   resetSent: '如果 {email} 已注册，我们已发送设置新密码的链接。',
   backToSignIn: '返回登录',

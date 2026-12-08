@@ -11,6 +11,7 @@ export const auth: Messages['auth'] = {
   noPasswordYet: 'メールリンクや Google で登録した方は、一度その方法でログインし、アカウントでパスワードを設定してください。',
   wrongCredentials: 'メールアドレスまたはパスワードが正しくありません。',
   tooManyAttempts: '試行回数が多すぎます。1 分ほど待ってから再度お試しください。',
+  captcha: 'セキュリティチェックを完了してから、もう一度お試しください。',
   resetSubmit: 'リセットリンクを送信',
   resetSent: '{email} のアカウントが存在する場合、新しいパスワードを設定するリンクを送信しました。',
   backToSignIn: 'ログインに戻る',

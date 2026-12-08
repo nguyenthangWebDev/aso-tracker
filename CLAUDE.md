@@ -543,3 +543,10 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Google OAuth, xuất CSV, nhiều thành viên/team
 - Xóa tài khoản tự phục vụ (hiện xử lý qua email)
 - Sentry; nhãn trực tiếp cuối mỗi đường trên biểu đồ
+
+
+### 12g. Chống bot: Cloudflare Turnstile
+- `components/turnstile.tsx` render widget (explicit) trong 3 form ở `/login` (mật khẩu, link email, quên mật khẩu); không render gì khi thiếu `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Token (`cf-turnstile-response`) được truyền vào `captchaToken` của Supabase; Supabase tự xác minh khi bật CAPTCHA (Auth → Attack Protection, provider Turnstile + secret key). Token dùng một lần: widget tự reset khi React reset form sau mỗi action.
+- Thứ tự bật: đặt site key trong `deploy.yml` → deploy → mới bật CAPTCHA trong Supabase (bật trước sẽ khóa đăng nhập). Google OAuth không bị ảnh hưởng.
+- Local: dùng site key thử `1x00000000000000000000AA`.

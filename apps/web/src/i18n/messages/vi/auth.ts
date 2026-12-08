@@ -11,6 +11,7 @@ export const auth: Messages['auth'] = {
   noPasswordYet: 'Bạn đăng ký bằng link email hoặc Google? Hãy đăng nhập theo cách đó một lần, rồi đặt mật khẩu trong tài khoản.',
   wrongCredentials: 'Email hoặc mật khẩu không đúng.',
   tooManyAttempts: 'Bạn thử quá nhiều lần. Vui lòng đợi một phút rồi thử lại.',
+  captcha: 'Vui lòng hoàn tất bước kiểm tra bảo mật rồi thử lại.',
   resetSubmit: 'Gửi link đặt lại',
   resetSent: 'Nếu {email} có tài khoản, chúng tôi đã gửi link để đặt mật khẩu mới.',
   backToSignIn: 'Quay lại đăng nhập',

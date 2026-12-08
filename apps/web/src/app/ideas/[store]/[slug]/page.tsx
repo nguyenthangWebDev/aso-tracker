@@ -147,16 +147,14 @@ export default async function IdeaPage({ params }: { params: Params }) {
                 <h2 className="font-semibold">Score breakdown</h2>
                 <dl className="mt-3 space-y-3">
                   {parts.map((p) => (
-                    <div key={p.key}>
-                      <div className="flex justify-between text-sm">
-                        <dt className="text-secondary">{p.label}</dt>
-                        <dd className="tabular-nums text-muted">
-                          {p.value} / {p.max}
-                        </dd>
-                      </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                    <div key={p.key} className="grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+                      <dt className="text-secondary">{p.label}</dt>
+                      <dd className="tabular-nums text-muted">
+                        {p.value} / {p.max}
+                      </dd>
+                      <dd className="col-span-2 mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                         <div className="h-full rounded-full bg-accent" style={{ width: `${(p.value / p.max) * 100}%` }} />
-                      </div>
+                      </dd>
                     </div>
                   ))}
                 </dl>

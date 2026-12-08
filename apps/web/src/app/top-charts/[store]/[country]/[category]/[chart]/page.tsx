@@ -48,7 +48,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const sel = resolve(await params);
   if (!sel) return { title: 'Top charts' };
   const title = `${headline(sel)} today`;
+  // Charts the store doesn't publish (e.g. some Google Play Top Paid) stay out of the index.
+  const data = await getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true });
   return {
+    ...(data.items.length === 0 ? { robots: { index: false, follow: true } } : {}),
     title,
     description: `Today's ${CHART_NAMES[sel.chart].toLowerCase()} ${sel.category.label.toLowerCase()} ranking on the ${STORE_NAMES[sel.platform]} in ${countryName(sel.country)}: all 100 positions, daily movers and new entries. Updated every day.`,
     alternates: { canonical: chartPath(sel.platform, sel.country, sel.category.id, sel.chart) },
@@ -91,7 +94,7 @@ export default async function ChartPage({ params }: { params: Params }) {
           ]}
         />
         <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {CHART_NAMES[sel.chart]} {sel.category.id === 'all' ? 'Apps' : sel.category.label}
+          {CHART_NAMES[sel.chart]} {sel.category.id === 'all' ? 'Apps' : sel.category.label}{' '}
           <span className="block text-xl font-normal text-muted sm:text-2xl">
             {STORE_NAMES[sel.platform]} · {countryFlag(sel.country)} {countryName(sel.country)}
           </span>
@@ -190,7 +193,9 @@ export default async function ChartPage({ params }: { params: Params }) {
             </section>
           </aside>
         </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, '\\u003c') }} />
+        {data.items.length > 0 && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, '\\u003c') }} />
+        )}
       </main>
       <SiteFooter />
     </>

@@ -78,25 +78,36 @@ export interface ChartSummary {
   items: TopChartItem[];
 }
 
-/** Latest chart per (category, chart) for one store + country (country hub page). */
+/**
+ * Latest chart per (category, chart) for one store + country (country hub).
+ * Only the latest day and only the first 3 entries are fetched (~1% of the data).
+ */
 export async function getCountryCharts(platform: PlatformValue, country: string): Promise<ChartSummary[]> {
   try {
-    const { data } = await createPublicClient()
+    const db = createPublicClient();
+    const { data: latest } = await db
       .from('top_charts')
-      .select('category, chart, checked_on, items')
+      .select('checked_on')
       .eq('platform', platform)
       .eq('country', country)
       .order('checked_on', { ascending: false })
-      .limit(200);
-    const seen = new Set<string>();
-    const out: ChartSummary[] = [];
-    for (const r of data ?? []) {
-      const k = `${r.category}|${r.chart}`;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      out.push(r);
-    }
-    return out;
+      .limit(1);
+    const day = latest?.[0]?.checked_on;
+    if (!day) return [];
+    const { data } = await db
+      .from('top_charts')
+      .select('category, chart, checked_on, i0:items->0, i1:items->1, i2:items->2')
+      .eq('platform', platform)
+      .eq('country', country)
+      .eq('checked_on', day)
+      .limit(100);
+    type Row = { category: string; chart: ChartType; checked_on: string; i0: TopChartItem | null; i1: TopChartItem | null; i2: TopChartItem | null };
+    return ((data ?? []) as unknown as Row[]).map((r) => ({
+      category: r.category,
+      chart: r.chart,
+      checked_on: r.checked_on,
+      items: [r.i0, r.i1, r.i2].filter((x): x is TopChartItem => Boolean(x)),
+    }));
   } catch {
     return [];
   }

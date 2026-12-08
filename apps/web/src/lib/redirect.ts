@@ -13,5 +13,7 @@ export function safeNextPath(next: string | null | undefined, fallback = '/dashb
     return fallback;
   }
   if (url.origin !== 'http://same.invalid') return fallback;
-  return url.pathname + url.search + url.hash;
+  // Validate the normalized result too: "/..//evil.com" normalizes to "//evil.com".
+  const out = url.pathname + url.search + url.hash;
+  return out.startsWith('/') && !out.startsWith('//') ? out : fallback;
 }

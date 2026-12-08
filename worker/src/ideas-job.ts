@@ -41,7 +41,7 @@ async function main() {
           log(`[${platform}] FAILED ${seed.keyword}:`, err instanceof Error ? err.message : err);
           continue;
         }
-        if (apps.length === 0) {
+        if (apps.length === 0 || (platform === 'android' && apps.length < 3)) {
           // A transient empty store response must not overwrite last week's data.
           stats.errors++;
           log(`[${platform}] EMPTY ${seed.keyword} — keeping previous snapshot`);

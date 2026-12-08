@@ -28,22 +28,17 @@ export async function POST(req: Request) {
 
   const db = createAdminClient();
 
-  // An event for a different subscription than the one on file (e.g. an old,
-  // cancelled one expiring) must not downgrade a user with a newer active plan.
-  if (result.userId && result.update.plan === 'free') {
-    const { data: current } = await db
-      .from('profiles')
-      .select('ls_subscription_id, plan')
-      .eq('id', result.userId)
-      .maybeSingle();
-    if (current?.plan === 'pro' && current.ls_subscription_id && current.ls_subscription_id !== result.subscriptionId) {
-      return NextResponse.json({ ok: true, ignored: 'event for a superseded subscription' });
-    }
-  }
+  // Only a new or currently active subscription may replace the one on file.
+  // Any other event (late update, cancel, expiry of an OLD subscription) only
+  // applies when it is for the stored subscription — checked atomically in the
+  // UPDATE's filter, so a superseded subscription can never downgrade the user.
+  const status = result.update.ls_subscription_status ?? '';
+  const mayReplace = result.event === 'subscription_created' || status === 'active' || status === 'on_trial';
 
   let query = db.from('profiles').update(result.update);
   if (result.userId) {
     query = query.eq('id', result.userId);
+    if (!mayReplace) query = query.or(`ls_subscription_id.is.null,ls_subscription_id.eq.${result.subscriptionId.replace(/[^\w-]/g, '')}`);
   } else {
     // Fallback: no custom data → match the subscription we stored earlier.
     query = query.eq('ls_subscription_id', result.subscriptionId);

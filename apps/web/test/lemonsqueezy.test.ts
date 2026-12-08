@@ -117,7 +117,7 @@ describe('helpers', () => {
     expect(safeNextPath('/\\evil.com')).toBe('/dashboard');
     expect(safeNextPath(null)).toBe('/dashboard');
     // control characters are stripped by URL parsers → would become //evil.com
-    for (const bad of ['/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/%09/evil.com'.replace('%09', '\t'), '/\\evil.com', '/\x00x']) {
+    for (const bad of ['/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/%09/evil.com'.replace('%09', '\t'), '/\\evil.com', '/\x00x', '/..//evil.com', '/.//evil.com', decodeURIComponent('/%2e%2e//evil.com'), '/a/../..//evil.com']) {
       const out = safeNextPath(bad);
       expect(new URL(out, 'https://site.test').origin).toBe('https://site.test');
     }

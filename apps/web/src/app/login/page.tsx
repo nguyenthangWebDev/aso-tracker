@@ -96,7 +96,7 @@ export default async function LoginPage({
         )}
 
         {mode === 'password' && (
-          <ActionForm action={signInWithPassword} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false}>
+          <ActionForm action={signInWithPassword} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
             <input type="hidden" name="next" value={next} />
             <div>
               <label htmlFor="email" className="label">{t.email}</label>
@@ -115,7 +115,7 @@ export default async function LoginPage({
         )}
 
         {mode === 'reset' && (
-          <ActionForm action={sendPasswordReset} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false}>
+          <ActionForm action={sendPasswordReset} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
             <div>
               <label htmlFor="email" className="label">{t.email}</label>
               <input id="email" name="email" type="email" required autoComplete="email" placeholder={t.emailPlaceholder} className="input" />
@@ -126,7 +126,7 @@ export default async function LoginPage({
         )}
 
         {mode === 'link' && (
-        <ActionForm action={sendMagicLink} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false}>
+        <ActionForm action={sendMagicLink} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-6 space-y-4" resetOnSuccess={false} keep={['email']}>
           <input type="hidden" name="next" value={next} />
           <div>
             <label htmlFor="email" className="label">{t.email}</label>

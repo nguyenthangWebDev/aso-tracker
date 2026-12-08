@@ -389,7 +389,7 @@ File mẫu: `apps/web/.env.example`, `apps/web/.dev.vars.example`, `worker/.env.
 - Focus `:focus-visible` toàn cục, `cursor: pointer` cho mọi thứ bấm được, transition 150ms, tôn trọng `prefers-reduced-motion`,
   tiêu đề `text-wrap: balance`, vùng bấm tối thiểu ~36–40px, không có tương tác chỉ hiện khi hover.
 - Bảng màu biểu đồ đã kiểm tra CVD trên nền mới — giữ nguyên thứ tự.
-- **Route group** `app/(marketing)/` (/, /ideas, /login, /privacy, /terms) có layout riêng với footer (`components/site-footer.tsx`);
+- **Không dùng route group có dấu ngoặc** (vd `(marketing)`): URL chunk JS chứa `(` `)` bị Cloudflare chuyển hướng 307 khi client mã hóa thành `%28`/`%29` → có thể lặp vô hạn. Trang công khai tự render `<SiteFooter />`;
   trang trong app (dashboard, apps, billing) không có footer. Skip link "Skip to content" → `<main id="main">` mọi trang.
 - **Vòng review đa agent (08/12/2026):** UI/UX, accessibility WCAG 2.2, code/bảo mật, SEO/tăng trưởng. Đã sửa: open redirect
   qua `next` (ký tự điều khiển), giới hạn gói ở DB, webhook bỏ qua sự kiện của subscription cũ, ideas-job không ghi đè khi

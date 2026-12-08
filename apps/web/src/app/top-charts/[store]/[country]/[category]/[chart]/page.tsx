@@ -23,6 +23,7 @@ import { AppIcon } from '@/components/app-icon';
 import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
 import { siteUrl } from '@/lib/site';
+import { SiteFooter } from '@/components/site-footer';
 
 type Params = Promise<{ store: string; country: string; category: string; chart: string }>;
 
@@ -191,6 +192,7 @@ export default async function ChartPage({ params }: { params: Params }) {
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, '\\u003c') }} />
       </main>
+      <SiteFooter />
     </>
   );
 }

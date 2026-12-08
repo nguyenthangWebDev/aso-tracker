@@ -5,6 +5,7 @@ import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { ChartList } from '@/components/chart-list';
 import { getChart } from '@/lib/top-charts';
 import { getChartCategory } from '@aso/shared';
+import { SiteFooter } from '@/components/site-footer';
 
 export const metadata: Metadata = {
   title: 'App Store & Google Play top charts by country and category',
@@ -70,6 +71,7 @@ export default async function TopChartsHub() {
           ))}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

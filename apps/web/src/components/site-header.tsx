@@ -12,7 +12,7 @@ export async function isSignedIn(): Promise<boolean> {
   }
 }
 
-/** Public (marketing) header: sticky, frosted, same on every public page. */
+/** Public header: sticky, frosted, same on every public page. */
 export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: 'ideas' | 'home' | 'charts' }) {
   const link = (href: string, label: string, isActive = false) => (
     <Link
@@ -34,15 +34,15 @@ export function SiteHeader({ signedIn, active }: { signedIn: boolean; active?: '
           {link('/ideas', 'App ideas', active === 'ideas')}
           {link('/top-charts', 'Top charts', active === 'charts')}
           {link('/#faq', 'FAQ')}
-          <Link href="/ideas" className={`px-2 md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
+          <Link href="/ideas" className={`hidden px-2 min-[400px]:inline md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
             Ideas
           </Link>
           {!signedIn && (
-            <Link href="/login" className="hidden px-3 text-muted hover:text-text sm:inline">
+            <Link href="/login" className="px-2 text-muted hover:text-text sm:px-3">
               Sign in
             </Link>
           )}
-          <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary py-1.5">
+          <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-3 py-1.5 sm:px-4">
             {signedIn ? 'Dashboard' : 'Start free'}
           </Link>
         </nav>

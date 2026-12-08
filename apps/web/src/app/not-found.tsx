@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+
+export const metadata: Metadata = { title: 'Page not found' };
 
 export default async function NotFound() {
   const signedIn = await isSignedIn();

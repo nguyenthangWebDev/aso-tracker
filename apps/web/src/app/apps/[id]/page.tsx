@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!UUID_RE.test(id)) return { title: 'App' };
   const supabase = await createClient();
-  const { data } = await supabase.from('apps').select('name, store_id').eq('id', id).maybeSingle();
-  return { title: data ? (data.name ?? data.store_id) : 'App' };
+  const { data } = await supabase.from('apps').select('name, store_id, platform').eq('id', id).maybeSingle();
+  return { title: data ? `${data.name ?? data.store_id} (${data.platform === 'ios' ? 'App Store' : 'Google Play'})` : 'App' };
 }
 
 
@@ -136,6 +136,13 @@ export default async function AppPage({
       flag: countryFlag(k.country),
       rank: mine?.latest_rank ?? null,
       change: mine?.prev_on ? rankChange(mine.prev_rank, mine.latest_rank, outside) : null,
+      changeKind: !mine?.prev_on
+        ? null
+        : mine.prev_rank === null && mine.latest_rank !== null
+          ? 'new'
+          : mine.prev_rank !== null && mine.latest_rank === null
+            ? 'out'
+            : 'num',
       status: statusOf(mine),
       checkedOn: mine?.latest_on ?? null,
       spark: dailySeries(sparkByKw.get(k.id) ?? [], sparkDays),

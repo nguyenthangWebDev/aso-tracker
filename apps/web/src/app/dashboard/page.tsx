@@ -208,14 +208,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                           </p>
                         </div>
                         <span className="text-sm tabular-nums text-muted">
-                          {r.latest_rank === null
-                            ? `#${r.prev_rank} → out of top ${app.platform === 'ios' ? 200 : 250}`
-                            : r.prev_rank === null
-                              ? `new → #${r.latest_rank}`
-                              : `#${r.prev_rank} → #${r.latest_rank}`}
+                          {r.latest_rank === null ? `was #${r.prev_rank}` : r.prev_rank === null ? `now #${r.latest_rank}` : `#${r.prev_rank} → #${r.latest_rank}`}
                         </span>
-                        <span className="w-12 text-right text-sm">
-                          <Delta up={change > 0} by={Math.abs(change)} />
+                        <span className="w-24 text-right text-sm">
+                          {r.latest_rank === null ? (
+                            <span className="rounded bg-down/15 px-1.5 py-0.5 text-[11px] font-semibold text-down">Dropped out</span>
+                          ) : r.prev_rank === null ? (
+                            <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">New</span>
+                          ) : (
+                            <Delta up={change > 0} by={Math.abs(change)} />
+                          )}
                         </span>
                       </Link>
                     </li>

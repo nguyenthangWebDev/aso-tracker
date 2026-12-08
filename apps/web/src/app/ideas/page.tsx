@@ -5,6 +5,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { AppIcon } from '@/components/app-icon';
 import { IconAlert, IconCheck } from '@/components/icons';
+import { SiteFooter } from '@/components/site-footer';
 
 export const metadata: Metadata = {
   title: 'App ideas with real demand',
@@ -210,6 +211,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: SP }) 
           </div>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

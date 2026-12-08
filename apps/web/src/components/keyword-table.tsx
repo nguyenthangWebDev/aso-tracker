@@ -14,6 +14,8 @@ export interface KeywordRowData {
   rank: number | null;
   /** null when there is no previous check to compare with */
   change: number | null;
+  /** 'new' = entered the results, 'out' = dropped out, 'num' = moved within */
+  changeKind: 'num' | 'new' | 'out' | null;
   status: 'ranked' | 'unranked' | 'pending';
   checkedOn: string | null;
   spark: Array<number | null>;
@@ -89,11 +91,11 @@ export function KeywordTable({
       ) : shown.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-muted">No keyword matches “{q}”.</p>
       ) : (
-        <div className="relative overflow-x-auto">
+        <div className="relative max-h-[75vh] overflow-auto">
           <table className="w-full text-sm whitespace-nowrap">
-            <thead className="text-left text-xs text-muted">
+            <thead className="sticky top-0 z-20 bg-surface text-left text-xs text-muted shadow-[0_1px_0_var(--color-border)]">
               <tr>
-                <th className="sticky left-0 z-10 bg-surface px-5 py-2.5 font-medium">Keyword</th>
+                <th className="sticky left-0 z-30 bg-surface px-3 py-2.5 font-medium sm:px-5">Keyword</th>
                 <th className="px-2 py-2.5 text-right font-medium">Rank</th>
                 <th className="px-2 py-2.5 text-right font-medium">Change</th>
                 <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Last 14 days</th>
@@ -116,7 +118,7 @@ export function KeywordTable({
                     className={`border-t border-border ${isSelected ? 'bg-primary/10' : 'hover:bg-surface-2/40'}`}
                     aria-current={isSelected ? 'true' : undefined}
                   >
-                    <td className={`sticky left-0 z-10 px-5 py-2 ${isSelected ? 'bg-[#17233d]' : 'bg-surface'}`}>
+                    <td className={`sticky left-0 z-10 min-w-[7.5rem] px-3 py-2 whitespace-normal sm:px-5 sm:whitespace-nowrap ${isSelected ? 'bg-[#17233d]' : 'bg-surface'}`}>
                       <Link href={`/apps/${appId}?k=${r.id}&r=${range}#chart`} scroll={false} className="font-medium hover:text-accent-text">
                         {r.term}
                       </Link>
@@ -125,7 +127,7 @@ export function KeywordTable({
                         {r.country.toUpperCase()}
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-right">
+                    <td className="px-1.5 py-2 text-right sm:px-2">
                       <span
                         className={
                           r.status === 'ranked'
@@ -137,8 +139,14 @@ export function KeywordTable({
                         {rankText(r.rank, r.status)}
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-right">
-                      {r.change === null || r.change === 0 ? (
+                    <td className="px-1.5 py-2 text-right sm:px-2">
+                      {r.changeKind === 'out' ? (
+                        <span className="rounded bg-down/15 px-1.5 py-0.5 text-[11px] font-semibold text-down">
+                          Out<span className="hidden sm:inline"> of top {topN}</span>
+                        </span>
+                      ) : r.changeKind === 'new' ? (
+                        <span className="rounded bg-up/15 px-1.5 py-0.5 text-[11px] font-semibold text-up">New</span>
+                      ) : r.change === null || r.change === 0 ? (
                         <span className="text-faint">–</span>
                       ) : (
                         <Delta up={r.change > 0} by={Math.abs(r.change)} />
@@ -155,7 +163,7 @@ export function KeywordTable({
                         {c.status === 'ranked' ? `#${c.rank}` : <span className="text-xs text-faint">{rankText(null, c.status)}</span>}
                       </td>
                     ))}
-                    <td className="px-2 py-2 text-right">
+                    <td className="px-1 py-2 text-right sm:px-2">
                       <form action={removeAction}>
                         <input type="hidden" name="appId" value={appId} />
                         <input type="hidden" name="keywordId" value={r.id} />

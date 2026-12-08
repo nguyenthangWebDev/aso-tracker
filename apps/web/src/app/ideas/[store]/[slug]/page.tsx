@@ -20,6 +20,7 @@ import { AppIcon } from '@/components/app-icon';
 import { IconAlert, IconCheck, IconExternal } from '@/components/icons';
 import { createPublicClient } from '@/lib/supabase/public';
 import { siteUrl } from '@/lib/site';
+import { SiteFooter } from '@/components/site-footer';
 
 type Params = Promise<{ store: string; slug: string }>;
 
@@ -260,6 +261,7 @@ export default async function IdeaPage({ params }: { params: Params }) {
         )}
         {article && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article).replace(/</g, '\\u003c') }} />}
       </main>
+      <SiteFooter />
     </>
   );
 }

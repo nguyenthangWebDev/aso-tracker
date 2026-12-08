@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BETA, type Plan } from '@aso/shared';
-import { signOut } from '@/app/(marketing)/login/actions';
+import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { SITE_NAME } from '@/lib/site';
 import { AppIcon } from './app-icon';

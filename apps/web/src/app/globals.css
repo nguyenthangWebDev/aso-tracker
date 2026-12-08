@@ -49,6 +49,18 @@ body {
   line-height: 1.5;
 }
 
+/* body is a flex column: let direct children shrink below their content's
+   min-content width (wide tables scroll inside their own containers). */
+body > * {
+  min-width: 0;
+}
+
+/* <main class="mx-auto max-w-…"> in a flex column: auto margins disable
+   stretching, so give it the full width and let max-width cap it. */
+body > main {
+  width: 100%;
+}
+
 /* Every clickable thing shows a pointer (Tailwind v4 resets buttons to default). */
 button:not(:disabled),
 [role="button"],

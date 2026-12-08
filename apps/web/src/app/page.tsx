@@ -6,6 +6,7 @@ import { parseChartSelection } from '@/lib/top-charts';
 import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { Sparkline } from '@/components/sparkline';
 import { Delta, IconBell, IconCheck, IconChevronDown, IconGlobe, IconSwords, IconTrend, IconTrophy } from '@/components/icons';
+import { SiteFooter } from '@/components/site-footer';
 
 
 // Illustrative series for the hero mockup (labelled as sample data in the UI).
@@ -293,6 +294,7 @@ export default async function Landing({
           </div>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

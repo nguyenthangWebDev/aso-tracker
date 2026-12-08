@@ -109,10 +109,10 @@ export function RankChart({
           ))}
         </ul>
       )}
-      <div className="h-72 w-full">
+      <div className="h-72 w-full xl:h-[26rem]" role="img" aria-label={`${title ?? 'Rank history chart'}. Rank 1 is best; the keyword table below lists exact ranks.`}>
         {hasAny ? (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }} title={title} desc={`Rank 1 is best. The keyword table below lists exact ranks.`}>
+            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }} accessibilityLayer={false}>
               <CartesianGrid stroke="var(--color-border)" strokeDasharray="0" vertical={false} />
               <XAxis
                 dataKey="date"

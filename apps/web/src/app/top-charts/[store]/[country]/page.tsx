@@ -17,6 +17,7 @@ import { SiteHeader, isSignedIn } from '@/components/site-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { getCountryCharts } from '@/lib/top-charts';
+import { SiteFooter } from '@/components/site-footer';
 
 type Params = Promise<{ store: string; country: string }>;
 
@@ -67,11 +68,11 @@ export default async function CountryChartsPage({ params }: { params: Params }) 
           ))}
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {CHART_CATEGORIES.map((cat) => {
             const free = byKey.get(`${cat.id}|free`);
             return (
-              <section key={cat.id} className="card flex flex-col p-5" aria-labelledby={`cat-${cat.id}`}>
+              <section key={cat.id} className="card flex min-w-0 flex-col p-5" aria-labelledby={`cat-${cat.id}`}>
                 <h2 id={`cat-${cat.id}`} className="font-semibold">
                   <Link href={chartPath(platform, country, cat.id, 'free')} className="hover:text-accent-text">
                     {cat.label}
@@ -79,7 +80,7 @@ export default async function CountryChartsPage({ params }: { params: Params }) 
                 </h2>
                 <ol className="mt-3 flex-1 space-y-2">
                   {(free?.items ?? []).slice(0, 3).map((a, i) => (
-                    <li key={a.id} className="flex items-center gap-2.5 text-sm">
+                    <li key={a.id} className="flex min-w-0 items-center gap-2.5 text-sm">
                       <span className="w-4 text-right text-xs text-faint tabular-nums">{i + 1}</span>
                       <AppIcon src={a.icon} name={a.name} size={24} />
                       <span className="min-w-0 truncate">{a.name}</span>
@@ -101,6 +102,7 @@ export default async function CountryChartsPage({ params }: { params: Params }) 
           })}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

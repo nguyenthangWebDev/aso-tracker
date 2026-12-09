@@ -27,8 +27,8 @@ interface Cached {
   items: RankCheckItem[];
 }
 
-function fail(error: RankCheckError, status: number) {
-  return Response.json({ ok: false, error }, { status, headers: { 'Cache-Control': 'no-store' } });
+function fail(error: RankCheckError, status: number, upstream?: number | string) {
+  return Response.json({ ok: false, error, ...(upstream !== undefined ? { upstream } : {}) }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
 function bindings(): { perIp?: RateLimiter; global?: RateLimiter; waitUntil?: (p: Promise<unknown>) => void } {
@@ -111,10 +111,15 @@ export async function POST(req: Request) {
         headers: { Accept: 'application/json' },
         signal: AbortSignal.timeout(10_000),
       });
-      if (!res.ok) return fail('store', 502);
+      if (!res.ok) {
+        console.warn(`rank-check: iTunes HTTP ${res.status}`);
+        return fail('store', 502, res.status);
+      }
       data = { checkedAt: new Date().toISOString(), items: parseRankCheckSearch(JSON.parse(await res.text())) };
-    } catch {
-      return fail('store', 502);
+    } catch (e) {
+      const reason = e instanceof Error ? e.name : 'error';
+      console.warn(`rank-check: iTunes ${reason}`);
+      return fail('store', 502, reason);
     }
     // Empty answers are often transient (store hiccup): don't pin them for a day.
     if (cache && data.items.length > 0) {

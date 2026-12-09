@@ -72,6 +72,7 @@ export const home = {
     last14: 'Last 14 days',
   },
   pricing: {
+    seeAll: 'Plans & pricing',
     eyebrow: 'Pricing',
     betaTitle: 'Free during the public beta',
     betaLead: 'No card, no trial clock. Early users keep a discount when paid plans arrive.',

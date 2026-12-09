@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { BETA } from '@aso/shared';
 import { lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { Wordmark } from './wordmark';
@@ -15,7 +14,7 @@ export function SiteFooter({ lang = 'en' }: { lang?: Locale }) {
         <nav aria-label={t.label} className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href={lp(lang, '/ideas')} className="hover:text-text">{t.ideas}</Link>
           <Link href={lp(lang, '/top-charts')} className="hover:text-text">{t.topCharts}</Link>
-          <Link href={lp(lang, '/#pricing')} className="hover:text-text">{BETA ? t.freeBeta : t.pricing}</Link>
+          <Link href={lp(lang, '/pricing')} className="hover:text-text">{t.pricing}</Link>
           <Link href="/privacy" className="hover:text-text">{t.privacy}</Link>
           <Link href="/terms" className="hover:text-text">{t.terms}</Link>
         </nav>

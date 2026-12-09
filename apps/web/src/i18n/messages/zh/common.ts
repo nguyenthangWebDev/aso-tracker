@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: '跳到正文',
   nav: {
+    pricing: '价格',
     features: '功能',
     ideas: 'App 创意',
     ideasShort: '创意',

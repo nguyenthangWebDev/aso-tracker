@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: 'メインコンテンツへスキップ',
   nav: {
+    pricing: '料金',
     features: '機能',
     ideas: 'アプリのアイデア',
     ideasShort: 'アイデア',

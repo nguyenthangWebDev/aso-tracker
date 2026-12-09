@@ -74,6 +74,7 @@ export const home: Messages['home'] = {
     last14: '14 ngày qua',
   },
   pricing: {
+    seeAll: 'Xem bảng giá',
     eyebrow: 'Bảng giá',
     betaTitle: 'Miễn phí trong giai đoạn beta công khai',
     betaLead: 'Không cần thẻ, không giới hạn thời gian dùng thử. Người dùng sớm được giữ ưu đãi khi có gói trả phí.',

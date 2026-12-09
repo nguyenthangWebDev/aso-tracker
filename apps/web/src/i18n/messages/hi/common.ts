@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: 'सीधे कंटेंट पर जाएँ',
   nav: {
+    pricing: 'प्राइसिंग',
     features: 'फ़ीचर्स',
     ideas: 'ऐप आइडियाज़',
     ideasShort: 'आइडियाज़',

@@ -26,6 +26,7 @@ const ROOT_SEGMENTS = new Set([
   'auth',
   'privacy',
   'terms',
+  'pricing',
   'robots.txt',
   'sitemap.xml',
   'opengraph-image',
@@ -35,7 +36,7 @@ const ROOT_SEGMENTS = new Set([
   'fd2a052e634bdda95e9cd2488984fbd4.txt', // IndexNow key (scripts/indexnow.mjs)
 ]);
 /** Under /vi, /zh… only the localized public pages exist. */
-const LOCALIZED_SEGMENTS = new Set(['', 'top-charts', 'ideas']);
+const LOCALIZED_SEGMENTS = new Set(['', 'top-charts', 'ideas', 'pricing']);
 
 function validTopCharts(rest: string[]): boolean {
   const [store, country, category, chart, ...extra] = rest;

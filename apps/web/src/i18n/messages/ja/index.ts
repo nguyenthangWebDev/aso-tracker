@@ -5,5 +5,6 @@ import { charts } from './charts';
 import { ideas } from './ideas';
 import { app } from './app';
 import { auth } from './auth';
+import { pricing } from './pricing';
 
-export const ja: Messages = { common, home, charts, ideas, app, auth };
+export const ja: Messages = { common, home, charts, ideas, app, auth, pricing };

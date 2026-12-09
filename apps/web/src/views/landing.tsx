@@ -251,9 +251,14 @@ export async function Landing({ lang }: { lang: Locale }) {
                   <p className="text-sm font-medium text-accent-text">{t.pricing.eyebrow}</p>
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t.pricing.betaTitle}</h2>
                   <p className="mt-3 text-muted">{t.pricing.betaLead}</p>
-                  <Link href={cta.href} className="btn-primary mt-6 px-6 py-3">
-                    {t.pricing.betaCta}
-                  </Link>
+                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <Link href={cta.href} className="btn-primary px-6 py-3">
+                      {t.pricing.betaCta}
+                    </Link>
+                    <Link href={lp(lang, '/pricing')} className="text-sm text-accent-text hover:underline">
+                      {t.pricing.seeAll} →
+                    </Link>
+                  </div>
                 </div>
                 <ul className="space-y-2.5 text-sm">
                   {(t.planFeatures.free ?? PLANS.free.features).map((f) => (

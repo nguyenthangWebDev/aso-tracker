@@ -73,6 +73,7 @@ export const home: Messages['home'] = {
     last14: '直近14日',
   },
   pricing: {
+    seeAll: '料金プランを見る',
     eyebrow: '料金',
     betaTitle: 'パブリックベータ期間中は無料',
     betaLead: 'カード登録も試用期限もありません。有料プラン開始後も、早期ユーザーには割引が適用されます。',

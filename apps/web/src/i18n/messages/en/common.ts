@@ -2,6 +2,7 @@
 export const common = {
   skipToContent: 'Skip to content',
   nav: {
+    pricing: 'Pricing',
     features: 'Features',
     ideas: 'App ideas',
     ideasShort: 'Ideas',

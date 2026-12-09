@@ -73,6 +73,7 @@ export const home: Messages['home'] = {
     last14: '近 14 天',
   },
   pricing: {
+    seeAll: '查看价格方案',
     eyebrow: '价格',
     betaTitle: '公测期间免费',
     betaLead: '无需绑卡，没有试用期限。付费方案推出后，早期用户可保留折扣。',

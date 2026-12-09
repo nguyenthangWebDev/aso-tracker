@@ -26,7 +26,7 @@ export const tools: Messages['tools'] = {
       title: 'Kết quả App Store cho “{term}” tại {country}',
       showAll: 'Xem cả {n}',
       empty: 'Không tìm thấy app nào cho từ khóa này.',
-      checked: 'Dữ liệu ngày {date}. Thứ hạng lấy từ iTunes Search; trong ứng dụng App Store có thể lệch đôi chút.',
+      checked: 'Kiểm tra lúc {date}. Thứ hạng lấy từ iTunes Search; trong ứng dụng App Store có thể lệch đôi chút.',
       rank: 'Hạng',
       app: 'App',
       rating: 'Đánh giá',
@@ -45,9 +45,7 @@ export const tools: Messages['tools'] = {
       country: 'Hãy chọn quốc gia.',
       app: 'Đây không giống link App Store hoặc ID app.',
       android: 'Công cụ miễn phí này chỉ kiểm tra App Store. Thứ hạng Google Play được theo dõi trong bảng điều khiển.',
-      captcha: 'Hãy hoàn tất bước xác minh chống bot rồi thử lại.',
       rate_limited: 'Bạn kiểm tra quá nhiều lần. Đợi một phút rồi thử lại.',
-      busy: 'Đang có nhiều người kiểm tra. Thử lại sau một phút.',
       store: 'App Store không phản hồi. Thử lại sau giây lát.',
       network: 'Lỗi mạng. Kiểm tra kết nối rồi thử lại.',
     },
@@ -72,7 +70,7 @@ export const tools: Messages['tools'] = {
         },
         {
           q: 'Dữ liệu mới đến mức nào?',
-          a: 'Mỗi cặp từ khóa và quốc gia được tìm tối đa một lần mỗi ngày, nên ai kiểm tra cùng từ khóa trong ngày đều thấy cùng một bản chụp.',
+          a: 'Trực tiếp: mỗi lần kiểm tra đều hỏi App Store ngay lúc đó, nên bạn luôn thấy thứ tự hiện tại.',
         },
         {
           q: 'Có hỗ trợ Google Play không?',

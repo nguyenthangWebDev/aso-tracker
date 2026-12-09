@@ -1,9 +1,9 @@
 // Free public rank checker (/keyword-rank-checker): pure helpers, no I/O (tested).
-// App Store only — one live iTunes search per (keyword, country), cached 24h.
+// App Store only. The VISITOR'S BROWSER calls the iTunes Search API directly (it allows CORS):
+// Apple throttles/blocks shared Cloudflare egress IPs, and this way our servers never query the store.
 import { isSupportedCountry, normalizeKeyword, parseStoreInput } from '@aso/shared';
 
 export const RANK_CHECK_LIMIT = 200;
-export const RANK_CHECK_CACHE_SECONDS = 86_400;
 
 export interface RankCheckItem {
   id: string;
@@ -14,7 +14,7 @@ export interface RankCheckItem {
   ratings: number | null;
 }
 
-export type RankCheckError = 'keyword' | 'country' | 'app' | 'android' | 'captcha' | 'rate_limited' | 'busy' | 'store';
+export type RankCheckError = 'keyword' | 'country' | 'app' | 'android' | 'rate_limited' | 'store' | 'network';
 
 export interface RankCheckInput {
   term: string;
@@ -23,12 +23,10 @@ export interface RankCheckInput {
   appId: string | null;
 }
 
-export interface RankCheckResponse {
-  ok: true;
+export interface RankCheckResult {
   term: string;
   country: string;
   checkedAt: string;
-  cached: boolean;
   items: RankCheckItem[];
   /** Only when an app was given: 1-based rank or null (not in the top RANK_CHECK_LIMIT). */
   app: { id: string; rank: number | null } | null;
@@ -51,20 +49,8 @@ export function validateRankCheck(raw: { keyword?: unknown; country?: unknown; a
 }
 
 export function rankCheckSearchUrl(term: string, country: string): string {
-  return rankCheckSearchUrls(term, country)[0]!;
-}
-
-/**
- * Same iTunes search behind different front doors. iTunes rate-limits (429/403) some shared
- * Cloudflare egress IPs per host, so the API falls through this list in order.
- */
-export function rankCheckSearchUrls(term: string, country: string): string[] {
-  const q = new URLSearchParams({ term, country, entity: 'software', limit: String(RANK_CHECK_LIMIT) }).toString();
-  return [
-    `https://itunes.apple.com/search?${q}`,
-    `https://ax.itunes.apple.com/WebObjects/MZStoreServices.woa/wa/wsSearch?${q}`,
-    `https://itunes.apple.com/WebObjects/MZStoreServices.woa/wa/wsSearch?${q}`,
-  ];
+  const q = new URLSearchParams({ term, country, entity: 'software', limit: String(RANK_CHECK_LIMIT) });
+  return `https://itunes.apple.com/search?${q.toString()}`;
 }
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
@@ -94,9 +80,4 @@ export function parseRankCheckSearch(json: unknown): RankCheckItem[] {
 export function rankOf(items: readonly RankCheckItem[], appId: string): number | null {
   const i = items.findIndex((x) => x.id === appId);
   return i === -1 ? null : i + 1;
-}
-
-/** Cache key URL (Cache API needs a URL; never fetched). */
-export function rankCheckCacheKey(term: string, country: string): string {
-  return `https://rank-check.cache/v1/ios/${country}/${encodeURIComponent(term)}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRankCheckSearch, rankCheckCacheKey, rankCheckSearchUrl, rankOf, validateRankCheck } from '../src/lib/rank-check';
+import { parseRankCheckSearch, rankCheckSearchUrl, rankOf, validateRankCheck } from '../src/lib/rank-check';
 
 describe('validateRankCheck', () => {
   it('normalizes the keyword and accepts no app', () => {
@@ -47,10 +47,9 @@ describe('parseRankCheckSearch / rankOf', () => {
 });
 
 describe('urls', () => {
-  it('builds the search url and a cache key', () => {
+  it('builds the search url', () => {
     expect(rankCheckSearchUrl('habit tracker', 'us')).toBe(
       'https://itunes.apple.com/search?term=habit+tracker&country=us&entity=software&limit=200',
     );
-    expect(rankCheckCacheKey('habit tracker', 'us')).toBe('https://rank-check.cache/v1/ios/us/habit%20tracker');
   });
 });

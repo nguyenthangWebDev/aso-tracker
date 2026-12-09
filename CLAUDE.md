@@ -89,8 +89,8 @@ Lemon Squeezy ──webhook (HMAC)──► /api/webhooks/lemonsqueezy ──►
   - Android: tải trang Play (`fetch`), đọc `og:title` / `og:image`; 404 → báo "không tìm thấy". Developer để worker điền
     (`google-play-scraper` không chạy trên Workers).
   - Nếu store lỗi/timeout → vẫn lưu app với `name = null`, worker điền ở lần chạy kế tiếp.
-- Ngoại lệ 2 (09/12/2026, đã được chủ dự án đồng ý): công cụ miễn phí `/keyword-rank-checker` gọi iTunes **search** trực tiếp
-  qua `/api/rank-check` (chỉ App Store) — xem mục 12j.
+- Công cụ miễn phí `/keyword-rank-checker` (09/12/2026): **trình duyệt của khách** gọi thẳng iTunes search (CORS `*`),
+  server không gọi store — xem mục 12j.
 - Worker dùng **service role key** (bỏ qua RLS). Web dùng **anon key + session user** (bị RLS giới hạn).
   Ngoại lệ duy nhất ở web: route webhook dùng service role (`lib/supabase/admin.ts`).
 
@@ -570,9 +570,10 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 
 ### 12j. Công cụ miễn phí: App Store keyword rank checker (09/12/2026)
 - Trang `/keyword-rank-checker` (+ /vi /zh /ja /hi; ISR, `views/rank-checker.tsx`, chuỗi `i18n/messages/<locale>/tools.ts`), form client
-  `components/rank-checker.tsx` gọi `POST /api/rank-check` `{keyword, country, app?, token}` → top 200 app (iTunes search) + hạng app nếu có.
-- Hàm thuần `lib/rank-check.ts` (có test): kiểm tra input (link Google Play → lỗi `android`), parse kết quả, `rankOf`, khóa cache.
-- Bảo vệ: Turnstile (secret Worker `TURNSTILE_SECRET_KEY`; **thiếu secret thì bỏ qua bước này**), rate limit binding trong `wrangler.jsonc`
-  (`RANK_CHECK_IP_LIMITER` 4 lượt/phút/IP, `RANK_CHECK_STORE_LIMITER` 15 lượt gọi iTunes/phút), Cache API 24h theo (từ khóa, quốc gia) —
-  kết quả rỗng không cache. Middleware không chạy ở `/api/*`.
-- Nút Track → `/dashboard?add=<link>`; CTA đăng ký; JSON-LD WebApplication + FAQPage; có trong menu, footer, sitemap.
+  `components/rank-checker.tsx`: **trình duyệt gọi thẳng** `https://itunes.apple.com/search` (Apple trả `access-control-allow-origin: *`)
+  → top 200 app + hạng app của khách nếu có. Dùng IP của khách nên không tốn tài nguyên server, không cần captcha/rate limit.
+- Đã thử bản gọi từ Worker (Cache API + rate limit + Turnstile): Apple trả 429/403 cho ~50% request từ IP Cloudflare dùng chung,
+  kể cả endpoint `ax.itunes.apple.com` / `wsSearch` → bỏ. Đừng chuyển lại sang server.
+- Hàm thuần `lib/rank-check.ts` (có test): kiểm tra input (link Google Play → lỗi `android`), parse kết quả, `rankOf`.
+- Link chia sẻ `?keyword=&country=&app=` điền sẵn form (không tự chạy). Nút Track → `/dashboard?add=<link>`; CTA đăng ký;
+  JSON-LD WebApplication + FAQPage; có trong menu, footer, sitemap.

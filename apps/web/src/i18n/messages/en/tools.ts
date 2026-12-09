@@ -32,7 +32,7 @@ export const tools = {
       showAll: 'Show all {n}',
       empty: 'No apps found for this keyword.',
       /** {date} */
-      checked: 'Snapshot from {date}. Rank from iTunes Search data; the App Store app can differ slightly.',
+      checked: 'Checked {date}. Rank from iTunes Search data; the App Store app can differ slightly.',
       rank: 'Rank',
       app: 'App',
       rating: 'Rating',
@@ -53,9 +53,7 @@ export const tools = {
       country: 'Choose a country.',
       app: 'That does not look like an App Store link or app ID.',
       android: 'This free tool checks the App Store only. Google Play ranks are tracked in your dashboard.',
-      captcha: 'Please complete the bot check and try again.',
       rate_limited: 'Too many checks. Wait a minute and try again.',
-      busy: 'Lots of people are checking right now. Try again in a minute.',
       store: 'The App Store did not answer. Try again in a moment.',
       network: 'Network error. Check your connection and try again.',
     },
@@ -80,7 +78,7 @@ export const tools = {
         },
         {
           q: 'How fresh is the data?',
-          a: 'Each keyword and country is searched at most once a day, so everyone checking the same keyword that day sees the same snapshot.',
+          a: 'Live: every check asks the App Store at that moment, so you always see the current order.',
         },
         {
           q: 'Does it support Google Play?',

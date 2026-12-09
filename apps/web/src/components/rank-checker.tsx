@@ -5,11 +5,17 @@ import { useEffect, useRef, useState } from 'react';
 import { storeUrl } from '@aso/shared';
 import { INTL_LOCALE, fmt, localDate, type Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/messages';
-import type { RankCheckError, RankCheckResponse } from '@/lib/rank-check';
-import { RANK_CHECK_LIMIT } from '@/lib/rank-check';
+import {
+  RANK_CHECK_LIMIT,
+  parseRankCheckSearch,
+  rankCheckSearchUrl,
+  rankOf,
+  validateRankCheck,
+  type RankCheckError,
+  type RankCheckResult,
+} from '@/lib/rank-check';
 import { AppIcon } from './app-icon';
 import { IconPlus, IconSearch, IconSpinner } from './icons';
-import { Turnstile } from './turnstile';
 
 type T = Messages['tools']['rankChecker'];
 const FIRST_ROWS = 25;
@@ -26,10 +32,9 @@ export function RankChecker({
   signup: string;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<RankCheckError | 'network' | null>(null);
-  const [result, setResult] = useState<RankCheckResponse | null>(null);
+  const [error, setError] = useState<RankCheckError | null>(null);
+  const [result, setResult] = useState<RankCheckResult | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
   const form = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const nf = new Intl.NumberFormat(INTL_LOCALE[lang]);
@@ -50,33 +55,33 @@ export function RankChecker({
     e.preventDefault();
     if (busy) return;
     const data = new FormData(e.currentTarget);
-    const keyword = String(data.get('keyword') ?? '');
-    const country = String(data.get('country') ?? '');
-    const app = String(data.get('app') ?? '');
+    const app = String(data.get('app') ?? '').trim();
+    const v = validateRankCheck({ keyword: data.get('keyword'), country: data.get('country'), app });
+    if (!v.ok) {
+      setError(v.error);
+      return;
+    }
+    const { term, country, appId } = v.input;
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/rank-check', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ keyword, country, app, token: String(data.get('cf-turnstile-response') ?? '') }),
-      });
-      const json = (await res.json()) as RankCheckResponse | { ok: false; error: RankCheckError };
-      if (!json.ok) {
-        setError(json.error);
-      } else {
-        setResult(json);
-        setShowAll((json.app?.rank ?? 0) > FIRST_ROWS);
-        const q = new URLSearchParams({ keyword: json.term, country: json.country });
-        if (app.trim()) q.set('app', app.trim());
-        window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
-        requestAnimationFrame(() => resultRef.current?.focus());
+      // Straight from the visitor's browser to Apple (CORS allowed): no server in between.
+      const res = await fetch(rankCheckSearchUrl(term, country), { signal: AbortSignal.timeout(15_000) });
+      if (!res.ok) {
+        setError(res.status === 429 || res.status === 403 ? 'rate_limited' : 'store');
+        return;
       }
-    } catch {
-      setError('network');
+      const items = parseRankCheckSearch(JSON.parse(await res.text()));
+      setResult({ term, country, checkedAt: new Date().toISOString(), items, app: appId ? { id: appId, rank: rankOf(items, appId) } : null });
+      setShowAll((appId ? (rankOf(items, appId) ?? 0) : 0) > FIRST_ROWS);
+      const q = new URLSearchParams({ keyword: term, country });
+      if (app) q.set('app', app);
+      window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
+      requestAnimationFrame(() => resultRef.current?.focus());
+    } catch (err) {
+      setError(err instanceof SyntaxError || (err instanceof Error && err.message.startsWith('iTunes')) ? 'store' : 'network');
     } finally {
       setBusy(false);
-      setResetKey((k) => k + 1); // Turnstile tokens are single-use
     }
   }
 
@@ -86,7 +91,7 @@ export function RankChecker({
 
   return (
     <div>
-      <form ref={form} onSubmit={onSubmit} className="card grid gap-4 p-5 sm:p-6 md:grid-cols-[1fr_200px]" noValidate={false}>
+      <form ref={form} onSubmit={onSubmit} className="card grid gap-4 p-5 sm:p-6 md:grid-cols-[1fr_200px]">
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">{t.form.keyword}</span>
           <input name="keyword" required maxLength={100} placeholder={t.form.keywordPlaceholder} className="input" autoComplete="off" />
@@ -108,9 +113,8 @@ export function RankChecker({
             {t.form.appHint}
           </span>
         </label>
-        <div className="grid gap-3 md:col-span-2 md:grid-cols-[1fr_auto] md:items-center">
-          <Turnstile resetKey={resetKey} />
-          <button type="submit" className="btn-primary px-6 py-2.5" disabled={busy}>
+        <div className="md:col-span-2">
+          <button type="submit" className="btn-primary w-full px-6 py-2.5" disabled={busy}>
             {busy ? <IconSpinner className="animate-spin" /> : <IconSearch />}
             {busy ? t.form.checking : t.form.submit}
           </button>

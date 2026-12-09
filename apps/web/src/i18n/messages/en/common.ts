@@ -2,6 +2,7 @@
 export const common = {
   skipToContent: 'Skip to content',
   nav: {
+    rankChecker: 'Rank checker',
     pricing: 'Pricing',
     features: 'Features',
     ideas: 'App ideas',
@@ -15,6 +16,7 @@ export const common = {
     primary: 'Primary',
   },
   footer: {
+    rankChecker: 'Free rank checker',
     label: 'Footer',
     ideas: 'App ideas',
     topCharts: 'Top charts',

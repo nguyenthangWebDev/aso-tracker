@@ -34,8 +34,13 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return loading;
 }
 
-export function Turnstile() {
+/** `resetKey`: change it to get a fresh token (tokens are single-use) when the form is submitted without a reset. */
+export function Turnstile({ resetKey = 0 }: { resetKey?: number } = {}) {
   const box = useRef<HTMLDivElement>(null);
+  const widget = useRef<{ api: TurnstileApi; id: string } | null>(null);
+  useEffect(() => {
+    if (resetKey > 0 && widget.current) widget.current.api.reset(widget.current.id);
+  }, [resetKey]);
   useEffect(() => {
     const el = box.current;
     if (!TURNSTILE_SITE_KEY || !el) return;
@@ -56,11 +61,13 @@ export function Turnstile() {
           size: 'flexible',
           'response-field-name': 'cf-turnstile-response',
         });
+        widget.current = { api: t, id };
       })
       .catch(() => {});
     return () => {
       cancelled = true;
       form?.removeEventListener('reset', onReset);
+      widget.current = null;
       if (id) api?.remove(id);
     };
   }, []);

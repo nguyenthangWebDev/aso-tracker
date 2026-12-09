@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: '跳到正文',
   nav: {
+    rankChecker: '排名查询',
     pricing: '价格',
     features: '功能',
     ideas: 'App 创意',
@@ -17,6 +18,7 @@ export const common: Messages['common'] = {
     primary: '主导航',
   },
   footer: {
+    rankChecker: '免费排名查询',
     label: '页脚',
     ideas: 'App 创意',
     topCharts: '排行榜',

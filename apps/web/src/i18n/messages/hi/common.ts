@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: 'सीधे कंटेंट पर जाएँ',
   nav: {
+    rankChecker: 'रैंक चेकर',
     pricing: 'प्राइसिंग',
     features: 'फ़ीचर्स',
     ideas: 'ऐप आइडियाज़',
@@ -17,6 +18,7 @@ export const common: Messages['common'] = {
     primary: 'मुख्य',
   },
   footer: {
+    rankChecker: 'मुफ़्त रैंक चेकर',
     label: 'फ़ुटर',
     ideas: 'ऐप आइडियाज़',
     topCharts: 'टॉप चार्ट्स',

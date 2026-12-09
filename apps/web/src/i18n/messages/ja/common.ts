@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: 'メインコンテンツへスキップ',
   nav: {
+    rankChecker: '順位チェック',
     pricing: '料金',
     features: '機能',
     ideas: 'アプリのアイデア',
@@ -17,6 +18,7 @@ export const common: Messages['common'] = {
     primary: 'メイン',
   },
   footer: {
+    rankChecker: '無料順位チェッカー',
     label: 'フッター',
     ideas: 'アプリのアイデア',
     topCharts: 'ランキング',

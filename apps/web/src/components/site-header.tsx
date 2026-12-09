@@ -6,7 +6,7 @@ import { LanguageSwitcher } from './language-switcher';
 import { Wordmark } from './wordmark';
 
 /** Public header: sticky, frosted, same on every public page. */
-export function SiteHeader({ active, lang = 'en' }: { active?: 'ideas' | 'home' | 'charts' | 'pricing'; lang?: Locale }) {
+export function SiteHeader({ active, lang = 'en' }: { active?: 'ideas' | 'home' | 'charts' | 'pricing' | 'rankChecker'; lang?: Locale }) {
   const t = getMessages(lang).common.nav;
   const link = (href: string, label: string, isActive = false) => (
     <Link
@@ -24,9 +24,9 @@ export function SiteHeader({ active, lang = 'en' }: { active?: 'ideas' | 'home' 
           <Wordmark logoClassName="h-7 w-7" />
         </Link>
         <nav aria-label={t.primary} className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-4">
-          {link('/#features', t.features)}
           {link('/ideas', t.ideas, active === 'ideas')}
           {link('/top-charts', t.topCharts, active === 'charts')}
+          {link('/keyword-rank-checker', t.rankChecker, active === 'rankChecker')}
           {link('/pricing', t.pricing, active === 'pricing')}
           <Link href={lp(lang, '/ideas')} className={`hidden px-2 min-[440px]:inline md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
             {t.ideasShort}

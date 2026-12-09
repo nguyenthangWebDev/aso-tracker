@@ -4,6 +4,7 @@ import type { Messages } from '../types';
 export const common: Messages['common'] = {
   skipToContent: 'Chuyển đến nội dung',
   nav: {
+    rankChecker: 'Kiểm tra thứ hạng',
     pricing: 'Bảng giá',
     features: 'Tính năng',
     ideas: 'Ý tưởng app',
@@ -17,6 +18,7 @@ export const common: Messages['common'] = {
     primary: 'Chính',
   },
   footer: {
+    rankChecker: 'Công cụ kiểm tra thứ hạng',
     label: 'Chân trang',
     ideas: 'Ý tưởng app',
     topCharts: 'Bảng xếp hạng',

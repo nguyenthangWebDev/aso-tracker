@@ -20,6 +20,12 @@
       "id": "96848111540f47c3a4f17e6cca2d80de"
     }
   ],
+  // Free rank checker (/api/rank-check): per visitor IP, and live iTunes searches overall.
+  // Limits are per Cloudflare location; periods can only be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "RANK_CHECK_IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 4, "period": 60 } },
+    { "name": "RANK_CHECK_STORE_LIMITER", "namespace_id": "1002", "simple": { "limit": 15, "period": 60 } }
+  ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
@@ -32,4 +38,6 @@
   // Secrets (not in this file): run
   //   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
   //   npx wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
+  //   npx wrangler secret put GOOGLE_CLIENT_SECRET
+  //   npx wrangler secret put TURNSTILE_SECRET_KEY   (rank checker bot check; same widget as the login forms)
 }

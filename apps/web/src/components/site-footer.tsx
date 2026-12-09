@@ -12,6 +12,7 @@ export function SiteFooter({ lang = 'en' }: { lang?: Locale }) {
           <Wordmark logoClassName="h-5 w-5" />
         </Link>
         <nav aria-label={t.label} className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href={lp(lang, '/keyword-rank-checker')} className="hover:text-text">{t.rankChecker}</Link>
           <Link href={lp(lang, '/ideas')} className="hover:text-text">{t.ideas}</Link>
           <Link href={lp(lang, '/top-charts')} className="hover:text-text">{t.topCharts}</Link>
           <Link href={lp(lang, '/pricing')} className="hover:text-text">{t.pricing}</Link>

@@ -6,5 +6,6 @@ import { ideas } from './ideas';
 import { app } from './app';
 import { auth } from './auth';
 import { pricing } from './pricing';
+import { tools } from './tools';
 
-export const ja: Messages = { common, home, charts, ideas, app, auth, pricing };
+export const ja: Messages = { common, home, charts, ideas, app, auth, pricing, tools };

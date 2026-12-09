@@ -27,7 +27,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_PUIsFMePtbpX5NHkpPhFPw_kj0yG5Ds
       NEXT_PUBLIC_SITE_URL: https://appranktracker.com
       NEXT_PUBLIC_LS_CHECKOUT_URL: ${{ vars.NEXT_PUBLIC_LS_CHECKOUT_URL }}
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: '' # public site key; set it, deploy, THEN enable CAPTCHA in Supabase
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGm5GrBBbp9jiGsr # public; deployed BEFORE enabling CAPTCHA in Supabase
       NEXT_PUBLIC_AUTH_GOOGLE: '1' # Google provider enabled in Supabase (07/12/2026)
       NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: '' # Search Console HTML-tag token (optional if verified by DNS)
       NEXT_PUBLIC_BING_SITE_VERIFICATION: '' # Bing Webmaster msvalidate.01 (optional)

@@ -71,6 +71,22 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<boolea
   }
 }
 
+/**
+ * iTunes answers 429 to some shared Cloudflare egress IPs; another attempt usually
+ * leaves from a different IP and succeeds. 3 tries, short pauses (visitor is waiting).
+ */
+async function searchWithRetry(url: string): Promise<Response> {
+  const pauses = [400, 1200];
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    const retryable = res.status === 429 || res.status === 403 || res.status >= 500;
+    const pause = pauses[attempt];
+    if (!retryable || pause === undefined) return res;
+    console.warn(`rank-check: iTunes HTTP ${res.status}, retrying`);
+    await new Promise((r) => setTimeout(r, pause));
+  }
+}
+
 export async function POST(req: Request) {
   let raw: Record<string, unknown>;
   try {
@@ -107,10 +123,7 @@ export async function POST(req: Request) {
     // iTunes allows ~20 requests/min per IP: cap live searches across all visitors.
     if (b.global && !(await b.global.limit({ key: 'itunes' })).success) return fail('busy', 503);
     try {
-      const res = await fetch(rankCheckSearchUrl(term, country), {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(10_000),
-      });
+      const res = await searchWithRetry(rankCheckSearchUrl(term, country));
       if (!res.ok) {
         console.warn(`rank-check: iTunes HTTP ${res.status}`);
         return fail('store', 502, res.status);

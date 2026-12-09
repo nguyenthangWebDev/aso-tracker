@@ -18,13 +18,14 @@ export const pricing: Messages['pricing'] = {
   },
   pro: {
     name: 'Pro',
-    badge: 'ベータ終了後',
-    note: '複数のアプリを持つスタジオ向け。ベータユーザーは割引を継続できます。',
-    cta: '今すぐ無料で使う',
+    badge: 'ベータ終了後に適用',
+    note: '有料プランはベータ終了後に開始します。現在はすべて無料で、ベータユーザーは割引を継続できます。',
+    cta: 'ベータ終了後に提供',
     ctaPaid: 'Pro で始める',
   },
   compare: {
     title: 'プラン比較',
+    proLater: 'Pro（今後）',
     feature: '機能',
     keywords: 'トラッキングするキーワード',
     apps: 'アプリ数',

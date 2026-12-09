@@ -58,13 +58,8 @@ export function PricingPage({ lang }: { lang: Locale }) {
       inLanguage: HTML_LANG[lang],
       offers: [
         { '@type': 'Offer', name: t.free.name, price: 0, priceCurrency: 'USD' },
-        {
-          '@type': 'Offer',
-          name: t.pro.name,
-          price: PLANS.pro.priceMonthlyUsd,
-          priceCurrency: 'USD',
-          ...(BETA ? { availability: 'https://schema.org/PreOrder' } : {}),
-        },
+        // During the beta nothing is for sale, so only the free offer is published.
+        ...(BETA ? [] : [{ '@type': 'Offer', name: t.pro.name, price: PLANS.pro.priceMonthlyUsd, priceCurrency: 'USD' }]),
       ],
     },
     {
@@ -112,26 +107,40 @@ export function PricingPage({ lang }: { lang: Locale }) {
           </section>
 
           {/* Pro */}
-          <section aria-labelledby="plan-pro" className="card flex flex-col p-8">
+          <section aria-labelledby="plan-pro" aria-describedby={BETA ? 'plan-pro-note' : undefined} className="card flex flex-col p-8">
             <div className="flex items-center justify-between gap-3">
               <h2 id="plan-pro" className="text-lg font-semibold">{t.pro.name}</h2>
-              {BETA && <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted">{t.pro.badge}</span>}
+              {BETA && <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-xs text-amber-200">{t.pro.badge}</span>}
             </div>
-            <p className="mt-4">
-              <span className="text-5xl font-semibold tracking-tight">${PLANS.pro.priceMonthlyUsd}</span>
+            <p className={`mt-4 ${BETA ? 'text-muted' : ''}`}>
+              <span className={`text-5xl font-semibold tracking-tight ${BETA ? 'line-through decoration-2 decoration-faint' : ''}`}>
+                ${PLANS.pro.priceMonthlyUsd}
+              </span>
               <span className="ml-1 text-muted">{t.perMonth}</span>
             </p>
-            <p className="mt-3 text-sm text-muted">{t.pro.note}</p>
-            <ul className="mt-6 flex-1 space-y-2.5 text-sm">
+            {BETA ? (
+              <p id="plan-pro-note" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-2 text-sm text-amber-100">
+                {t.pro.note}
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">{t.pro.note}</p>
+            )}
+            <ul className={`mt-6 flex-1 space-y-2.5 text-sm ${BETA ? 'text-muted' : ''}`}>
               {(features.pro ?? PLANS.pro.features).map((f) => (
                 <li key={f} className="flex gap-2.5">
                   <IconCheck className="mt-0.5 shrink-0 text-up" /> {f}
                 </li>
               ))}
             </ul>
-            <Link href={BETA ? signup : '/billing'} className="btn-ghost mt-8 w-full py-3">
-              {BETA ? t.pro.cta : t.pro.ctaPaid}
-            </Link>
+            {BETA ? (
+              <button type="button" disabled className="btn-ghost mt-8 w-full cursor-not-allowed py-3 opacity-60">
+                {t.pro.cta}
+              </button>
+            ) : (
+              <Link href="/billing" className="btn-ghost mt-8 w-full py-3">
+                {t.pro.ctaPaid}
+              </Link>
+            )}
           </section>
         </div>
 
@@ -143,7 +152,7 @@ export function PricingPage({ lang }: { lang: Locale }) {
                 <tr>
                   <th scope="col" className="px-3 py-3 font-medium sm:px-5">{t.compare.feature}</th>
                   <th scope="col" className="w-20 px-2 py-3 text-center font-medium sm:w-32 sm:px-5">{BETA ? t.free.name : m.home.pricing.planNames.free}</th>
-                  <th scope="col" className="w-20 px-2 py-3 text-center font-medium sm:w-32 sm:px-5">{t.pro.name}</th>
+                  <th scope="col" className="w-20 px-2 py-3 text-center font-medium sm:w-32 sm:px-5">{BETA ? t.compare.proLater : t.pro.name}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -151,7 +160,7 @@ export function PricingPage({ lang }: { lang: Locale }) {
                   <tr key={label}>
                     <th scope="row" className="px-3 py-3 text-left font-normal text-secondary sm:px-5">{label}</th>
                     <td className="px-2 py-3 text-center tabular-nums sm:px-5">{a}</td>
-                    <td className="px-2 py-3 text-center tabular-nums sm:px-5">{b}</td>
+                    <td className={`px-2 py-3 text-center tabular-nums sm:px-5 ${BETA ? 'text-muted opacity-70' : ''}`}>{b}</td>
                   </tr>
                 ))}
               </tbody>

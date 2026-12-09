@@ -18,13 +18,14 @@ export const pricing: Messages['pricing'] = {
   },
   pro: {
     name: 'Pro',
-    badge: 'Sau giai đoạn beta',
-    note: 'Dành cho studio có nhiều app. Người dùng beta được giữ ưu đãi.',
-    cta: 'Dùng miễn phí ngay',
+    badge: 'Áp dụng sau beta',
+    note: 'Gói trả phí chỉ áp dụng sau giai đoạn beta. Hiện tại mọi thứ đều miễn phí, người dùng beta sẽ được giữ ưu đãi.',
+    cta: 'Áp dụng sau beta',
     ctaPaid: 'Bắt đầu với Pro',
   },
   compare: {
     title: 'So sánh các gói',
+    proLater: 'Pro (sau beta)',
     feature: 'Tính năng',
     keywords: 'Từ khóa theo dõi',
     apps: 'Số app',

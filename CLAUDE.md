@@ -563,5 +563,5 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - IndexNow: key file `public/fd2a052e634bdda95e9cd2488984fbd4.txt` (được phép trong route-guard), `scripts/indexnow.mjs`; chạy sau deploy (toàn sitemap), sau top-charts hằng ngày (/top-charts), sau app-ideas hằng tuần (/ideas); workflow `indexnow.yml` để chạy tay.
 - Xác minh Search Console / Bing: DNS (khuyên dùng) hoặc thẻ meta qua `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` trong deploy.yml.
 - Trang chart có đoạn "Today at a glance" sinh từ dữ liệu (`lib/chart-insights.ts`, có test; chuỗi `charts.chart.glance`) để 3.000+ trang không trùng nội dung.
-- Trang `/pricing` (+ 4 bản dịch; `views/pricing.tsx`, chuỗi `i18n/messages/<locale>/pricing.ts`): 2 gói từ `PLANS`, bảng so sánh, FAQ giá, JSON-LD (Offer Pro `PreOrder` khi BETA). Menu và footer trỏ về đây.
+- Trang `/pricing` (+ 4 bản dịch; `views/pricing.tsx`, chuỗi `i18n/messages/<locale>/pricing.ts`): 2 gói từ `PLANS`, bảng so sánh, FAQ giá, JSON-LD (khi BETA chỉ có Offer Free). Khi BETA: thẻ Pro mờ, giá gạch ngang, nút disabled "Áp dụng sau beta", cột Pro trong bảng ghi "Pro (sau beta)". Menu và footer trỏ về đây.
 - Icon app giữ `alt=""` (trang trí, tên app nằm ngay cạnh); HTML trang chart ~460 KB nhưng nén chỉ ~31 KB.

@@ -17,13 +17,14 @@ export const pricing = {
   },
   pro: {
     name: 'Pro',
-    badge: 'After the beta',
-    note: 'For studios with several apps. Beta users keep a discount.',
-    cta: 'Start free now',
+    badge: 'Applies after the beta',
+    note: 'Paid plans start after the beta. Today everything is free, and beta users will keep a discount.',
+    cta: 'Available after the beta',
     ctaPaid: 'Start with Pro',
   },
   compare: {
     title: 'Compare plans',
+    proLater: 'Pro (later)',
     feature: 'Feature',
     keywords: 'Tracked keywords',
     apps: 'Apps',

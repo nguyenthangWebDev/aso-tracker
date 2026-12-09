@@ -18,13 +18,14 @@ export const pricing: Messages['pricing'] = {
   },
   pro: {
     name: 'Pro',
-    badge: '测试结束后推出',
-    note: '适合拥有多个 App 的工作室。测试用户可保留折扣。',
-    cta: '立即免费使用',
+    badge: '测试结束后适用',
+    note: '付费套餐将在测试结束后推出。目前全部免费，测试用户将保留折扣。',
+    cta: '测试结束后开放',
     ctaPaid: '开始使用 Pro',
   },
   compare: {
     title: '套餐对比',
+    proLater: 'Pro（稍后）',
     feature: '功能',
     keywords: '追踪关键词',
     apps: 'App 数量',

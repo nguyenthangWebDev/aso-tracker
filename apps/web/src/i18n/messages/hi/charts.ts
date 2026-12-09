@@ -40,6 +40,17 @@ export const charts: Messages['charts'] = {
     ctaTitle: 'क्या आपका ऐप इस लिस्ट में है?',
     ctaBody: 'इसकी कीवर्ड रैंकिंग और कॉम्पिटिटर्स को हर दिन ट्रैक करें — बीटा के दौरान मुफ़्त।',
     ctaButton: 'अपना ऐप ट्रैक करें — मुफ़्त',
+    glance: {
+      title: 'आज की झलक',
+      leaders: 'इस चार्ट में {first} #1 पर है, उसके बाद {second} और {third} हैं।',
+      leader: 'इस चार्ट में {first} #1 पर है।',
+      newMany: 'आज {count} ऐप्स नए टॉप 100 में आए और {dropped} बाहर हो गए।',
+      newOne: 'आज 1 ऐप नया टॉप 100 में आया और {dropped} बाहर हो गए।',
+      newNone: 'आज टॉप 100 में कोई नया ऐप नहीं आया।',
+      climber: 'सबसे ज़्यादा ऊपर चढ़ने वाला ऐप {name} है, {by} स्थान ऊपर #{position} पर।',
+      faller: 'सबसे ज़्यादा गिरने वाला ऐप {name} है, {by} स्थान नीचे #{position} पर।',
+      developer: 'इस चार्ट में सबसे ज़्यादा ऐप्स {developer} के हैं ({count})।',
+    },
   },
   teaser: {
     title: 'टॉप चार्ट्स',

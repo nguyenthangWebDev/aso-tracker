@@ -45,6 +45,18 @@ export const charts = {
     ctaTitle: 'Is your app on this list?',
     ctaBody: 'Track its keyword rankings and competitors every day — free during the beta.',
     ctaButton: 'Track your app — free',
+    /** "Today at a glance" paragraph, built from today's vs yesterday's data. */
+    glance: {
+      title: 'Today at a glance',
+      leaders: '{first} is #1 in this chart, ahead of {second} and {third}.',
+      leader: '{first} is #1 in this chart.',
+      newMany: '{count} apps are new to the top 100 today and {dropped} dropped out.',
+      newOne: 'One app is new to the top 100 today and {dropped} dropped out.',
+      newNone: 'No new apps entered the top 100 today.',
+      climber: 'The biggest climber is {name}, up {by} places to #{position}.',
+      faller: 'The biggest drop is {name}, down {by} places to #{position}.',
+      developer: '{developer} has the most apps in this chart ({count}).',
+    },
   },
   teaser: {
     title: 'Top charts',

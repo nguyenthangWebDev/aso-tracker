@@ -21,6 +21,7 @@ import { ChartList, climbers } from '@/components/chart-list';
 import { AppIcon } from '@/components/app-icon';
 import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
+import { chartInsights, type ChartInsights } from '@/lib/chart-insights';
 import { siteUrl } from '@/lib/site';
 import { INTL_LOCALE, fmt, languageAlternates, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages, type Messages } from '@/i18n/messages';
@@ -41,6 +42,25 @@ type Sel = NonNullable<ReturnType<typeof resolve>>;
 /** "Apps" for the All apps category, otherwise the category name. */
 function what(m: Messages, sel: Sel) {
   return sel.category.id === 'all' ? m.charts.chart.allApps : categoryLabel(m, sel.category.id);
+}
+
+/** Data-driven "Today at a glance" sentences: gives every chart page its own text. */
+function glanceSentences(m: Messages, g: ChartInsights): string[] {
+  const t = m.charts.chart.glance;
+  const out: string[] = [];
+  const [first, second, third] = g.leaders;
+  if (first && second && third) out.push(fmt(t.leaders, { first, second, third }));
+  else if (first) out.push(fmt(t.leader, { first }));
+  if (g.newEntries !== null) {
+    const dropped = String(g.dropped ?? 0);
+    out.push(
+      g.newEntries === 0 ? t.newNone : g.newEntries === 1 ? fmt(t.newOne, { dropped }) : fmt(t.newMany, { count: String(g.newEntries), dropped }),
+    );
+  }
+  if (g.climber) out.push(fmt(t.climber, { name: g.climber.name, by: String(g.climber.by), position: String(g.climber.position) }));
+  if (g.faller) out.push(fmt(t.faller, { name: g.faller.name, by: String(g.faller.by), position: String(g.faller.position) }));
+  if (g.topDeveloper) out.push(fmt(t.developer, { developer: g.topDeveloper.name, count: String(g.topDeveloper.count) }));
+  return out;
 }
 
 function headline(lang: Locale, m: Messages, sel: Sel) {
@@ -84,6 +104,7 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
   const t = m.charts.chart;
   const data = await getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true });
   const top = climbers(data.items, data.previous);
+  const glance = glanceSentences(m, chartInsights(data.items, data.previous));
   const path = lp(lang, chartPath(sel.platform, sel.country, sel.category.id, sel.chart));
   const store = m.common.stores[sel.platform];
   const otherPlatform = sel.platform === 'ios' ? 'android' : 'ios';
@@ -123,6 +144,15 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
         <p className="mt-3 text-sm text-faint">
           {data.checkedOn ? fmt(t.updated, { date: localDate(lang, data.checkedOn, 'long') }) : t.collectedDaily}
         </p>
+
+        {glance.length > 0 && (
+          <section aria-labelledby="glance" className="mt-5 max-w-3xl">
+            <h2 id="glance" className="text-sm font-semibold uppercase tracking-wide text-faint">
+              {t.glance.title}
+            </h2>
+            <p className="mt-1.5 text-secondary">{glance.join(lang === 'zh' || lang === 'ja' ? '' : ' ')}</p>
+          </section>
+        )}
 
         <nav aria-label={t.chartTypeNav} className="mt-6 flex flex-wrap gap-2">
           {CHART_TYPES.map((c) => (

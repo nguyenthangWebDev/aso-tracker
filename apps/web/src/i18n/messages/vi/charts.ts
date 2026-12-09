@@ -46,6 +46,17 @@ export const charts: Messages['charts'] = {
     ctaTitle: 'App của bạn có trong danh sách này?',
     ctaBody: 'Theo dõi thứ hạng từ khóa và đối thủ của app mỗi ngày — miễn phí trong giai đoạn beta.',
     ctaButton: 'Theo dõi app — miễn phí',
+    glance: {
+      title: 'Tóm tắt hôm nay',
+      leaders: '{first} đứng #1 bảng này, tiếp theo là {second} và {third}.',
+      leader: '{first} đứng #1 bảng này.',
+      newMany: 'Hôm nay có {count} app mới vào top 100 và {dropped} app rời bảng.',
+      newOne: 'Hôm nay có 1 app mới vào top 100 và {dropped} app rời bảng.',
+      newNone: 'Hôm nay không có app mới nào vào top 100.',
+      climber: 'Tăng hạng mạnh nhất là {name}, lên {by} bậc, đứng #{position}.',
+      faller: 'Giảm hạng mạnh nhất là {name}, xuống {by} bậc, còn #{position}.',
+      developer: '{developer} có nhiều app nhất trong bảng này ({count} app).',
+    },
   },
   teaser: {
     title: 'Bảng xếp hạng',

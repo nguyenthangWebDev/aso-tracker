@@ -47,6 +47,17 @@ export const charts: Messages['charts'] = {
     ctaTitle: 'あなたのアプリはランクインしていますか？',
     ctaBody: 'キーワード順位と競合アプリを毎日追跡できます。ベータ期間中は無料です。',
     ctaButton: 'アプリを追跡する — 無料',
+    glance: {
+      title: '今日のまとめ',
+      leaders: 'このランキングの 1 位は {first}。{second}、{third} が続きます。',
+      leader: 'このランキングの 1 位は {first} です。',
+      newMany: '今日は {count} 本のアプリが新たにトップ 100 入りし、{dropped} 本が圏外になりました。',
+      newOne: '今日は 1 本のアプリが新たにトップ 100 入りし、{dropped} 本が圏外になりました。',
+      newNone: '今日はトップ 100 に新しく入ったアプリはありません。',
+      climber: '最も順位を上げたのは {name} で、{by} 位アップの {position} 位です。',
+      faller: '最も順位を下げたのは {name} で、{by} 位ダウンの {position} 位です。',
+      developer: 'このランキングで最も多くのアプリを持つのは {developer}（{count} 本）です。',
+    },
   },
   teaser: {
     title: 'ランキング',

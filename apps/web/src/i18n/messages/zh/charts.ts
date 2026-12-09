@@ -47,6 +47,17 @@ export const charts: Messages['charts'] = {
     ctaTitle: '你的 App 在榜上吗？',
     ctaBody: '每天追踪它的关键词排名和竞品——公测期间免费。',
     ctaButton: '免费追踪你的 App',
+    glance: {
+      title: '今日概览',
+      leaders: '{first} 位列本榜第 1，其后是 {second} 和 {third}。',
+      leader: '{first} 位列本榜第 1。',
+      newMany: '今天有 {count} 款 App 新进入前 100 名，{dropped} 款跌出榜单。',
+      newOne: '今天有 1 款 App 新进入前 100 名，{dropped} 款跌出榜单。',
+      newNone: '今天没有新的 App 进入前 100 名。',
+      climber: '上升最快的是 {name}，上升 {by} 位至第 {position} 名。',
+      faller: '下降最多的是 {name}，下降 {by} 位至第 {position} 名。',
+      developer: '{developer} 在本榜中的 App 最多（{count} 款）。',
+    },
   },
   teaser: {
     title: '排行榜',

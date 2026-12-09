@@ -28,6 +28,7 @@ const ROOT_SEGMENTS = new Set([
   'privacy',
   'terms',
   'pricing',
+  'help',
   'keyword-rank-checker',
   'guides',
   'compare',
@@ -40,7 +41,7 @@ const ROOT_SEGMENTS = new Set([
   'fd2a052e634bdda95e9cd2488984fbd4.txt', // IndexNow key (scripts/indexnow.mjs)
 ]);
 /** Under /vi, /zh… only the localized public pages exist. */
-const LOCALIZED_SEGMENTS = new Set(['', 'top-charts', 'ideas', 'pricing', 'keyword-rank-checker']);
+const LOCALIZED_SEGMENTS = new Set(['', 'top-charts', 'ideas', 'pricing', 'keyword-rank-checker', 'help']);
 
 function validTopCharts(rest: string[]): boolean {
   const [store, country, category, chart, ...extra] = rest;

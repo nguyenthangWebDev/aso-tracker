@@ -16,6 +16,7 @@ export function SiteFooter({ lang = 'en' }: { lang?: Locale }) {
           <Link href={lp(lang, '/ideas')} className="hover:text-text">{t.ideas}</Link>
           <Link href={lp(lang, '/top-charts')} className="hover:text-text">{t.topCharts}</Link>
           <Link href={lp(lang, '/pricing')} className="hover:text-text">{t.pricing}</Link>
+          <Link href={lp(lang, '/help')} className="hover:text-text">{t.help}</Link>
           <Link href="/guides" hrefLang="en" className="hover:text-text">{t.guides}</Link>
           <Link href="/compare" hrefLang="en" className="hover:text-text">{t.compare}</Link>
           <Link href="/privacy" className="hover:text-text">{t.privacy}</Link>

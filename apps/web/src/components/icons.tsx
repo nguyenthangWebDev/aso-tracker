@@ -23,6 +23,7 @@ import {
   X,
   type LucideProps,
   KeyRound,
+  CircleHelp,
 } from 'lucide-react';
 
 // One icon set (Lucide, 2px stroke) with two size tokens. Decorative by default.
@@ -48,6 +49,7 @@ export const IconTrend = (p: LucideProps) => <TrendingUp {...md} {...p} />;
 export const IconAlert = (p: LucideProps) => <AlertTriangle {...md} {...p} />;
 export const IconBulb = (p: LucideProps) => <Lightbulb {...md} {...p} />;
 export const IconSpinner = (p: LucideProps) => <Loader2 {...md} {...p} />;
+export const IconHelp = (p: LucideProps) => <CircleHelp {...md} {...p} />;
 export const IconSwords = (p: LucideProps) => <Swords {...md} {...p} />;
 
 /** Rank change: arrow icon + amount, with screen-reader text (not color alone). */

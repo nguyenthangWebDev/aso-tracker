@@ -65,5 +65,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Everything except build assets, images and the payment webhook (no session).
-  matcher: ['/((?!_next/|api/webhooks|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?)$).*)'],
+  matcher: ['/((?!_next/|api/webhooks|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?|mp4)$).*)'],
 };

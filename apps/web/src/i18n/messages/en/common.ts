@@ -16,6 +16,7 @@ export const common = {
     primary: 'Primary',
   },
   footer: {
+    help: 'Help',
     guides: 'Guides',
     compare: 'Compare',
     rankChecker: 'Free rank checker',

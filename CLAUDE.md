@@ -590,3 +590,11 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   ghi ngày kiểm tra `COMPARE_CHECKED`, link trang giá của họ (nofollow), không bịa số. Cập nhật lại định kỳ.
 - Bộ tài liệu backlink/ra mắt cho chủ dự án: `marketing/launch-kit.md`.
 - `isLocalizedPath` (bộ chọn ngôn ngữ) giờ gồm `/pricing`, `/keyword-rank-checker`.
+
+### 12l. Trang hướng dẫn `/help` (09/12/2026)
+- `/help` (+ /vi /zh /ja /hi; ISR 1 ngày, `views/help.tsx`, chuỗi `i18n/messages/<locale>/help.ts`): 4 phần, mỗi phần 1 video + các bước + mẹo, FAQ, CTA.
+  JSON-LD VideoObject cho từng video + FAQPage. Có trong footer, sidebar khu đăng nhập ("How to use"), sitemap, `isLocalizedPath`.
+- Video tĩnh: `public/videos/help/{en,vi}/<n>-*.mp4` + ảnh poster `.jpg` (`preload="none"`). /vi dùng video giao diện tiếng Việt,
+  các ngôn ngữ khác dùng video tiếng Anh. Thời lượng khai báo trong `VIDEOS` (views/help.tsx) — quay lại video thì sửa luôn.
+- Quay bằng Playwright với tài khoản thử `delivered+…@resend.dev` (đăng nhập qua admin `generateLink`, không gửi email), xóa tài khoản sau khi quay.
+  Khi quay, form thêm đối thủ / lưu cảnh báo đôi lúc kẹt "Adding…/Saving…" dù server trả 200 (không tái hiện khi chạy Playwright không quay) — script tải lại trang sau 9 giây.

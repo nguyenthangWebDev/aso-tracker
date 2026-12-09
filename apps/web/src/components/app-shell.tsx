@@ -4,11 +4,11 @@ import { BETA } from '@aso/shared';
 import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { AppIcon } from './app-icon';
-import { IconBarChart, IconBulb, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
+import { IconBarChart, IconBulb, IconHelp, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
 import { Wordmark } from './wordmark';
 import { LanguageSwitcher } from './language-switcher';
 import { SetHtmlLang } from './set-html-lang';
-import { HTML_LANG } from '@/i18n/config';
+import { HTML_LANG, lp } from '@/i18n/config';
 import { getMessages, type Messages } from '@/i18n/messages';
 import { cookieLocale } from '@/i18n/server';
 
@@ -39,7 +39,7 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
   );
 }
 
-function NavContent({ apps, active, planName, email, t }: { apps: NavApp[]; active: string; planName: string; email: string; t: ShellText }) {
+function NavContent({ apps, active, planName, email, t, helpHref }: { apps: NavApp[]; active: string; planName: string; email: string; t: ShellText; helpHref: string }) {
   return (
     <>
       <nav className="space-y-1" aria-label={t.main}>
@@ -51,6 +51,9 @@ function NavContent({ apps, active, planName, email, t }: { apps: NavApp[]; acti
         </NavLink>
         <NavLink href="/top-charts">
           <IconTrophy /> {t.topCharts}
+        </NavLink>
+        <NavLink href={helpHref}>
+          <IconHelp /> {t.help}
         </NavLink>
         {!BETA && (
           <NavLink href="/billing" active={active === 'billing'}>
@@ -120,7 +123,7 @@ export async function AppShell({
 }) {
   const [apps, locale] = await Promise.all([loadApps(supabase), cookieLocale()]);
   const t = getMessages(locale).app.shell;
-  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} t={t} />;
+  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} t={t} helpHref={lp(locale, '/help')} />;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
       <SetHtmlLang lang={HTML_LANG[locale]} />

@@ -7,5 +7,6 @@ import { app } from './app';
 import { auth } from './auth';
 import { pricing } from './pricing';
 import { tools } from './tools';
+import { help } from './help';
 
-export const zh: Messages = { common, home, charts, ideas, app, auth, pricing, tools };
+export const zh: Messages = { common, home, charts, ideas, app, auth, pricing, tools, help };

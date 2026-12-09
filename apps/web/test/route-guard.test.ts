@@ -6,7 +6,7 @@ describe('isKnownPath', () => {
     '/', '/vi', '/ja/', '/top-charts', '/top-charts/app-store', '/top-charts/google-play/japan',
     '/top-charts/app-store/united-states/games/top-free', '/zh/top-charts/app-store/united-states/all/top-paid',
     '/ideas', '/ideas/google-play', '/hi/ideas/app-store/habit-tracker', '/dashboard', '/account/password', '/apps/123', '/login',
-    '/auth/callback', '/privacy', '/pricing', '/vi/pricing', '/keyword-rank-checker', '/guides', '/guides/app-store-keyword-field', '/compare', '/compare/astro', '/ja/keyword-rank-checker', '/hi/pricing', '/sitemap.xml', '/robots.txt', '/opengraph-image', '/apple-icon', '/fd2a052e634bdda95e9cd2488984fbd4.txt',
+    '/auth/callback', '/privacy', '/pricing', '/vi/pricing', '/keyword-rank-checker', '/help', '/vi/help', '/zh/help', '/guides', '/guides/app-store-keyword-field', '/compare', '/compare/astro', '/ja/keyword-rank-checker', '/hi/pricing', '/sitemap.xml', '/robots.txt', '/opengraph-image', '/apple-icon', '/fd2a052e634bdda95e9cd2488984fbd4.txt',
   ])('accepts %s', (p) => expect(isKnownPath(p)).toBe(true));
 
   it.each([

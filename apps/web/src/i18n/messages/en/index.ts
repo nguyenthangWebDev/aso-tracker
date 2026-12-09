@@ -6,6 +6,7 @@ import { app } from './app';
 import { auth } from './auth';
 import { pricing } from './pricing';
 import { tools } from './tools';
+import { help } from './help';
 
 /** English source of truth. Every other locale must match this shape (checked by tsc). */
-export const en = { common, home, charts, ideas, app, auth, pricing, tools };
+export const en = { common, home, charts, ideas, app, auth, pricing, tools, help };

@@ -11,6 +11,7 @@ export const app: Messages['app'] = {
     upgradeToPro: '升级到 Pro',
   },
   shell: {
+    help: '使用帮助',
     main: '主内容',
     sidebar: '侧边栏',
     menu: '菜单',

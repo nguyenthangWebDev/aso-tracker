@@ -18,6 +18,7 @@ export const common: Messages['common'] = {
     primary: '主导航',
   },
   footer: {
+    help: '帮助',
     guides: 'ASO 指南',
     compare: '对比',
     rankChecker: '免费排名查询',

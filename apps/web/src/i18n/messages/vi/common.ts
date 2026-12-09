@@ -18,6 +18,7 @@ export const common: Messages['common'] = {
     primary: 'Chính',
   },
   footer: {
+    help: 'Hướng dẫn',
     guides: 'Hướng dẫn ASO',
     compare: 'So sánh',
     rankChecker: 'Công cụ kiểm tra thứ hạng',

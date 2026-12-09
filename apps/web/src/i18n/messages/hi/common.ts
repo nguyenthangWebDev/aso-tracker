@@ -18,6 +18,7 @@ export const common: Messages['common'] = {
     primary: 'मुख्य',
   },
   footer: {
+    help: 'मदद',
     guides: 'ASO गाइड',
     compare: 'तुलना',
     rankChecker: 'मुफ़्त रैंक चेकर',

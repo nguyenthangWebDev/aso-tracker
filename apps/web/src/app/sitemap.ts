@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   localized('/top-charts', { lastModified: now, changeFrequency: 'daily', priority: 0.9 });
   localized('/ideas', { lastModified: now, changeFrequency: 'weekly', priority: 0.9 });
   localized('/keyword-rank-checker', { lastModified: now, changeFrequency: 'monthly', priority: 0.9 });
+  localized('/help', { lastModified: now, changeFrequency: 'monthly', priority: 0.6 });
   localized('/pricing', { lastModified: now, changeFrequency: 'monthly', priority: 0.8 });
   localized('/ideas/google-play', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 });
   // English-only content.

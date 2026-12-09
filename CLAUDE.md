@@ -594,7 +594,9 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 ### 12l. Trang hướng dẫn `/help` (09/12/2026)
 - `/help` (+ /vi /zh /ja /hi; ISR 1 ngày, `views/help.tsx`, chuỗi `i18n/messages/<locale>/help.ts`): 4 phần, mỗi phần 1 video + các bước + mẹo, FAQ, CTA.
   JSON-LD VideoObject cho từng video + FAQPage. Có trong footer, sidebar khu đăng nhập ("How to use"), sitemap, `isLocalizedPath`.
-- Video tĩnh: `public/videos/help/{en,vi}/<n>-*.mp4` + ảnh poster `.jpg` (`preload="none"`). /vi dùng video giao diện tiếng Việt,
+- Video tĩnh: `public/videos/help/{en,vi}/<n>-*.mp4` + ảnh poster `.jpg` (`preload="none"`). Workers Static Assets không hỗ trợ Range
+  (Safari không phát được) → `run_worker_first: ["/videos/*"]` + `serveVideo` trong `worker.ts` trả 206 (`lib/byte-range.ts`, có test);
+  OpenNext bắt buộc `html_handling: none` khi dùng `run_worker_first`. /vi dùng video giao diện tiếng Việt,
   các ngôn ngữ khác dùng video tiếng Anh. Thời lượng khai báo trong `VIDEOS` (views/help.tsx) — quay lại video thì sửa luôn.
 - Quay bằng Playwright với tài khoản thử `delivered+…@resend.dev` (đăng nhập qua admin `generateLink`, không gửi email), xóa tài khoản sau khi quay.
   Khi quay, form thêm đối thủ / lưu cảnh báo đôi lúc kẹt "Adding…/Saving…" dù server trả 200 (không tái hiện khi chạy Playwright không quay) — script tải lại trang sau 9 giây.

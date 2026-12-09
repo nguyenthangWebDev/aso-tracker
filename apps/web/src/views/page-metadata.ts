@@ -20,3 +20,15 @@ export function pageMetadata(lang: Locale, path: string, title: string, descript
     ...socialMetadata(lang, url, title, description),
   };
 }
+
+/** English-only page (guides, comparisons): canonical without hreflang alternates. */
+export function englishPageMetadata(path: string, title: string, description: string, type: 'website' | 'article' = 'website'): Metadata {
+  const social = socialMetadata('en', path, title, description);
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...social,
+    openGraph: { ...social.openGraph, type },
+  };
+}

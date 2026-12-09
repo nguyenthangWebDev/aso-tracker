@@ -4,6 +4,8 @@ import { siteUrl } from '@/lib/site';
 import { getAvailableCharts } from '@/lib/top-charts';
 import { createPublicClient } from '@/lib/supabase/public';
 import { LOCALES, languageAlternates, lp } from '@/i18n/config';
+import { GUIDES } from '@/content/guides';
+import { COMPETITORS } from '@/content/compare';
 
 export const revalidate = 86400;
 
@@ -34,6 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   localized('/keyword-rank-checker', { lastModified: now, changeFrequency: 'monthly', priority: 0.9 });
   localized('/pricing', { lastModified: now, changeFrequency: 'monthly', priority: 0.8 });
   localized('/ideas/google-play', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 });
+  // English-only content.
+  entries.push({ url: `${base}/guides`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 });
+  for (const g of GUIDES) entries.push({ url: `${base}/guides/${g.slug}`, lastModified: new Date(`${g.updated}T00:00:00Z`), changeFrequency: 'monthly', priority: 0.8 });
+  entries.push({ url: `${base}/compare`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 });
+  for (const c of COMPETITORS) entries.push({ url: `${base}/compare/${c.slug}`, changeFrequency: 'monthly', priority: 0.6 });
   entries.push(
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },

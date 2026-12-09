@@ -577,3 +577,16 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Hàm thuần `lib/rank-check.ts` (có test): kiểm tra input (link Google Play → lỗi `android`), parse kết quả, `rankOf`.
 - Link chia sẻ `?keyword=&country=&app=` điền sẵn form (không tự chạy). Nút Track → `/dashboard?add=<link>`; CTA đăng ký;
   JSON-LD WebApplication + FAQPage; có trong menu, footer, sitemap.
+
+### 12k. Nội dung: hướng dẫn ASO & trang so sánh (09/12/2026) — chỉ tiếng Anh
+- `/guides` + `/guides/<slug>` (5 bài, `content/guides.ts`), `/compare` + `/compare/<slug>` (Appfigures, AppTweak, Sensor Tower, Astro;
+  `content/compare.ts`). Views: `views/guides.tsx`, `views/compare.tsx`; ISR 1 ngày, `dynamicParams = false`.
+- Định dạng nội dung: khối `{h2|h3|p|ul|ol|tip|table}` + inline `**đậm**`, `` `code` ``, `[chữ](/đường-dẫn|https://…)` — hàm thuần
+  `lib/prose.ts` (có test: link không an toàn bị bỏ), render bằng `components/prose.tsx` (h2 có id → mục lục).
+- Slug nằm riêng ở `content/slugs.ts` (route guard import file nhỏ này); `test/content.test.ts` kiểm tra slug khớp nội dung,
+  link nội bộ trong bài trỏ tới đường dẫn có thật, mô tả ≤ 170 ký tự.
+- Metadata: `englishPageMetadata()` (canonical, không hreflang). Sitemap thêm các trang này (không bản dịch). Footer có Guides/Compare.
+- **Quy tắc trang so sánh:** chỉ nêu thông tin công khai, nhiều nguồn khớp nhau; viết công bằng (có mục "Chọn họ nếu…");
+  ghi ngày kiểm tra `COMPARE_CHECKED`, link trang giá của họ (nofollow), không bịa số. Cập nhật lại định kỳ.
+- Bộ tài liệu backlink/ra mắt cho chủ dự án: `marketing/launch-kit.md`.
+- `isLocalizedPath` (bộ chọn ngôn ngữ) giờ gồm `/pricing`, `/keyword-rank-checker`.

@@ -18,6 +18,8 @@ export const common: Messages['common'] = {
     primary: 'メイン',
   },
   footer: {
+    guides: 'ASO ガイド',
+    compare: '比較',
     rankChecker: '無料順位チェッカー',
     label: 'フッター',
     ideas: 'アプリのアイデア',

@@ -37,7 +37,13 @@ export function splitLocale(pathname: string): { locale: Locale; path: string } 
 
 /** Pages that exist in every language (the public, cached ones). */
 export function isLocalizedPath(path: string): boolean {
-  return path === '/' || path.startsWith('/top-charts') || path.startsWith('/ideas');
+  return (
+    path === '/' ||
+    path === '/pricing' ||
+    path === '/keyword-rank-checker' ||
+    path.startsWith('/top-charts') ||
+    path.startsWith('/ideas')
+  );
 }
 
 /** hreflang alternates for generateMetadata: { en: '/x', vi: '/vi/x', …, 'x-default': '/x' }. */

@@ -10,6 +10,7 @@ import {
   storeFromSlug,
 } from '@aso/shared';
 import { PREFIXED_LOCALES } from '../i18n/config';
+import { COMPARE_SLUGS, GUIDE_SLUGS } from '../content/slugs';
 
 const IDEA_SLUGS = new Set(IDEA_SEEDS.map((s) => ideaSlug(s.keyword)));
 
@@ -28,6 +29,8 @@ const ROOT_SEGMENTS = new Set([
   'terms',
   'pricing',
   'keyword-rank-checker',
+  'guides',
+  'compare',
   'robots.txt',
   'sitemap.xml',
   'opengraph-image',
@@ -57,6 +60,11 @@ function validIdeas(rest: string[]): boolean {
   return true;
 }
 
+/** "/x" or "/x/<known slug>". */
+function oneOf(rest: string[], slugs: readonly string[]): boolean {
+  return rest.length === 0 || (rest.length === 1 && slugs.includes(rest[0]!));
+}
+
 /** false → answer 404 straight from middleware. */
 export function isKnownPath(pathname: string): boolean {
   // Trailing slashes are normalized by Next (308) — validate without them.
@@ -71,6 +79,8 @@ export function isKnownPath(pathname: string): boolean {
   if (!(localized ? LOCALIZED_SEGMENTS : ROOT_SEGMENTS).has(first)) return false;
   if (first === 'top-charts') return validTopCharts(rest);
   if (first === 'ideas') return validIdeas(rest);
+  if (first === 'guides') return oneOf(rest, GUIDE_SLUGS);
+  if (first === 'compare') return oneOf(rest, COMPARE_SLUGS);
   if (first === '') return rest.length === 0;
   return true; // app routes (dashboard, apps/…, auth/…) are dynamic and validate themselves
 }

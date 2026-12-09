@@ -5,7 +5,7 @@ import {
   RANK_CHECK_CACHE_SECONDS,
   parseRankCheckSearch,
   rankCheckCacheKey,
-  rankCheckSearchUrl,
+  rankCheckSearchUrls,
   rankOf,
   validateRankCheck,
   type RankCheckError,
@@ -71,20 +71,23 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<boolea
   }
 }
 
-/**
- * iTunes answers 429 to some shared Cloudflare egress IPs; another attempt usually
- * leaves from a different IP and succeeds. 3 tries, short pauses (visitor is waiting).
- */
-async function searchWithRetry(url: string): Promise<Response> {
-  const pauses = [400, 1200];
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
-    const retryable = res.status === 429 || res.status === 403 || res.status >= 500;
-    const pause = pauses[attempt];
-    if (!retryable || pause === undefined) return res;
-    console.warn(`rank-check: iTunes HTTP ${res.status}, retrying`);
-    await new Promise((r) => setTimeout(r, pause));
+/** Try each iTunes front door in turn (see rankCheckSearchUrls); returns the first non-throttled answer. */
+async function searchWithFallback(urls: string[]): Promise<{ res: Response; via: number }> {
+  let last: Response | null = null;
+  for (const [i, url] of urls.entries()) {
+    let res: Response;
+    try {
+      res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    } catch (e) {
+      console.warn(`rank-check: iTunes ${e instanceof Error ? e.name : 'error'} via #${i}`);
+      continue;
+    }
+    if (!(res.status === 429 || res.status === 403 || res.status >= 500)) return { res, via: i };
+    console.warn(`rank-check: iTunes HTTP ${res.status} via #${i}`);
+    last = res;
   }
+  if (!last) throw new Error('all iTunes endpoints failed');
+  return { res: last, via: -1 };
 }
 
 export async function POST(req: Request) {
@@ -109,6 +112,7 @@ export async function POST(req: Request) {
   const key = rankCheckCacheKey(term, country);
   let data: Cached | null = null;
   let cached = false;
+  let source: number | null = null;
   const hit = await cache?.match(key).catch(() => undefined);
   if (hit) {
     try {
@@ -123,7 +127,8 @@ export async function POST(req: Request) {
     // iTunes allows ~20 requests/min per IP: cap live searches across all visitors.
     if (b.global && !(await b.global.limit({ key: 'itunes' })).success) return fail('busy', 503);
     try {
-      const res = await searchWithRetry(rankCheckSearchUrl(term, country));
+      const { res, via } = await searchWithFallback(rankCheckSearchUrls(term, country));
+      source = via;
       if (!res.ok) {
         console.warn(`rank-check: iTunes HTTP ${res.status}`);
         return fail('store', 502, res.status);
@@ -153,5 +158,5 @@ export async function POST(req: Request) {
     items: data.items,
     app: appId ? { id: appId, rank: rankOf(data.items, appId) } : null,
   };
-  return Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ ...body, ...(source !== null ? { source } : {}) }, { headers: { 'Cache-Control': 'no-store' } });
 }

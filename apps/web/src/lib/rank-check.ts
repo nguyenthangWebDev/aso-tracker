@@ -51,8 +51,20 @@ export function validateRankCheck(raw: { keyword?: unknown; country?: unknown; a
 }
 
 export function rankCheckSearchUrl(term: string, country: string): string {
-  const p = new URLSearchParams({ term, country, entity: 'software', limit: String(RANK_CHECK_LIMIT) });
-  return `https://itunes.apple.com/search?${p.toString()}`;
+  return rankCheckSearchUrls(term, country)[0]!;
+}
+
+/**
+ * Same iTunes search behind different front doors. iTunes rate-limits (429/403) some shared
+ * Cloudflare egress IPs per host, so the API falls through this list in order.
+ */
+export function rankCheckSearchUrls(term: string, country: string): string[] {
+  const q = new URLSearchParams({ term, country, entity: 'software', limit: String(RANK_CHECK_LIMIT) }).toString();
+  return [
+    `https://itunes.apple.com/search?${q}`,
+    `https://ax.itunes.apple.com/WebObjects/MZStoreServices.woa/wa/wsSearch?${q}`,
+    `https://itunes.apple.com/WebObjects/MZStoreServices.woa/wa/wsSearch?${q}`,
+  ];
 }
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);

@@ -18,6 +18,7 @@ export const common = {
   footer: {
     help: 'Help',
     guides: 'Guides',
+    rising: 'Rising apps',
     compare: 'Compare',
     rankChecker: 'Free rank checker',
     label: 'Footer',

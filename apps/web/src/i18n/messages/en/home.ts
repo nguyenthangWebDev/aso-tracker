@@ -133,4 +133,18 @@ export const home = {
       a: 'Only your email address (to sign you in and send alerts) and the apps and keywords you track. No names, phone numbers or card details — see the Privacy Policy.',
     },
   },
+  rising: {
+    eyebrow: "Google Play radar",
+    title: "New and rising on Google Play",
+    lead: "Apps from today's Android charts by release date and estimated growth.",
+    today: "Published today",
+    recent: "Published in the last {n} days",
+    none: "No newly published app in the charts yet.",
+    fastest: "Fastest growing",
+    perDay: "{n} installs/day",
+    installs: "{n} installs",
+    age: "{n} days old",
+    seeAll: "All rising apps",
+    note: "Data from Google Play. Install counts are Play estimates, not exact figures.",
+  },
 };

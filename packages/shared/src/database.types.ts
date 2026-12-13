@@ -20,6 +20,24 @@ export type ProfileRow = {
   updated_at: string;
 }
 
+export type PlayAppRow = {
+  app_id: string;
+  name: string | null;
+  developer: string | null;
+  icon: string | null;
+  genre: string | null;
+  released: string | null;
+  first_seen: string;
+  min_installs: number;
+  max_installs: number;
+  score: number | null;
+  ratings: number | null;
+  free: boolean;
+  last_checked: string;
+  pain: { n: number; counts: Record<string, number> } | null;
+  pain_checked_on: string | null;
+}
+
 export type AppRow = {
   id: string;
   user_id: string;
@@ -159,6 +177,12 @@ export type Database = {
         Row: AppIdeaRow;
         Insert: Omit<AppIdeaRow, 'id' | 'checked_on'> & { checked_on?: string };
         Update: Partial<Omit<AppIdeaRow, 'id'>>;
+        Relationships: [];
+      };
+      play_apps: {
+        Row: PlayAppRow;
+        Insert: Partial<PlayAppRow> & { app_id: string };
+        Update: Partial<PlayAppRow>;
         Relationships: [];
       };
       top_charts: {

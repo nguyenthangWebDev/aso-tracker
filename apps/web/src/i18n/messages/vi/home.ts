@@ -135,4 +135,18 @@ export const home: Messages['home'] = {
       a: 'Chỉ địa chỉ email của bạn (để đăng nhập và gửi cảnh báo) cùng các app và từ khóa bạn theo dõi. Không lưu tên, số điện thoại hay thông tin thẻ — xem Chính sách quyền riêng tư.',
     },
   },
+  rising: {
+    eyebrow: "Radar Google Play",
+    title: "App mới và đang lên trên Google Play",
+    lead: "App trong bảng xếp hạng Android hôm nay, theo ngày phát hành và tốc độ tăng trưởng ước tính.",
+    today: "Phát hành hôm nay",
+    recent: "Phát hành trong {n} ngày qua",
+    none: "Chưa có app mới phát hành trong bảng xếp hạng.",
+    fastest: "Tăng nhanh nhất",
+    perDay: "{n} lượt cài/ngày",
+    installs: "{n} lượt cài",
+    age: "{n} ngày tuổi",
+    seeAll: "Tất cả app đang lên",
+    note: "Dữ liệu từ Google Play. Số lượt cài là ước tính của Play, không phải số chính xác.",
+  },
 };

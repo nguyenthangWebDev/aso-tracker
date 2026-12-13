@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { BETA, CHART_CATEGORIES, CHART_COUNTRIES, COUNTRIES, PLANS, countryFlag } from '@aso/shared';
 import { SITE_NAME, siteUrl } from '@/lib/site';
 import { TopCharts } from '@/components/top-charts';
+import { RisingTeaser } from '@/components/rising-teaser';
+import { getRisingData } from '@/lib/play-apps';
 import { parseChartSelection } from '@/lib/top-charts';
 import { SiteHeader } from '@/components/site-header';
 import { Sparkline } from '@/components/sparkline';
@@ -37,6 +39,7 @@ export function landingMetadata(lang: Locale): Metadata {
 
 export async function Landing({ lang }: { lang: Locale }) {
   const sel = parseChartSelection({});
+  const rising = await getRisingData();
   const m = getMessages(lang);
   const t = m.home;
   const FAQ = faqItems(t.faq);
@@ -240,6 +243,7 @@ export async function Landing({ lang }: { lang: Locale }) {
         </section>
 
         <TopCharts sel={sel} lang={lang} />
+        <RisingTeaser data={rising} t={t.rising} lang={lang} />
 
         {/* PRICING / BETA */}
         <section id="pricing" className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">

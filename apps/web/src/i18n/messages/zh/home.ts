@@ -134,4 +134,18 @@ export const home: Messages['home'] = {
       a: '只存储你的邮箱地址（用于登录和发送提醒），以及你追踪的 App 和关键词。不收集姓名、电话号码或银行卡信息——详见隐私政策。',
     },
   },
+  rising: {
+    eyebrow: "Google Play 雷达",
+    title: "Google Play 新晋与飙升应用",
+    lead: "来自今日 Android 榜单的应用，按发布日期和估算增速排列。",
+    today: "今日发布",
+    recent: "最近 {n} 天发布",
+    none: "榜单中暂无新发布的应用。",
+    fastest: "增长最快",
+    perDay: "每天约 {n} 次安装",
+    installs: "{n} 次安装",
+    age: "上线 {n} 天",
+    seeAll: "全部飙升应用",
+    note: "数据来自 Google Play。安装量为 Play 提供的估算值，并非精确数字。",
+  },
 };

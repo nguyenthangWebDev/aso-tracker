@@ -20,6 +20,7 @@ export const common: Messages['common'] = {
   footer: {
     help: 'Hướng dẫn',
     guides: 'Hướng dẫn ASO',
+    rising: 'App đang lên',
     compare: 'So sánh',
     rankChecker: 'Công cụ kiểm tra thứ hạng',
     label: 'Chân trang',

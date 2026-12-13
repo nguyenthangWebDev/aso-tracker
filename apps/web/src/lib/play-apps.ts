@@ -1,0 +1,130 @@
+import 'server-only';
+import {
+  PAIN_TOPICS,
+  RISING_MAX_AGE_DAYS,
+  RISING_MIN_INSTALLS,
+  addDays,
+  daysBetween,
+  installsPerDay,
+  isRising,
+  mergePain,
+  painShare,
+  utcToday,
+  type PainSummary,
+  type PainTopic,
+  type PlayAppRow,
+} from '@aso/shared';
+import { createPublicClient } from './supabase/public';
+
+export interface RisingApp {
+  id: string;
+  name: string;
+  developer: string | null;
+  icon: string | null;
+  genre: string | null;
+  released: string;
+  installs: number;
+  perDay: number;
+  score: number | null;
+  ageDays: number;
+}
+
+export interface GenrePain {
+  genre: string;
+  apps: number;
+  n: number;
+  /** topics sorted by share, only those with a share ≥ 1% */
+  topics: { topic: PainTopic; pct: number }[];
+}
+
+export interface RisingData {
+  today: string;
+  /** published today */
+  publishedToday: RisingApp[];
+  /** published in the last 7 days (includes today), newest first */
+  recent: RisingApp[];
+  /** fastest growing (estimated installs per day since release) */
+  fastest: RisingApp[];
+  pain: GenrePain[];
+  total: number;
+}
+
+function toApp(a: PlayAppRow, today: string): RisingApp | null {
+  if (!a.released || !a.name) return null;
+  const perDay = installsPerDay(a.max_installs, a.released, today) ?? 0;
+  return {
+    id: a.app_id,
+    name: a.name,
+    developer: a.developer,
+    icon: a.icon,
+    genre: a.genre,
+    released: a.released,
+    installs: a.max_installs,
+    perDay,
+    score: a.score,
+    ageDays: daysBetween(a.released, today),
+  };
+}
+
+export const GENRE_MIN_REVIEWS = 150;
+
+/**
+ * Public pages are cached (ISR): a failed query throws so the previous good page stays.
+ * A table with no rows yields empty lists (the home block then hides itself).
+ */
+export async function getRisingData(): Promise<RisingData> {
+  const today = utcToday();
+  const { data, error } = await createPublicClient()
+    .from('play_apps')
+    .select('*')
+    .gte('released', addDays(today, -RISING_MAX_AGE_DAYS))
+    .order('max_installs', { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(`play_apps: ${error.message}`);
+  const rows = (data ?? []) as PlayAppRow[];
+
+  const apps = rows.map((r) => toApp(r, today)).filter((a): a is RisingApp => a !== null && a.ageDays >= 0);
+  const recent = apps
+    .filter((a) => a.ageDays <= 7)
+    .sort((a, b) => (a.released === b.released ? b.installs - a.installs : b.released.localeCompare(a.released)))
+    .slice(0, 12);
+  const rising = rows.filter((r) => isRising(r, today));
+  const fastest = rising
+    .map((r) => toApp(r, today))
+    .filter((a): a is RisingApp => a !== null)
+    .sort((a, b) => b.perDay - a.perDay)
+    .slice(0, 30);
+
+  const byGenre = new Map<string, { apps: number; list: PainSummary[] }>();
+  for (const r of rising) {
+    if (!r.pain || !r.genre) continue;
+    const g = byGenre.get(r.genre) ?? { apps: 0, list: [] };
+    g.apps++;
+    g.list.push(r.pain);
+    byGenre.set(r.genre, g);
+  }
+  const pain: GenrePain[] = [...byGenre.entries()]
+    .map(([genre, g]) => {
+      const merged = mergePain(g.list);
+      const topics = PAIN_TOPICS.map((topic) => ({ topic, pct: painShare(merged, topic, GENRE_MIN_REVIEWS) ?? 0 }))
+        .filter((t) => t.pct >= 1)
+        .sort((a, b) => b.pct - a.pct);
+      return { genre, apps: g.apps, n: merged.n, topics };
+    })
+    .filter((g) => g.n >= GENRE_MIN_REVIEWS && g.topics.length > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 12);
+
+  return { today, publishedToday: recent.filter((a) => a.released === today), recent, fastest, pain, total: rising.length };
+}
+
+export { RISING_MIN_INSTALLS };
+
+/** "PHOTOGRAPHY" → "Photography", "GAME_PUZZLE" → "Puzzle games" style label. */
+export function genreLabel(genre: string): string {
+  const g = genre.startsWith('GAME_') ? `${genre.slice(5)} GAMES` : genre;
+  const s = g.replace(/_/g, ' ').toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export const playLink = (id: string) => `https://play.google.com/store/apps/details?id=${encodeURIComponent(id)}`;

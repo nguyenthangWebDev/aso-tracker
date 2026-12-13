@@ -20,6 +20,7 @@ export const common: Messages['common'] = {
   footer: {
     help: 'मदद',
     guides: 'ASO गाइड',
+    rising: 'तेज़ी से बढ़ते ऐप',
     compare: 'तुलना',
     rankChecker: 'मुफ़्त रैंक चेकर',
     label: 'फ़ुटर',

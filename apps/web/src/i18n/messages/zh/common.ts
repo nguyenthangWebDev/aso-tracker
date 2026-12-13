@@ -20,6 +20,7 @@ export const common: Messages['common'] = {
   footer: {
     help: '帮助',
     guides: 'ASO 指南',
+    rising: '飙升应用',
     compare: '对比',
     rankChecker: '免费排名查询',
     label: '页脚',

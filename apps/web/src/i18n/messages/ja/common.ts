@@ -20,6 +20,7 @@ export const common: Messages['common'] = {
   footer: {
     help: 'ヘルプ',
     guides: 'ASO ガイド',
+    rising: '急上昇アプリ',
     compare: '比較',
     rankChecker: '無料順位チェッカー',
     label: 'フッター',

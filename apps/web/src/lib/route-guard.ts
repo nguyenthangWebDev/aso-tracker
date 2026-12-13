@@ -31,6 +31,7 @@ const ROOT_SEGMENTS = new Set([
   'help',
   'keyword-rank-checker',
   'guides',
+  'rising-apps',
   'compare',
   'robots.txt',
   'sitemap.xml',

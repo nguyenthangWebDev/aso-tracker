@@ -600,3 +600,15 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   các ngôn ngữ khác dùng video tiếng Anh. Thời lượng khai báo trong `VIDEOS` (views/help.tsx) — quay lại video thì sửa luôn.
 - Quay bằng Playwright với tài khoản thử `delivered+…@resend.dev` (đăng nhập qua admin `generateLink`, không gửi email), xóa tài khoản sau khi quay.
   Khi quay, form thêm đối thủ / lưu cảnh báo đôi lúc kẹt "Adding…/Saving…" dù server trả 200 (không tái hiện khi chạy Playwright không quay) — script tải lại trang sau 9 giây.
+
+### 12m. Google Play "Rising apps" (13/12/2026)
+- Bảng `play_apps` (migration `0007_play_apps.sql`, đọc công khai): chi tiết app Android thấy trong top charts hôm nay — `released` (ngày, Play chỉ cho độ chính xác theo ngày, đôi khi thiếu),
+  `min/max_installs` (ước tính của Play, KHÔNG chính xác), score, genre, `pain` (jsonb `{n, counts}` — tổng hợp chủ đề review 1–2 sao, không lưu nội dung review).
+- Job `worker/src/rising-job.ts` (`npm run rising -w @aso/worker`, workflow `rising-apps.yml` 04:20 UTC + 2 lịch dự phòng): lấy id từ `top_charts` android hôm nay (~9.000),
+  gọi `gplay.app()` cho app chưa có (tối đa `RISING_MAX_NEW`=2500/ngày, ưu tiên hạng cao, 600ms/request `PLAY_INTERVAL_MS`) + làm mới app ≤120 ngày tuổi (400),
+  rồi lấy 100 review 1★ + 100 review 2★ của ~60 app tăng nhanh nhất (mỗi app ≥6 ngày/lần) và phân loại bằng luật từ khóa (`classifyReview` trong `packages/shared/src/play.ts`, KHÔNG dùng AI).
+  Lần đầu backfill nhiều ngày; xóa app cũ không còn xuất hiện > 45 ngày.
+- "Rising" = phát hành ≤ 365 ngày và ≥ 10K installs (`isRising`); tốc độ = max_installs / số ngày từ lúc phát hành (`installsPerDay`).
+- Web: `/rising-apps` (chỉ tiếng Anh, ISR 6h, `views/rising.tsx`, `lib/play-apps.ts`): app phát hành hôm nay (nếu không có thì 7 ngày), top tăng nhanh, nỗi đau theo danh mục (chỉ tỷ lệ gộp, cần ≥150 review).
+  Khối "New and rising" trên trang chủ (`components/rising-teaser.tsx`, chuỗi `home.rising` đủ 5 ngôn ngữ) tự ẩn khi chưa có dữ liệu.
+- Lưu ý trung thực: app mới tinh thường chưa vào chart nên danh sách "published today" chỉ là mẫu; không nói là toàn bộ app mới của Play.

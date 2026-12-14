@@ -3,7 +3,7 @@ import type { PlatformValue } from '@aso/shared';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
 import { IdeasBrowser, type BrowserIdea, type IdeasBrowserStrings } from './ideas-browser';
-import { loadIdeaCards, localizeReasons } from '@/lib/ideas';
+import { loadIdeaCards } from '@/lib/ideas';
 import { fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 
@@ -17,12 +17,12 @@ export async function IdeasIndex({ platform, lang = 'en' }: { platform: Platform
   const ideas: BrowserIdea[] = cards.map((c) => ({
     ...c,
     pitch: t.pitches[c.keyword] ?? c.pitch,
-    reasons: localizeReasons(c.reasons, m),
   }));
   const strings: IdeasBrowserStrings = {
     ...t.browser,
     categories: m.common.ideaCategories,
     labels: m.common.ideaLabels,
+    parts: m.common.scoreParts,
   };
   const method = (key: 'demand' | 'newcomers' | 'quality' | 'neglect', max: number) => (
     <li>
@@ -66,8 +66,8 @@ export async function IdeasIndex({ platform, lang = 'en' }: { platform: Platform
 
         <IdeasBrowser ideas={ideas} platform={platform} lang={lang} t={strings} />
 
-        <section id="method" className="mx-auto max-w-3xl scroll-mt-20 px-6 pb-20">
-          <div className="card p-6 text-sm text-muted">
+        <section id="method" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6">
+          <div className="card max-w-3xl p-6 text-sm text-muted">
             <h2 className="text-base font-semibold text-text">{t.method.title}</h2>
             <p className="mt-2">{fmt(t.method.intro, { store: storeName })}</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">

@@ -200,6 +200,11 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
             >
               {fmt(t.checkKeyword, { keyword: seed.keyword })}
             </Link>
+            {other && (
+              <Link href={lp(lang, ideaPath(other.platform, seed.keyword))} className="mt-3 flex w-fit items-center gap-2 text-sm text-accent-text hover:underline">
+                {fmt(t.sameIdea, { store: m.common.stores[other.platform] })}: <span className="font-semibold tabular-nums">{other.score}/100</span> →
+              </Link>
+            )}
           </div>
           {idea && label && (
             <div className="card flex items-center gap-4 p-5">
@@ -263,10 +268,10 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
                 <table className="w-full text-sm whitespace-nowrap">
                   <thead className="text-left text-xs text-muted">
                     <tr>
-                      <th className="px-5 py-2.5 font-medium">#</th>
+                      <th className="py-2.5 pr-1 pl-4 font-medium sm:px-5">#</th>
                       <th className="px-2 py-2.5 font-medium">{t.colApp}</th>
-                      <th className="px-2 py-2.5 text-right font-medium">{t.colRating}</th>
-                      <th className="px-2 py-2.5 text-right font-medium">{t.colRatings}</th>
+                      <th className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">{t.colRating}</th>
+                      <th className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">{t.colRatings}</th>
                       {platform === 'android' && <th className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">{t.colInstalls}</th>}
                       <th className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">{t.colLaunched}</th>
                       <th className="hidden px-5 py-2.5 text-right font-medium sm:table-cell">{t.colUpdated}</th>
@@ -275,8 +280,8 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
                   <tbody>
                     {idea.top_apps.map((a, i) => (
                       <tr key={a.id} className="border-t border-border">
-                        <td className="px-5 py-2.5 text-muted tabular-nums">{i + 1}</td>
-                        <td className="max-w-[16rem] px-2 py-2.5">
+                        <td className="py-2.5 pr-1 pl-4 text-muted tabular-nums sm:px-5">{i + 1}</td>
+                        <td className="max-w-[17rem] py-2.5 pr-4 pl-2 sm:max-w-[16rem] sm:pr-2">
                           <div className="flex items-center gap-3">
                             <AppIcon src={a.icon} name={a.name} size={32} />
                             <div className="min-w-0">
@@ -284,11 +289,15 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
                                 <span className="truncate">{a.name}</span> <IconExternal className="shrink-0" />
                               </a>
                               <p className="truncate text-xs text-faint">{a.developer}</p>
+                              <p className="text-xs text-muted tabular-nums sm:hidden">
+                                {a.rating && a.ratingCount > 0 ? `${a.rating.toFixed(1)}★ · ` : ''}
+                                {compact(lang, a.ratingCount)} {t.colRatings.toLocaleLowerCase(INTL_LOCALE[lang])}
+                              </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-2 py-2.5 text-right tabular-nums">{a.rating && a.ratingCount > 0 ? `${a.rating.toFixed(1)}★` : '—'}</td>
-                        <td className="px-2 py-2.5 text-right text-muted tabular-nums">{compact(lang, a.ratingCount)}</td>
+                        <td className="hidden px-2 py-2.5 text-right tabular-nums sm:table-cell">{a.rating && a.ratingCount > 0 ? `${a.rating.toFixed(1)}★` : '—'}</td>
+                        <td className="hidden px-2 py-2.5 text-right text-muted tabular-nums sm:table-cell">{compact(lang, a.ratingCount)}</td>
                         {platform === 'android' && (
                           <td className="hidden px-2 py-2.5 text-right text-muted tabular-nums sm:table-cell">{a.installs ? `${compact(lang, a.installs)}+` : '—'}</td>
                         )}
@@ -304,26 +313,14 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
           </>
         )}
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {other && (
-            <Link href={lp(lang, ideaPath(other.platform, seed.keyword))} className="lift card flex items-center justify-between p-5 hover:border-border-strong">
-              <span>
-                <span className="block text-xs text-faint">{fmt(t.sameIdea, { store: m.common.stores[other.platform] })}</span>
-                <span className="font-medium">{name}</span>
-              </span>
-              <span className="text-2xl font-semibold tabular-nums">
-                {other.score}
-                <span className="text-sm font-normal text-faint">/100</span>
-              </span>
-            </Link>
-          )}
-          <div className="card border-accent/40 p-5">
+        <div className="card mt-6 flex flex-col gap-4 border-accent/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
             <p className="font-medium">{fmt(t.buildingTitle, { keyword: seed.keyword })}</p>
             <p className="mt-1 text-sm text-secondary">{fmt(t.buildingBody, { keyword: seed.keyword })}</p>
-            <Link href="/login" className="btn-primary mt-4">
-              {t.cta}
-            </Link>
           </div>
+          <Link href="/login" className="btn-primary shrink-0">
+            {t.cta}
+          </Link>
         </div>
 
         {related.length > 0 && (

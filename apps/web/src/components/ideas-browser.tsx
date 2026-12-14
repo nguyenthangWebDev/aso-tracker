@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { IDEA_CATEGORIES, ideaLabel, ideaPath, keywordTitle, type PlatformValue } from '@aso/shared';
 import { fmt, lp, type Locale } from '@/i18n/config';
 import { AppIcon } from './app-icon';
-import { IconAlert, IconCheck } from './icons';
 
 /** A card already localized on the server (plain strings only). */
 export interface BrowserIdea {
@@ -15,7 +14,7 @@ export interface BrowserIdea {
   category: string;
   pitch: string;
   score: number;
-  reasons: Array<{ text: string; negative: boolean }>;
+  parts: Array<{ key: string; value: number; max: number }>;
   competitors: number;
   icons: Array<{ id: string; name: string; icon: string | null }>;
 }
@@ -34,6 +33,8 @@ export interface IdeasBrowserStrings {
   categories: Record<string, string>;
   /** Tone → label (Hot / Promising / …). */
   labels: Record<'hot' | 'good' | 'fair' | 'hard', string>;
+  /** Score part key → name (Demand, Newcomers…). */
+  parts: Record<string, string>;
 }
 
 const TONE: Record<ReturnType<typeof ideaLabel>['tone'], { ring: string; badge: string }> = {
@@ -71,7 +72,7 @@ export function IdeasBrowser({ ideas, platform, lang, t }: { ideas: BrowserIdea[
 
   return (
     <>
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pt-6 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:overflow-visible md:px-0" role="group" aria-label={t.categoryLabel}>
           <ul className="flex gap-2 md:flex-wrap">
             {['all', ...IDEA_CATEGORIES].map((c) => (
@@ -95,7 +96,7 @@ export function IdeasBrowser({ ideas, platform, lang, t }: { ideas: BrowserIdea[
         </div>
       </div>
 
-      <section className="mx-auto max-w-6xl px-6 py-8" aria-label={t.listLabel} aria-live="polite">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6" aria-label={t.listLabel} aria-live="polite">
         {shown.length === 0 ? (
           <div className="card p-12 text-center text-muted">{t.empty}</div>
         ) : (
@@ -123,28 +124,34 @@ export function IdeasBrowser({ ideas, platform, lang, t }: { ideas: BrowserIdea[
                     </div>
                   </div>
 
-                  <ul className="mt-4 space-y-1.5 text-sm">
-                    {idea.reasons.map((r) => (
-                      <li key={r.text} className="flex gap-2 text-muted">
-                        {r.negative ? <IconAlert className="mt-0.5 shrink-0 text-[#fbbf24]" /> : <IconCheck className="mt-0.5 shrink-0 text-up" />}
-                        <span>{r.text}</span>
-                      </li>
+                  <dl className="mt-4 mb-4 grid grid-cols-2 gap-x-5 gap-y-2.5 text-xs">
+                    {idea.parts.map((p) => (
+                      <div key={p.key}>
+                        <div className="flex justify-between gap-2">
+                          <dt className="truncate text-muted">{t.parts[p.key] ?? p.key}</dt>
+                          <dd className="tabular-nums text-secondary">
+                            {p.value}/{p.max}
+                          </dd>
+                        </div>
+                        <div className="mt-1 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
+                          <div className="h-1.5 rounded-full" style={{ width: `${Math.round((p.value / p.max) * 100)}%`, background: tone.ring }} />
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </dl>
 
-                  <div className="mt-4 flex items-center gap-2 text-sm text-muted">
-                    <span className="flex -space-x-2" aria-hidden="true">
-                      {idea.icons.map((a) => (
-                        <span key={a.id} className="rounded-[22%] ring-2 ring-surface">
-                          <AppIcon src={a.icon} name={a.name} size={22} />
-                        </span>
-                      ))}
-                    </span>
-                    {fmt(t.competitors, { n: idea.competitors })}
-                  </div>
-
-                  <div className="mt-auto pt-4">
-                    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3">
+                    <div className="flex items-center gap-2 text-xs text-muted">
+                      <span className="flex -space-x-2" aria-hidden="true">
+                        {idea.icons.map((a) => (
+                          <span key={a.id} className="rounded-[22%] ring-2 ring-surface">
+                            <AppIcon src={a.icon} name={a.name} size={22} />
+                          </span>
+                        ))}
+                      </span>
+                      {fmt(t.competitors, { n: idea.competitors })}
+                    </div>
+                    <Link href={href} className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
                       {t.seeAnalysis}<span className="sr-only">{fmt(t.seeAnalysisSr, { keyword: idea.keyword })}</span> →
                     </Link>
                   </div>

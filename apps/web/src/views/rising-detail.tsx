@@ -81,11 +81,11 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           <section className="mt-10 grid gap-6 md:grid-cols-2" aria-labelledby="about-h">
             <div>
               <h2 id="about-h" className="text-xl font-semibold">{x.about}</h2>
-              {details.summary && <p className="mt-2 text-sm font-medium">{details.summary}</p>}
+              {details.summary && !details.description.includes(details.summary) && <p className="mt-2 text-sm font-medium">{details.summary}</p>}
               <p className="mt-2 whitespace-pre-line text-sm text-muted" lang="en">{details.description}{details.description.length >= 700 ? '…' : ''}</p>
               <p className="mt-1 text-xs text-faint">{x.aboutNote}</p>
             </div>
-            <div>
+            <div className="card self-start p-5">
               <h2 className="text-xl font-semibold">{x.monetization}</h2>
               <ul className="mt-2 space-y-1.5 text-sm text-muted">
                 <li>{x.price}: <span className="text-text">{details.priceText ?? (d.free ? x.free : x.paid)}</span></li>

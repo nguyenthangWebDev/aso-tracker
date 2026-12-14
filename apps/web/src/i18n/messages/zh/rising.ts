@@ -82,6 +82,7 @@ export const rising: Messages['rising'] = {
     freshNote: '全新应用只有进入榜单后才会出现在这里，所以此列表只是样本，并非所有新发布的应用。',
     freshNone: '还没有新发布的应用进入榜单，明天再来看看。',
     fastTitle: '增长最快的新应用',
+    showMore: '再显示 {n} 个应用',
     painTitle: '用户在抱怨什么',
     painLead: '在某个类别增长最快的新应用中，近期 1–2 星评论里提到各主题的比例。采用固定关键词规则匹配，请把它当作信号而非调查。只显示汇总数字。',
     lowStar: '{n} 条低星评论 · {apps} 款应用',

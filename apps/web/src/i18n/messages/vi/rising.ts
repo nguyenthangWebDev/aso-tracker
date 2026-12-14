@@ -85,6 +85,7 @@ export const rising: Messages['rising'] = {
     freshNote: 'App mới tinh chỉ xuất hiện ở đây khi đã vào bảng xếp hạng, nên danh sách này chỉ là mẫu, không phải mọi bản phát hành.',
     freshNone: 'Chưa có app mới phát hành nào vào bảng xếp hạng. Hãy quay lại vào ngày mai.',
     fastTitle: 'App mới tăng nhanh nhất',
+    showMore: 'Xem thêm {n} app',
     painTitle: 'Người dùng phàn nàn về điều gì',
     painLead:
       'Tỷ lệ review 1–2 sao gần đây nhắc đến từng chủ đề, trong các app mới tăng nhanh nhất của một danh mục. Khớp bằng luật từ khóa cố định nên hãy coi đây là tín hiệu, không phải khảo sát. Chỉ hiển thị số tổng.',

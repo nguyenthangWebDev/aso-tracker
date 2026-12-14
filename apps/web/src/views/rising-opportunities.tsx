@@ -58,6 +58,13 @@ function Heat({ d, lang }: { d: OpportunityData; lang: Locale }) {
   );
 }
 
+/** Group the biggest gaps by problem so each piece of advice is shown once. */
+function byTopic(top: OpportunityData['top']): Array<[OpportunityData['top'][number]['topic'], OpportunityData['top']]> {
+  const groups = new Map<OpportunityData['top'][number]['topic'], OpportunityData['top']>();
+  for (const o of top) groups.set(o.topic, [...(groups.get(o.topic) ?? []), o]);
+  return [...groups.entries()];
+}
+
 function Section({ d, name, lang }: { d: OpportunityData; name: string; lang: Locale }) {
   const t = getMessages(lang).rising;
   return (
@@ -68,28 +75,40 @@ function Section({ d, name, lang }: { d: OpportunityData; name: string; lang: Lo
       ) : (
         <>
           <h3 className="mt-4 text-lg font-semibold">{t.opp.gaps}</h3>
-          <ul className="mt-3 grid gap-4 md:grid-cols-2">
-            {d.top.slice(0, 8).map((o) => (
-              <li key={`${o.genre}-${o.topic}`} className="card p-5">
-                <p className="text-xs text-muted">{genreLabel(o.genre)} · {fmt(t.list.lowStar, { n: o.n, apps: o.apps })}</p>
-                <div className="mt-1 flex items-baseline justify-between gap-3">
-                  <p className="font-semibold">{t.topics.label[o.topic]}</p>
-                  <p className="text-xl font-semibold text-accent-text">{o.pct}%</p>
-                </div>
-                <p className="mt-2 text-sm text-muted">{t.topics.advice[o.topic]}</p>
-                {o.examples.length > 0 && (
-                  <ul className="mt-3 flex flex-wrap gap-2" aria-label={t.opp.complaintApps}>
-                    {o.examples.map((e) => (
-                      <li key={e.id}>
-                        <Link href={lp(lang, risingAppPath(d.store, e.id))} className="flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-xs hover:bg-surface-2">
-                          <AppIcon src={e.icon} name={e.name} size={18} />
-                          <span className="max-w-[10rem] truncate">{e.name}</span>
-                          <span className="text-muted">{e.pct}%</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <ul className="mt-3 space-y-4">
+            {byTopic(d.top.slice(0, 8)).map(([topic, rows]) => (
+              <li key={topic} className="card flex flex-col p-5">
+                <h4 className="text-lg font-semibold">{t.topics.label[topic]}</h4>
+                <p className="mt-1 max-w-3xl text-sm text-muted">{t.topics.advice[topic]}</p>
+                <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
+                  {rows.map((o) => (
+                    <li key={o.genre} className="border-t border-border py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="min-w-0">
+                          <span className="font-medium">{genreLabel(o.genre)}</span>
+                          <span className="block text-xs text-muted">{fmt(t.list.lowStar, { n: o.n, apps: o.apps })}</span>
+                        </p>
+                        <p className="shrink-0 text-lg font-semibold text-accent-text tabular-nums">{o.pct}%</p>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
+                        <div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, o.pct)}%` }} />
+                      </div>
+                      {o.examples.length > 0 && (
+                        <ul className="mt-2.5 flex flex-wrap gap-2" aria-label={t.opp.complaintApps}>
+                          {o.examples.map((e) => (
+                            <li key={e.id}>
+                              <Link href={lp(lang, risingAppPath(d.store, e.id))} className="flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-xs hover:bg-surface-2">
+                                <AppIcon src={e.icon} name={e.name} size={18} />
+                                <span className="max-w-[10rem] truncate">{e.name}</span>
+                                <span className="text-muted">{e.pct}%</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>

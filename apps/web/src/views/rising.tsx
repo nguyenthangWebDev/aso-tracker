@@ -6,6 +6,8 @@ import { SiteFooter } from '@/components/site-footer';
 import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
+import { StoreSwitch } from '@/components/store-switch';
+import { IconChevronDown } from '@/components/icons';
 import { fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { genreLabel, getRisingData, type RisingApp } from '@/lib/play-apps';
@@ -22,6 +24,8 @@ export function risingMetadata(lang: Locale, store: PlatformValue = 'android'): 
   const t = getMessages(lang).rising.list[store];
   return pageMetadata(lang, risingPath(store), t.title, t.description);
 }
+
+const FIRST = 15;
 
 function AppRow({ a, metric, store, lang, n }: { a: RisingApp; metric: string; store: PlatformValue; lang: Locale; n?: number }) {
   const t = getMessages(lang).rising;
@@ -50,6 +54,7 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
   const storeName = STORE_NAME[store];
   const data = await getRisingData(store);
   const fresh = data.publishedToday.length > 0 ? data.publishedToday : data.recent;
+  const growth = (a: RisingApp) => fmt(c.growth, { rate: compactNumber(a.perDay), n: compactNumber(a.installs), d: a.ageDays || 1 });
   return (
     <>
       <SiteHeader active="rising" lang={lang} />
@@ -70,18 +75,12 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
         {/* Store switch and data date come before the lists */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <nav aria-label={t.common.storeNav} className="flex gap-1.5">
-              {(['android', 'ios'] as const).map((st) => (
-                <Link
-                  key={st}
-                  href={lp(lang, risingPath(st))}
-                  aria-current={st === store ? 'page' : undefined}
-                  className={`flex min-h-10 items-center rounded-lg border px-3 text-sm font-semibold ${st === store ? 'border-accent-text/50 bg-primary/15 text-accent-text' : 'border-border text-text hover:bg-surface-2'}`}
-                >
-                  {STORE_NAME[st]}
-                </Link>
-              ))}
-            </nav>
+            <StoreSwitch
+              current={store}
+              hrefs={{ ios: lp(lang, risingPath('ios')), android: lp(lang, risingPath('android')) }}
+              labels={STORE_NAME}
+              label={t.common.storeNav}
+            />
             <p className="text-sm text-muted">{fmt(t.common.updated, { date: localDate(lang, data.today) })}</p>
           </div>
           <Link href={lp(lang, OPPORTUNITIES_PATH)} className="btn-ghost min-h-10">
@@ -93,21 +92,28 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
           <section className="min-w-0" aria-labelledby="fast-h">
             <h2 id="fast-h" className="section-title">{t.list.fastTitle}</h2>
             <p className="mt-1 text-sm text-muted">{fmt(c.fastSub, { n: data.total })}</p>
-            <ol className="card mt-4 divide-y divide-border px-4 sm:px-5">
-              {data.fastest.map((a, i) => (
-                <AppRow
-                  key={a.id}
-                  n={i + 1}
-                  a={a}
-                  store={store}
-                  lang={lang}
-                  metric={fmt(c.growth, { rate: compactNumber(a.perDay), n: compactNumber(a.installs), d: a.ageDays || 1 })}
-                />
-              ))}
-            </ol>
+            <div className="card mt-4 px-4 sm:px-5">
+              <ol className="divide-y divide-border">
+                {data.fastest.slice(0, FIRST).map((a, i) => (
+                  <AppRow key={a.id} n={i + 1} a={a} store={store} lang={lang} metric={growth(a)} />
+                ))}
+              </ol>
+              {data.fastest.length > FIRST && (
+                <details className="group border-t border-border">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 text-sm font-semibold text-accent-text group-open:hidden [&::-webkit-details-marker]:hidden">
+                    {fmt(t.list.showMore, { n: data.fastest.length - FIRST })} <IconChevronDown aria-hidden="true" />
+                  </summary>
+                  <ol start={FIRST + 1} className="divide-y divide-border">
+                    {data.fastest.slice(FIRST).map((a, i) => (
+                      <AppRow key={a.id} n={FIRST + i + 1} a={a} store={store} lang={lang} metric={growth(a)} />
+                    ))}
+                  </ol>
+                </details>
+              )}
+            </div>
           </section>
 
-          <section className="min-w-0" aria-labelledby="fresh-h">
+          <section className="min-w-0 lg:sticky lg:top-20" aria-labelledby="fresh-h">
             <h2 id="fresh-h" className="section-title">
               {data.publishedToday.length > 0 ? t.list.publishedToday : t.list.publishedWeek}
             </h2>
@@ -129,7 +135,7 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
             <h2 id="pain-h" className="section-title">{t.list.painTitle}</h2>
             <p className="mt-1 text-sm text-muted">{t.list.painLead}</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {data.pain.map((g) => (
+              {data.pain.slice(0, 6).map((g) => (
                 <div key={g.genre} className="card p-5">
                   <h3 className="font-semibold">{genreLabel(g.genre)}</h3>
                   <p className="text-xs text-muted">{fmt(t.list.lowStar, { n: g.n, apps: g.apps })}</p>
@@ -144,6 +150,9 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
                 </div>
               ))}
             </div>
+            <Link href={lp(lang, OPPORTUNITIES_PATH)} className="btn-ghost mt-4 min-h-10">
+              {t.common.opportunitiesLink}
+            </Link>
           </section>
         )}
 

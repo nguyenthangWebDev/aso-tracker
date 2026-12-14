@@ -84,6 +84,7 @@ export const rising = {
     freshNote: 'Brand-new apps only show up here once they enter a top chart, so this list is a sample, not every release.',
     freshNone: 'No newly published app has reached the charts yet. Check back tomorrow.',
     fastTitle: 'Fastest-growing new apps',
+    showMore: 'Show {n} more apps',
     painTitle: 'What users complain about',
     painLead:
       'Share of recent 1–2 star reviews that mention each topic, across the fastest-growing new apps in a category. Matched with fixed keyword rules, so treat it as a signal, not a survey. Only totals are shown.',

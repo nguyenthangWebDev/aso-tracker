@@ -1,20 +1,40 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { compactNumber, type PainTopic } from '@aso/shared';
+import { compactNumber, type PainTopic, type PlatformValue } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
-import { genreLabel, getRisingData, playLink, type RisingApp } from '@/lib/play-apps';
+import { appStoreLink, genreLabel, getRisingData, playLink, type RisingApp } from '@/lib/play-apps';
 import { englishPageMetadata } from './page-metadata';
 
 export const RISING_PATH = '/rising-apps';
-const TITLE = 'Rising Google Play apps: new releases & fast growers';
-const DESCRIPTION =
-  'Apps published on Google Play today and this week, the fastest-growing new apps by estimated installs per day, and what users complain about in 1–2 star reviews by category.';
+export const RISING_IOS_PATH = '/rising-apps/app-store';
+const risingPath = (store: PlatformValue) => (store === 'ios' ? RISING_IOS_PATH : RISING_PATH);
 
-export function risingMetadata(): Metadata {
-  return englishPageMetadata(RISING_PATH, TITLE, DESCRIPTION);
+const COPY = {
+  android: {
+    store: 'Google Play',
+    title: 'Rising Google Play apps: new releases & fast growers',
+    description:
+      'Apps published on Google Play today and this week, the fastest-growing new apps by estimated installs per day, and what users complain about in 1–2 star reviews by category.',
+    intro: 'We read the public details of every app in the daily Android top charts (8 countries, 12 categories) and keep the young ones.',
+    fastSub: (n: number) => `Apps released in the last 12 months with at least 10K installs, ranked by estimated installs per day since release (${n} apps qualify).`,
+    footnote: 'Install counts are Play\'s estimates, not exact figures; "per day" divides them by the days since the listed release date.',
+  },
+  ios: {
+    store: 'App Store',
+    title: 'Rising App Store apps: new releases & fast growers',
+    description:
+      'Apps released on the App Store today and this week, the fastest-growing new apps by ratings per day, and what users complain about in 1–2 star reviews by category.',
+    intro: 'We read the public details of every app in the daily App Store top charts (8 countries, 12 categories) and keep the young ones.',
+    fastSub: (n: number) => `Apps released in the last 12 months with at least 100 ratings, ranked by ratings per day since release (${n} apps qualify). Apple does not publish install counts, so ratings are the traction signal.`,
+    footnote: 'Rating counts come from the US-style iTunes lookup of each app; "per day" divides them by the days since the release date.',
+  },
+} as const;
+
+export function risingMetadata(store: PlatformValue = 'android'): Metadata {
+  return englishPageMetadata(risingPath(store), COPY[store].title, COPY[store].description);
 }
 
 const TOPIC_LABEL: Record<PainTopic, string> = {
@@ -29,12 +49,12 @@ const TOPIC_LABEL: Record<PainTopic, string> = {
 
 const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-function AppRow({ a, metric }: { a: RisingApp; metric: string }) {
+function AppRow({ a, metric, store }: { a: RisingApp; metric: string; store: PlatformValue }) {
   return (
     <li className="flex items-center gap-3 py-3">
       <AppIcon src={a.icon} name={a.name} size={40} />
       <div className="min-w-0 flex-1">
-        <a href={playLink(a.id)} target="_blank" rel="noopener nofollow" className="block truncate font-medium hover:underline">
+        <a href={store === 'ios' ? appStoreLink(a.id) : playLink(a.id)} target="_blank" rel="noopener nofollow" className="block truncate font-medium hover:underline">
           {a.name}
         </a>
         <p className="truncate text-xs text-muted">
@@ -47,20 +67,29 @@ function AppRow({ a, metric }: { a: RisingApp; metric: string }) {
   );
 }
 
-export async function RisingPage() {
-  const data = await getRisingData();
+export async function RisingPage({ store = 'android' }: { store?: PlatformValue }) {
+  const c = COPY[store];
+  const data = await getRisingData(store);
+  const unit = store === 'ios' ? 'ratings' : 'installs';
   const fresh = data.publishedToday.length > 0 ? data.publishedToday : data.recent;
   return (
     <>
       <SiteHeader />
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
-        <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Rising apps', href: RISING_PATH }]} />
+        <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Rising apps', href: RISING_PATH }, ...(store === 'ios' ? [{ name: 'App Store', href: RISING_IOS_PATH }] : [])]} />
         <div className="mt-6 max-w-3xl">
-          <p className="text-sm font-medium text-accent-text">Google Play radar</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{TITLE}</h1>
+          <p className="text-sm font-medium text-accent-text">{c.store} radar</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{c.title}</h1>
+          <nav aria-label="Store" className="mt-4 flex gap-2">
+            {(['android', 'ios'] as const).map((st) => (
+              <Link key={st} href={risingPath(st)} aria-current={st === store ? 'page' : undefined} className={`rounded-lg border px-3 py-1.5 text-sm ${st === store ? 'border-primary bg-primary/20 text-text' : 'border-border text-muted hover:text-text'}`}>
+                {COPY[st].store}
+              </Link>
+            ))}
+          </nav>
           <p className="mt-4 text-lg text-muted">
-            We read the public details of every app in the daily Android top charts (8 countries, 12 categories) and keep the young ones.
-            Updated daily — last data {dateLabel(data.today)}.
+            {c.intro}
+            {' '}Updated daily — last data {dateLabel(data.today)}.
           </p>
         </div>
 
@@ -69,14 +98,14 @@ export async function RisingPage() {
             {data.publishedToday.length > 0 ? 'Published today' : 'Published in the last 7 days'}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Brand-new apps only show up here once they enter a top chart, and Google Play gives release dates per day, so this list is a sample, not every release.
+            Brand-new apps only show up here once they enter a top chart, so this list is a sample, not every release.
           </p>
           {fresh.length === 0 ? (
             <p className="card mt-4 p-5 text-sm text-muted">No newly published app has reached the charts yet. Check back tomorrow.</p>
           ) : (
             <ul className="card mt-4 divide-y divide-border px-5">
               {fresh.map((a) => (
-                <AppRow key={a.id} a={a} metric={`${compactNumber(a.installs)}+ installs`} />
+                <AppRow key={a.id} a={a} store={store} metric={store === 'ios' ? `${compactNumber(a.installs)} ratings` : `${compactNumber(a.installs)}+ installs`} />
               ))}
             </ul>
           )}
@@ -84,12 +113,10 @@ export async function RisingPage() {
 
         <section className="mt-12" aria-labelledby="fast-h">
           <h2 id="fast-h" className="text-2xl font-semibold tracking-tight">Fastest-growing new apps</h2>
-          <p className="mt-1 text-sm text-muted">
-            Apps released in the last 12 months with at least 10K installs, ranked by estimated installs per day since release ({data.total} apps qualify).
-          </p>
+          <p className="mt-1 text-sm text-muted">{c.fastSub(data.total)}</p>
           <ol className="card mt-4 divide-y divide-border px-5">
             {data.fastest.map((a) => (
-              <AppRow key={a.id} a={a} metric={`${compactNumber(a.perDay)}/day · ${compactNumber(a.installs)}+ in ${a.ageDays || 1}d`} />
+              <AppRow key={a.id} a={a} store={store} metric={`${compactNumber(a.perDay)}/day · ${compactNumber(a.installs)}${store === 'ios' ? '' : '+'} ${unit === 'ratings' ? 'ratings ' : ''}in ${a.ageDays || 1}d`} />
             ))}
           </ol>
         </section>
@@ -120,7 +147,7 @@ export async function RisingPage() {
         )}
 
         <p className="mt-10 text-sm text-muted">
-          Data comes from public Google Play listings. Install counts are Play&apos;s estimates, not exact figures; &quot;per day&quot; divides them by the days since the listed release date.
+          Data comes from public {c.store} listings. {c.footnote}
           Want to track how your own app ranks? <Link href="/dashboard" className="text-accent-text underline underline-offset-2">Start free</Link>.
         </p>
       </main>

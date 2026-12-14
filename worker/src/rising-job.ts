@@ -6,6 +6,7 @@ import './env';
 import gplay from 'google-play-scraper';
 import {
   PLAY_RETENTION_DAYS,
+  fetchAllPages,
   addDays,
   installsPerDay,
   isRising,
@@ -59,22 +60,27 @@ async function main() {
   const stats = { fetched: 0, notFound: 0, errors: 0, pain: 0 };
 
   // ---- 1. which apps to fetch
-  const { data: charts, error: cErr } = await db.from('top_charts').select('items, country, category').eq('platform', 'android').eq('checked_on', today);
+  const { data: charts, error: cErr } = await db.from('top_charts').select('items, country, category, checked_on').eq('platform', 'android').gte('checked_on', addDays(today, -1));
   if (cErr) throw new Error(`DB read top_charts: ${cErr.message}`);
+  // Use the newest charts we have (today's may not be fetched yet when this runs early).
+  const latestDay = (charts ?? []).reduce((m, c) => (c.checked_on > m ? c.checked_on : m), '');
   // Best rank first, so a capped run still covers the most visible apps.
   const best = new Map<string, number>();
-  for (const c of charts ?? []) {
+  for (const c of (charts ?? []).filter((c) => c.checked_on === latestDay)) {
     (c.items as { id: string }[]).forEach((it, i) => {
       if (typeof it?.id === 'string' && (best.get(it.id) ?? Infinity) > i) best.set(it.id, i);
     });
   }
-  const { data: known, error: kErr } = await db.from('play_apps').select('app_id, released, last_checked');
-  if (kErr) throw new Error(`DB read play_apps: ${kErr.message}`);
-  const knownMap = new Map((known ?? []).map((k) => [k.app_id, k]));
+  const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string }>((from, to) =>
+    db.from('play_apps').select('app_id, released, last_checked').order('app_id').range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`DB read play_apps: ${e.message}`);
+  });
+  const knownMap = new Map(known.map((k) => [k.app_id, k]));
 
   const fresh = [...best.entries()].filter(([id]) => !knownMap.has(id)).sort((a, b) => a[1] - b[1]).map(([id]) => id).slice(0, MAX_NEW);
   const recentCut = addDays(today, -120);
-  const refresh = (known ?? [])
+  const refresh = known
     .filter((k) => k.released !== null && k.released >= recentCut && k.last_checked < today)
     .sort((a, b) => a.last_checked.localeCompare(b.last_checked))
     .map((k) => k.app_id)
@@ -124,9 +130,10 @@ async function main() {
   await flush();
 
   // ---- 3. review topics for the fastest-growing young apps
-  const { data: young, error: yErr } = await db.from('play_apps').select('*').gte('released', addDays(today, -365));
-  if (yErr) throw new Error(`DB read young apps: ${yErr.message}`);
-  const ranked = (young ?? [])
+  const young = await fetchAllPages((from, to) => db.from('play_apps').select('*').gte('released', addDays(today, -365)).order('app_id').range(from, to)).catch((e: Error) => {
+    throw new Error(`DB read young apps: ${e.message}`);
+  });
+  const ranked = young
     .filter((a) => isRising(a, today))
     .map((a) => ({ a, rate: installsPerDay(a.max_installs, a.released, today) ?? 0 }))
     .sort((x, y) => y.rate - x.rate)

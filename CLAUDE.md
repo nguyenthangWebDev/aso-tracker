@@ -612,3 +612,10 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Web: `/rising-apps` (chỉ tiếng Anh, ISR 6h, `views/rising.tsx`, `lib/play-apps.ts`): app phát hành hôm nay (nếu không có thì 7 ngày), top tăng nhanh, nỗi đau theo danh mục (chỉ tỷ lệ gộp, cần ≥150 review).
   Khối "New and rising" trên trang chủ (`components/rising-teaser.tsx`, chuỗi `home.rising` đủ 5 ngôn ngữ) tự ẩn khi chưa có dữ liệu.
 - Lưu ý trung thực: app mới tinh thường chưa vào chart nên danh sách "published today" chỉ là mẫu; không nói là toàn bộ app mới của Play.
+
+### 12n. App Store "Rising apps" (14/12/2026)
+- Bảng `ios_apps` (migration `0008_ios_apps.sql`, đọc công khai). iTunes KHÔNG có số lượt cài → dùng `ratings` (số lượt đánh giá) làm tín hiệu tăng trưởng; "rising" = phát hành ≤ 365 ngày và ≥ 100 ratings (`IOS_RISING_MIN_RATINGS`), tốc độ = ratings/ngày.
+- Job `worker/src/ios-rising-job.ts` (`npm run rising-ios -w @aso/worker`, workflow `rising-apps-ios.yml` 04:50 UTC + 2 lịch dự phòng): lấy id từ top_charts iOS (~13.500 app), `lookup?id=a,b,…` tối đa 150 id/request (theo storefront nơi app xếp hạng cao nhất) → vài chục request;
+  rồi RSS `customerreviews` (5 trang × 50 review mới nhất, giữ 1–2★) cho ~50 app tăng nhanh, phân loại như Play. Ngưỡng hiển thị tỷ lệ phàn nàn theo danh mục: 80 review (Android 150).
+- Cả 2 job dùng bảng top_charts của ngày mới nhất có sẵn (không bắt buộc là hôm nay) và đọc DB bằng `fetchAllPages` (PostgREST cắt 1000 dòng).
+- Web: `/rising-apps/app-store` (`app/rising-apps/[store]/page.tsx`, dùng chung `views/rising.tsx` với `/rising-apps`), thẻ thứ 3 "Fastest growing on the App Store" ở trang chủ (`home.rising.fastestIos`).

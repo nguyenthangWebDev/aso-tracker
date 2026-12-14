@@ -28,16 +28,26 @@ export function installsPerDay(installs: number, released: string | null, today:
 export const RISING_MAX_AGE_DAYS = 365;
 export const RISING_MIN_INSTALLS = 10_000;
 
+/** App Store has no install counts: the number of user ratings is the traction signal. */
+export const IOS_RISING_MIN_RATINGS = 100;
+
 export interface RisingCandidate {
   released: string | null;
   max_installs: number;
 }
 
-/** An app is "rising" when it is young but already has real traction. */
-export function isRising(a: RisingCandidate, today: string): boolean {
+/** An app is "rising" when it is young but already has real traction (`minValue` installs, or ratings on iOS). */
+export function isRising(a: RisingCandidate, today: string, minValue: number = RISING_MIN_INSTALLS): boolean {
   if (a.released === null) return false;
   const age = daysBetween(a.released, today);
-  return age >= 0 && age <= RISING_MAX_AGE_DAYS && a.max_installs >= RISING_MIN_INSTALLS;
+  return age >= 0 && age <= RISING_MAX_AGE_DAYS && a.max_installs >= minValue;
+}
+
+/** iTunes releaseDate ("2022-11-26T08:00:00Z") → "2022-11-26", else null. */
+export function parseIosReleased(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(v);
+  return m && Number.isFinite(Date.parse(`${m[1]}T00:00:00Z`)) ? m[1]! : null;
 }
 
 /** "1.6M", "850K", "42K+" style label from an install count. */

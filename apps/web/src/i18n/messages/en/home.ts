@@ -144,6 +144,8 @@ export const home = {
     perDay: "{n} installs/day",
     installs: "{n} installs",
     age: "{n} days old",
+    fastestIos: "Fastest growing on the App Store",
+    ratingsPerDay: "{n} ratings/day",
     seeAll: "All rising apps",
     note: "Data from Google Play. Install counts are Play estimates, not exact figures.",
   },

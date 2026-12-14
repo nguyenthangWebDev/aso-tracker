@@ -146,6 +146,8 @@ export const home: Messages['home'] = {
     perDay: "{n} lượt cài/ngày",
     installs: "{n} lượt cài",
     age: "{n} ngày tuổi",
+    fastestIos: "Tăng nhanh nhất trên App Store",
+    ratingsPerDay: "{n} đánh giá/ngày",
     seeAll: "Tất cả app đang lên",
     note: "Dữ liệu từ Google Play. Số lượt cài là ước tính của Play, không phải số chính xác.",
   },

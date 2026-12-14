@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "charts": "tsx src/charts-job.ts",
     "ideas": "tsx src/ideas-job.ts",
-    "rising": "tsx src/rising-job.ts"
+    "rising": "tsx src/rising-job.ts",
+    "rising-ios": "tsx src/ios-rising-job.ts"
   },
   "dependencies": {
     "@aso/shared": "*",

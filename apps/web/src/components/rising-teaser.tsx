@@ -6,7 +6,7 @@ import type { Messages } from '@/i18n/messages';
 import type { RisingData } from '@/lib/play-apps';
 
 /** Home block: Google Play apps published today (else this week) + the fastest growing. Hidden when there is no data. */
-export function RisingTeaser({ data, t, lang }: { data: RisingData; t: Messages['home']['rising']; lang: Locale }) {
+export function RisingTeaser({ data, ios, t, lang }: { data: RisingData; ios: RisingData; t: Messages['home']['rising']; lang: Locale }) {
   if (data.recent.length === 0 && data.fastest.length === 0) return null;
   const fresh = data.publishedToday.length > 0 ? data.publishedToday : data.recent;
   const freshTitle = data.publishedToday.length > 0 ? t.today : fmt(t.recent, { n: 7 });
@@ -22,7 +22,7 @@ export function RisingTeaser({ data, t, lang }: { data: RisingData; t: Messages[
           {t.seeAll} →
         </Link>
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className="card p-5">
           <h3 className="font-semibold">{freshTitle}</h3>
           {fresh.length === 0 ? (
@@ -57,6 +57,24 @@ export function RisingTeaser({ data, t, lang }: { data: RisingData; t: Messages[
             ))}
           </ul>
         </div>
+        {ios.fastest.length > 0 && (
+          <div className="card p-5">
+            <h3 className="font-semibold">{t.fastestIos}</h3>
+            <ul className="mt-3 divide-y divide-border">
+              {ios.fastest.slice(0, 6).map((a) => (
+                <li key={a.id} className="flex items-center gap-3 py-2.5">
+                  <AppIcon src={a.icon} name={a.name} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{a.name}</p>
+                    <p className="truncate text-xs text-muted">{fmt(t.age, { n: a.ageDays })}</p>
+                  </div>
+                  <span className="shrink-0 text-xs font-medium text-accent-text">{fmt(t.ratingsPerDay, { n: compactNumber(a.perDay) })}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/rising-apps/app-store" hrefLang="en" className="mt-3 inline-block text-xs text-accent-text hover:underline">{t.seeAll} →</Link>
+          </div>
+        )}
       </div>
       <p className="mt-3 text-xs text-faint">{t.note}</p>
     </section>

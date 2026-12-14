@@ -1,0 +1,33 @@
+name: Daily rising apps (App Store)
+
+on:
+  schedule:
+    - cron: '50 4 * * *' # 04:50 UTC, after the top charts
+    - cron: '17 10 * * *' # backup (apps already fetched today are skipped)
+    - cron: '23 16 * * *' # backup
+  workflow_dispatch:
+
+concurrency:
+  group: rising-apps-ios
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rising:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch rising iOS apps
+        run: npm run rising-ios -w @aso/worker
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MAX_RUNTIME_MINUTES: '50'

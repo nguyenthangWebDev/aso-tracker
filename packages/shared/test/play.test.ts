@@ -41,3 +41,12 @@ describe('play helpers', () => {
     expect(painShare(a, 'ads')).toBeNull(); // too few reviews
   });
 });
+
+import { parseIosReleased } from '../src/play';
+describe('parseIosReleased', () => {
+  it('takes the date part of iTunes releaseDate', () => {
+    expect(parseIosReleased('2022-11-26T08:00:00Z')).toBe('2022-11-26');
+    expect(parseIosReleased('nope')).toBeNull();
+    expect(parseIosReleased(undefined)).toBeNull();
+  });
+});

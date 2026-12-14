@@ -39,7 +39,7 @@ export function landingMetadata(lang: Locale): Metadata {
 
 export async function Landing({ lang }: { lang: Locale }) {
   const sel = parseChartSelection({});
-  const rising = await getRisingData();
+  const [rising, risingIos] = await Promise.all([getRisingData('android'), getRisingData('ios')]);
   const m = getMessages(lang);
   const t = m.home;
   const FAQ = faqItems(t.faq);
@@ -243,7 +243,7 @@ export async function Landing({ lang }: { lang: Locale }) {
         </section>
 
         <TopCharts sel={sel} lang={lang} />
-        <RisingTeaser data={rising} t={t.rising} lang={lang} />
+        <RisingTeaser data={rising} ios={risingIos} t={t.rising} lang={lang} />
 
         {/* PRICING / BETA */}
         <section id="pricing" className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">

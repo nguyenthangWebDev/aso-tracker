@@ -151,6 +151,45 @@ export interface AppDetailData {
   free: boolean;
   /** Share of 1–2★ reviews per topic across rising apps of the same category (null: too few reviews). */
   genreAvg: Partial<Record<PainTopic, number>> | null;
+  /** Where the app sits in today's "All apps" charts, per country (empty when it is in none). */
+  ranks: ChartRank[];
+}
+
+export interface ChartRank {
+  country: string;
+  chart: 'free' | 'grossing';
+  rank: number;
+  /** yesterday's position; null = was not in the chart, undefined = no earlier chart stored */
+  prev: number | null | undefined;
+}
+
+/** Positions in the stored "All apps" Top Free / Top Grossing charts (latest day vs the one before). */
+export async function chartRanks(store: PlatformValue, id: string): Promise<ChartRank[]> {
+  const { data, error } = await createPublicClient()
+    .from('top_charts')
+    .select('country, chart, checked_on, items')
+    .eq('platform', store)
+    .eq('category', 'all')
+    .in('chart', ['free', 'grossing'])
+    .filter('items', 'cs', JSON.stringify([{ id }]))
+    .order('checked_on', { ascending: false })
+    .limit(60);
+  if (error) {
+    console.error('top_charts ranks:', error.message);
+    return [];
+  }
+  const rows = data ?? [];
+  const latest = rows[0]?.checked_on;
+  if (!latest) return [];
+  const pos = (items: { id: string }[]) => items.findIndex((i) => i.id === id) + 1;
+  const out: ChartRank[] = [];
+  for (const r of rows.filter((x) => x.checked_on === latest)) {
+    const rank = pos(r.items);
+    if (!rank || (r.chart !== 'free' && r.chart !== 'grossing')) continue;
+    const before = rows.find((x) => x.country === r.country && x.chart === r.chart && x.checked_on < latest);
+    out.push({ country: r.country, chart: r.chart, rank, prev: before ? pos(before.items) || null : undefined });
+  }
+  return out.sort((a, b) => a.rank - b.rank);
 }
 
 /** Category benchmark for one app page: merge the pain summaries of up to 300 rising apps in the genre. */
@@ -184,7 +223,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
     if (!app) return null;
-    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today) };
+    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id) };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
@@ -192,7 +231,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   if (!data) return null;
   const app = toApp(data, today);
   if (!app) return null;
-  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today) };
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id) };
 }
 
 export interface OpportunityApp {

@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
-import { fmt, localDate, lp, type Locale } from '@/i18n/config';
+import { fmt, localCountryName, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { appStoreLink, genreLabel, playLink, type AppDetailData } from '@/lib/play-apps';
 import { pageMetadata } from './page-metadata';
@@ -21,7 +21,9 @@ export function risingDetailMetadata(lang: Locale, d: AppDetailData | null, stor
   const t = getMessages(lang).rising;
   if (!d) return { title: t.detail.notFound, robots: { index: false } };
   const vars = { name: d.app.name, store: STORE_NAME[store], dev: d.app.developer ?? t.common.unknownDeveloper, date: localDate(lang, d.app.released) };
-  const meta = pageMetadata(lang, risingAppPath(store, id), fmt(t.detail.metaTitle, vars), fmt(t.detail.metaDescription, vars));
+  // "new app" only fits apps that really are new; older apps get a neutral title.
+  const title = d.app.ageDays > 365 ? t.detail.metaTitleOld : t.detail.metaTitle;
+  const meta = pageMetadata(lang, risingAppPath(store, id), fmt(title, vars), fmt(t.detail.metaDescription, vars));
   // Chart apps without store details or review data make thin pages: useful to visitors, kept out of the index.
   return d.details || d.pain ? meta : { ...meta, robots: { index: false, follow: true } };
 }
@@ -57,6 +59,9 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
             <h1 className="mt-1 page-title">{app.name}</h1>
             <p className="text-sm text-muted">{app.developer ?? ''} · {fmt(t.common.released, { date: localDate(lang, app.released) })}</p>
           </div>
+          <Link href={`/dashboard?add=${encodeURIComponent(store === 'ios' ? appStoreLink(app.id) : playLink(app.id))}`} rel="nofollow" prefetch={false} className="btn-ghost px-5 py-2.5">
+            {getMessages(lang).charts.list.track}
+          </Link>
           <a href={store === 'ios' ? appStoreLink(app.id) : playLink(app.id)} target="_blank" rel="noopener nofollow" className="btn-primary px-5 py-2.5">
             {fmt(x.openIn, { store: storeName })}
           </a>
@@ -65,9 +70,27 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
         <section className="mt-8 grid gap-4 sm:grid-cols-4" aria-label={x.keyNumbers}>
           <Stat label={store === 'ios' ? x.ratings : x.installsEst} value={`${compactNumber(app.installs)}${store === 'ios' ? '' : '+'}`} />
           <Stat label={store === 'ios' ? x.growthRatings : x.growthInstalls} value={compactNumber(app.perDay)} />
-          <Stat label={x.age} value={fmt(x.days, { n: app.ageDays })} />
+          <Stat label={x.age} value={ageText(x, app.ageDays)} />
           <Stat label={x.rating} value={app.score ? `${app.score.toFixed(1)} ★` : '—'} />
         </section>
+
+        {d.ranks.length > 0 && (
+          <section className="mt-8" aria-labelledby="ranks-h">
+            <h2 id="ranks-h" className="text-xl font-semibold">{x.ranks.title}</h2>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {d.ranks.slice(0, 8).map((r) => (
+                <li key={`${r.country}-${r.chart}`} className="card p-4">
+                  <p className="text-xs text-muted">{fmt(x.ranks.row, { chart: x.ranks[r.chart], country: localCountryName(lang, r.country, r.country.toUpperCase()) })}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums">#{r.rank}</p>
+                  <p className="text-xs text-faint">
+                    {r.prev === undefined ? '' : r.prev === null ? x.ranks.isNew : r.prev === r.rank ? '' : `${r.prev > r.rank ? '▲' : '▼'} ${Math.abs(r.prev - r.rank)} · ${fmt(x.ranks.was, { n: r.prev })}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-faint">{x.ranks.note}</p>
+          </section>
+        )}
 
         {details && details.screenshots.length > 0 && (
           <section className="mt-10" aria-labelledby="shots-h">
@@ -121,6 +144,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           </section>
         )}
 
+        {(pain && topics.length > 0) || details || app.ageDays < 365 ? (
         <section className="mt-10" aria-labelledby="fb-h">
           <h2 id="fb-h" className="text-xl font-semibold">{x.unhappy}</h2>
           {pain && topics.length > 0 ? (
@@ -139,6 +163,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
             <p className="card mt-3 p-4 text-sm text-muted">{x.unhappyNone}</p>
           )}
         </section>
+        ) : null}
 
         {(details || pain) && (
         <section className="mt-10" aria-labelledby="improve-h">
@@ -212,6 +237,12 @@ function ImprovementItem({ item, n, lang, genre }: { item: Improvement; n: numbe
       </div>
     </li>
   );
+}
+
+function ageText(x: { days: string; months: string; years: string }, days: number) {
+  if (days >= 730) return fmt(x.years, { n: Math.floor(days / 365) });
+  if (days >= 90) return fmt(x.months, { n: Math.floor(days / 30) });
+  return fmt(x.days, { n: days });
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

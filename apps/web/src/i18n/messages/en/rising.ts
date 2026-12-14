@@ -108,7 +108,7 @@ export const rising = {
     years: '{n} yr',
     months: '{n} mo',
     metaTitleOld: '{name} – {store} – rankings, ratings and user feedback',
-    ranks: { title: 'Chart rankings', row: '{chart} · {country}', free: 'Top Free', grossing: 'Top Grossing', was: 'was #{n}', isNew: 'new in chart', note: "Position in today's “All apps” charts. Updated daily." },
+    ranks: { history: 'Rank history (last 30 days)', title: 'Chart rankings', row: '{chart} · {country}', free: 'Top Free', grossing: 'Top Grossing', was: 'was #{n}', isNew: 'new in chart', note: "Position in today's “All apps” charts. Updated daily." },
     rating: 'Rating',
     screenshots: 'Screenshots',
     screenshotAlt: '{name} screenshot {i}',

@@ -153,6 +153,26 @@ export interface AppDetailData {
   genreAvg: Partial<Record<PainTopic, number>> | null;
   /** Where the app sits in today's "All apps" charts, per country (empty when it is in none). */
   ranks: ChartRank[];
+  /** Daily positions for the last 30 days (oldest first), from app_rank_history. */
+  history: RankHistoryRow[];
+}
+
+export type RankHistoryRow = { country: string; chart: 'free' | 'grossing'; checked_on: string; rank: number };
+
+export async function rankHistory(store: PlatformValue, id: string, today: string): Promise<RankHistoryRow[]> {
+  const { data, error } = await createPublicClient()
+    .from('app_rank_history')
+    .select('country, chart, checked_on, rank')
+    .eq('platform', store)
+    .eq('app_id', id)
+    .gte('checked_on', addDays(today, -30))
+    .order('checked_on', { ascending: true })
+    .limit(1000);
+  if (error) {
+    console.error('app_rank_history:', error.message);
+    return [];
+  }
+  return data ?? [];
 }
 
 export interface ChartRank {
@@ -223,7 +243,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
     if (!app) return null;
-    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id) };
+    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today) };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
@@ -231,7 +251,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   if (!data) return null;
   const app = toApp(data, today);
   if (!app) return null;
-  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id) };
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today) };
 }
 
 export interface OpportunityApp {

@@ -209,6 +209,12 @@ export type Database = {
         Update: Partial<PlayAppRow>;
         Relationships: [];
       };
+      app_rank_history: {
+        Row: AppRankHistoryRow;
+        Insert: AppRankHistoryRow;
+        Update: Partial<AppRankHistoryRow>;
+        Relationships: [];
+      };
       top_charts: {
         Row: TopChartRow;
         Insert: Omit<TopChartRow, 'id' | 'created_at' | 'checked_on'> & { checked_on?: string };
@@ -226,4 +232,14 @@ export type Database = {
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };
+};
+
+/** Daily position in the "All apps" Top Free / Top Grossing charts (migration 0010). */
+export type AppRankHistoryRow = {
+  platform: 'ios' | 'android';
+  country: string;
+  chart: 'free' | 'grossing';
+  app_id: string;
+  checked_on: string;
+  rank: number;
 };

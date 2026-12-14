@@ -72,6 +72,11 @@ async function main() {
       );
       if (upErr) throw new Error(`DB upsert top_charts: ${upErr.message}`);
       stats.charts++;
+      if (job.category.id === 'all' && (job.chart === 'free' || job.chart === 'grossing')) {
+        const rows = items.map((it, i) => ({ platform, country: job.country, chart: job.chart as 'free' | 'grossing', app_id: it.id, checked_on: today, rank: i + 1 }));
+        const { error: hErr } = await db.from('app_rank_history').upsert(rows, { onConflict: 'platform,app_id,country,chart,checked_on' });
+        if (hErr) throw new Error(`DB upsert app_rank_history: ${hErr.message}`);
+      }
     }
   };
   await Promise.all([run('ios'), run('android')]);
@@ -82,11 +87,17 @@ async function main() {
     .lt('checked_on', addDays(today, -(CHART_RETENTION_DAYS - 1)));
   if (delErr) throw new Error(`DB prune top_charts: ${delErr.message}`);
 
+  const { error: histErr } = await db.from('app_rank_history').delete().lt('checked_on', addDays(today, -RANK_HISTORY_DAYS));
+  if (histErr) throw new Error(`DB prune app_rank_history: ${histErr.message}`);
+
   log(
     `done in ${((Date.now() - started) / 60_000).toFixed(1)} min — charts=${stats.charts} empty=${stats.empty} ` +
       `errors=${stats.errors} skipped=${stats.skipped} requests(ios=${limiters.ios.requests}, android=${limiters.android.requests})`,
   );
 }
+
+/** How long daily positions are kept for the rank history chart. */
+const RANK_HISTORY_DAYS = 60;
 
 function describe(j: ChartJob) {
   return `${j.country}/${j.category.id}/${j.chart}`;

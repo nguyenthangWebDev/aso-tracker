@@ -104,7 +104,7 @@ export const rising: Messages['rising'] = {
     years: '{n} 年',
     months: '{n} か月',
     metaTitleOld: '{name} – {store} – ランキング、評価、ユーザーの声',
-    ranks: { title: 'チャート順位', row: '{chart} · {country}', free: '無料ランキング', grossing: '売上ランキング', was: '昨日 #{n}', isNew: '新規ランクイン', note: "本日の「すべてのアプリ」チャートでの順位。毎日更新。" },
+    ranks: { history: '順位の推移（直近30日）', title: 'チャート順位', row: '{chart} · {country}', free: '無料ランキング', grossing: '売上ランキング', was: '昨日 #{n}', isNew: '新規ランクイン', note: "本日の「すべてのアプリ」チャートでの順位。毎日更新。" },
     rating: '評価',
     screenshots: 'スクリーンショット',
     screenshotAlt: '{name} のスクリーンショット {i}',

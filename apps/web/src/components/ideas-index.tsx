@@ -39,10 +39,10 @@ export async function IdeasIndex({ platform, lang = 'en' }: { platform: Platform
       <main id="main" tabIndex={-1}>
         <section className="relative overflow-hidden border-b border-border/60">
           <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[800px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.14),transparent)]" />
-          <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-10">
-            <p className="text-sm font-medium text-accent-text">{t.index.eyebrow}</p>
-            <h1 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{t.index.title}</h1>
-            <p className="mt-4 max-w-2xl text-lg text-muted">
+          <div className="relative mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-10">
+            <p className="eyebrow">{t.index.eyebrow}</p>
+            <h1 className="mt-2 page-title max-w-3xl">{t.index.title}</h1>
+            <p className="lead mt-3">
               {cards.length ? fmt(t.index.intro, { n: cards.length, store: storeName }) : fmt(t.index.introNoCount, { store: storeName })}
             </p>
 

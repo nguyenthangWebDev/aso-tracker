@@ -20,6 +20,8 @@ export const tools = {
       appHint: 'Paste a link like apps.apple.com/us/app/…/id123456789 to highlight its rank.',
       submit: 'Check rank',
       checking: 'Checking…',
+      more: "Add your App Store link or app ID (optional)",
+      example: "Try an example",
     },
     result: {
       /** {rank} {term} {country} */
@@ -38,6 +40,7 @@ export const tools = {
       rating: 'Rating',
       yours: 'Your app',
       track: 'Track',
+      trackKeyword: "Track this keyword",
       /** {name} */
       trackLabel: 'Track {name} every day',
       /** {n} */

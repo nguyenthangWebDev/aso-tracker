@@ -140,7 +140,7 @@ export async function Landing({ lang }: { lang: Locale }) {
 
         {/* HOW IT WORKS */}
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6" aria-labelledby="how-heading">
-          <p className="text-sm font-medium text-accent-text">{t.how.eyebrow}</p>
+          <p className="eyebrow">{t.how.eyebrow}</p>
           <h2 id="how-heading" className="mt-2 mb-6 text-2xl font-semibold tracking-tight">{t.how.title}</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {STEPS.map((s) => (
@@ -164,7 +164,7 @@ export async function Landing({ lang }: { lang: Locale }) {
               <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.3),transparent)]" />
               <div className="relative grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
                 <div>
-                  <p className="text-sm font-medium text-accent-text">{t.pricing.eyebrow}</p>
+                  <p className="eyebrow">{t.pricing.eyebrow}</p>
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t.pricing.betaTitle}</h2>
                   <p className="mt-3 text-muted">{t.pricing.betaLead}</p>
                   <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">

@@ -23,6 +23,7 @@ export const charts = {
     noData: 'No data yet',
   },
   chart: {
+    filter: { placeholder: "Find an app in this chart", label: "Search this chart", none: "No app in this chart matches.", count: "{n} matching apps (original ranks shown)" },
     /** {chart} = "Top Free", {what} = category name or allApps, {store} = "App Store" */
     headline: '{chart} {what} on {store} in {country}',
     /** Used as {what} for the "All apps" category. */

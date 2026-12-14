@@ -19,6 +19,8 @@ export const tools: Messages['tools'] = {
       appHint: 'apps.apple.com/us/app/…/id123456789 जैसा लिंक पेस्ट करें ताकि उसकी रैंक हाइलाइट हो।',
       submit: 'रैंक जाँचें',
       checking: 'जाँच हो रही है…',
+      more: "अपना App Store लिंक या ऐप ID जोड़ें (वैकल्पिक)",
+      example: "एक उदाहरण आज़माएँ",
     },
     result: {
       ranked: '{country} में “{term}” के लिए आपका ऐप #{rank} पर है।',
@@ -32,6 +34,7 @@ export const tools: Messages['tools'] = {
       rating: 'रेटिंग',
       yours: 'आपका ऐप',
       track: 'ट्रैक करें',
+      trackKeyword: "इस कीवर्ड को ट्रैक करें",
       trackLabel: '{name} को रोज़ ट्रैक करें',
       ratings: '{n} रेटिंग',
     },

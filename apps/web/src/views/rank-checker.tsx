@@ -52,11 +52,11 @@ export function RankCheckerPage({ lang }: { lang: Locale }) {
         // Static, server-generated JSON (no user input).
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
       />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-6 py-16">
-        <div className="text-center">
-          <p className="text-sm font-medium text-accent-text">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{t.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{fmt(t.lead, { countries: COUNTRIES.length })}</p>
+      <main id="main" tabIndex={-1} className="page">
+        <div>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h1 className="mt-2 page-title">{t.title}</h1>
+          <p className="lead mt-3">{fmt(t.lead, { countries: COUNTRIES.length })}</p>
         </div>
 
         <div className="mt-10">
@@ -64,7 +64,7 @@ export function RankCheckerPage({ lang }: { lang: Locale }) {
         </div>
 
         <section aria-labelledby="how" className="mt-16">
-          <h2 id="how" className="text-2xl font-semibold tracking-tight">{t.how.title}</h2>
+          <h2 id="how" className="section-title">{t.how.title}</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {t.how.steps.map((s, i) => (
               <li key={s} className="card p-5 text-sm text-muted">
@@ -76,7 +76,7 @@ export function RankCheckerPage({ lang }: { lang: Locale }) {
         </section>
 
         <section aria-labelledby="faq" className="mt-16">
-          <h2 id="faq" className="text-2xl font-semibold tracking-tight">{t.faq.title}</h2>
+          <h2 id="faq" className="section-title">{t.faq.title}</h2>
           <div className="card mt-6 divide-y divide-border">
             {t.faq.items.map((f) => (
               <details key={f.q} className="group px-5 py-4">

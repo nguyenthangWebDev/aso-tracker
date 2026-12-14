@@ -78,14 +78,14 @@ export function HelpPage({ lang }: { lang: Locale }) {
         // Static, server-generated JSON (no user input).
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
       />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16">
-        <header className="text-center">
-          <p className="text-sm font-medium text-accent-text">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{t.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t.lead}</p>
+      <main id="main" tabIndex={-1} className="page">
+        <header>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h1 className="mt-2 page-title">{t.title}</h1>
+          <p className="lead mt-3">{t.lead}</p>
         </header>
 
-        <nav aria-labelledby="help-toc" className="card mx-auto mt-10 max-w-3xl p-5">
+        <nav aria-labelledby="help-toc" className="card mt-8 max-w-3xl p-5">
           <h2 id="help-toc" className="text-sm font-semibold text-muted">{t.onThisPage}</h2>
           <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
             {t.sections.map((s, i) => (
@@ -171,7 +171,7 @@ export function HelpPage({ lang }: { lang: Locale }) {
         <p className="mt-10 text-center text-xs text-faint">{t.videoNote}</p>
 
         <section id="faq" aria-labelledby="faq-h" className="mx-auto mt-16 max-w-3xl scroll-mt-24">
-          <h2 id="faq-h" className="text-2xl font-semibold tracking-tight">{t.faq.title}</h2>
+          <h2 id="faq-h" className="section-title">{t.faq.title}</h2>
           <div className="card mt-6 divide-y divide-border">
             {t.faq.items.map((f) => (
               <details key={f.q} className="group px-5 py-4">
@@ -188,7 +188,7 @@ export function HelpPage({ lang }: { lang: Locale }) {
         </section>
 
         <section className="card mx-auto mt-16 max-w-3xl p-8 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">{t.cta.title}</h2>
+          <h2 className="section-title">{t.cta.title}</h2>
           <p className="mt-2 text-muted">{t.cta.body}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/login" className="btn-primary px-5 py-2.5">{t.cta.start}</Link>

@@ -11,7 +11,7 @@ export function Breadcrumbs({ items, label = 'Breadcrumb' }: { items: Array<{ na
     <nav aria-label={label} className="text-sm text-faint">
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
-          <li key={it.href} className="flex items-center gap-1.5">
+          <li key={`${i}-${it.href}`} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden="true">/</span>}
             {i === items.length - 1 ? (
               <span aria-current="page" className="text-muted">

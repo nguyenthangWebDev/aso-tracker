@@ -82,6 +82,7 @@ export const ideas: Messages['ideas'] = {
     },
   },
   detail: {
+    checkKeyword: "“{keyword}” के लिए App Store रैंक देखें",
     country: 'US',
     heading: '{name} ऐप',
     score: 'अवसर स्कोर',

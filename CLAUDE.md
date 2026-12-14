@@ -643,6 +643,15 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Chuỗi mới: `home.hero.ctaCheck/ctaRising/noteCheck`, `home.mockup.appLine`, `home.rising.homeTitle/homeLead/storeLabel/noteBoth`, `home.explore`, `common.nav.menu/close`. Các khóa cũ `home.stats`, phần lớn `home.features`, `home.rising.eyebrow/title/...` không còn dùng.
 - Bản thiết kế gốc: handoff "AppRank UI/UX" (ChatGPT). Thứ tự làm tiếp: Rank Checker, Top Charts/Rising, Dashboard/app, Giá + trang phụ.
 
+### 12t. Redesign các trang công khai (14/12/2026)
+- Khung trang dùng chung (`globals.css`): `page` (max-w-6xl, lề 16/24px), `page-title` (H1 32→48px), `eyebrow`, `lead`, `section-title`. Mọi trang công khai căn trái, không căn giữa tiêu đề.
+- Rank Checker (`components/rank-checker.tsx`): từ khóa + quốc gia + nút trên 1 hàng; link/ID app nằm trong `<details>` (tự mở khi URL có `app=`); nút "Thử một ví dụ" (HabitKit, "habit tracker", US). Có app → khung kết quả số hạng lớn + nút "Theo dõi từ khóa này" (`/dashboard?add=`, nofollow) TRƯỚC bảng; sau khi tra, cuộn tới khung kết quả.
+- Top Charts chi tiết: ô lọc trong bảng (`components/chart-filter.tsx`) chỉ ẩn các dòng `li[data-q]` không khớp; 100 dòng vẫn có trong HTML, giữ hạng gốc.
+- Rising (`views/rising.tsx`): H1 + lead → thanh store + ngày cập nhật + nút Cơ hội cải thiện → 2 cột "Tăng nhanh" (đánh số) | "Phát hành 7 ngày".
+- Ý tưởng chi tiết: nút "Tra thứ hạng App Store cho “{keyword}”" → `/keyword-rank-checker?keyword=&country=us` (`ideas.detail.checkKeyword`).
+- Breadcrumb dùng key `${i}-${href}` (trang ý tưởng có 2 mục cùng `/ideas`).
+- Chưa làm: khu đăng nhập (dashboard, trang app, luồng thêm app đầu tiên) theo thiết kế.
+
 ### 12r. Giới hạn index trang tự sinh (14/12/2026)
 - Search Console: ~2.000 URL "Discovered – not indexed" và ~400 URL "Crawled – not indexed", chủ yếu là các tổ hợp top-charts và ideas dịch sang 5 ngôn ngữ (nội dung trùng). Quy tắc nằm ở `apps/web/src/lib/seo-index.ts`:
   - Chart pages: bản en index mọi quốc gia. Bản vi/ja/hi chỉ index quốc gia tương ứng (vn/jp/in); zh không index chart nào.

@@ -85,6 +85,7 @@ export const ideas: Messages['ideas'] = {
     },
   },
   detail: {
+    checkKeyword: "Tra thứ hạng App Store cho “{keyword}”",
     /** "{category} · {store} · {country}" */
     country: 'Mỹ',
     heading: 'App {name}',

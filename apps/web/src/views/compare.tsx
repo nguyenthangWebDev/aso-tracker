@@ -56,12 +56,12 @@ export function CompareHubPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10">
         <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Compare', href: COMPARE_PATH }]} />
         <div className="mt-6 max-w-3xl">
-          <p className="text-sm font-medium text-accent-text">Compare</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{HUB_TITLE}</h1>
-          <p className="mt-4 text-lg text-muted">
+          <p className="eyebrow">Compare</p>
+          <h1 className="mt-2 page-title">{HUB_TITLE}</h1>
+          <p className="lead mt-3">
             {SITE_NAME} is a focused keyword rank tracker for indie developers. Here’s how it compares with popular ASO and app intelligence tools,
             including when one of them is the better choice.
           </p>
@@ -108,7 +108,7 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
     <>
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(compareJsonLd(c)).replace(/</g, '\\u003c') }} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10">
         <Breadcrumbs
           items={[
             { name: 'Home', href: '/' },
@@ -116,10 +116,10 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
             { name: `${SITE_NAME} vs ${c.name}`, href: comparePath(c.slug) },
           ]}
         />
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-6 page-title">
           {SITE_NAME} vs {c.name}
         </h1>
-        <p className="mt-4 text-lg text-muted">
+        <p className="lead mt-3">
           <strong className="font-semibold text-text">{c.name}</strong>: {c.summary}{' '}
           <strong className="font-semibold text-text">{SITE_NAME}</strong>: a focused, web-based keyword rank tracker for the App Store and Google
           Play, with competitor comparison and email alerts.

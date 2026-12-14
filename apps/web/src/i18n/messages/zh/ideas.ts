@@ -85,6 +85,7 @@ export const ideas: Messages['ideas'] = {
     },
   },
   detail: {
+    checkKeyword: "查询“{keyword}”的 App Store 排名",
     /** “{category} · {store} · {country}” */
     country: '美国',
     heading: '{name} App',

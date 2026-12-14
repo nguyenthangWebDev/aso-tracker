@@ -19,6 +19,8 @@ export const tools: Messages['tools'] = {
       appHint: 'apps.apple.com/us/app/…/id123456789 のようなリンクを貼ると、その順位を強調表示します。',
       submit: '順位をチェック',
       checking: 'チェック中…',
+      more: "App Store のリンクまたはアプリ ID を追加（任意）",
+      example: "例を試す",
     },
     result: {
       ranked: 'あなたのアプリは{country}の「{term}」で {rank} 位です。',
@@ -32,6 +34,7 @@ export const tools: Messages['tools'] = {
       rating: '評価',
       yours: 'あなたのアプリ',
       track: '追跡',
+      trackKeyword: "このキーワードを追跡",
       trackLabel: '{name} を毎日追跡',
       ratings: '{n} 件の評価',
     },

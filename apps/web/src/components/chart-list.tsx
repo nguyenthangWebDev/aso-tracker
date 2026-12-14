@@ -28,6 +28,7 @@ export function ChartList({
   country,
   columns = true,
   lang = 'en',
+  id,
 }: {
   items: TopChartItem[];
   previous: TopChartItem[] | null;
@@ -35,15 +36,16 @@ export function ChartList({
   country: string;
   columns?: boolean;
   lang?: Locale;
+  id?: string;
 }) {
   const t = getMessages(lang).charts.list;
   return (
-    <ol className={`card gap-x-6 p-2 ${columns ? 'lg:columns-2' : ''}`}>
+    <ol id={id} className={`card gap-x-6 p-2 ${columns ? 'lg:columns-2' : ''}`}>
       {items.map((app, i) => {
         const position = i + 1;
         const link = storeUrl(platform, app.id, country);
         return (
-          <li key={app.id} className="group flex break-inside-avoid items-center gap-2 rounded-lg px-2 py-2 hover:bg-surface-2/60 sm:gap-3 sm:px-3">
+          <li key={app.id} data-q={`${app.name} ${app.developer ?? ''}`.toLowerCase()} className="group flex break-inside-avoid items-center gap-2 rounded-lg px-2 py-2 hover:bg-surface-2/60 sm:gap-3 sm:px-3">
             <span className="w-7 shrink-0 text-right text-sm font-semibold tabular-nums text-muted">{position}</span>
             {previous && (
               <span className="flex w-9 shrink-0 justify-center">

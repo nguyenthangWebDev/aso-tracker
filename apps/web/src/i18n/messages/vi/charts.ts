@@ -24,6 +24,7 @@ export const charts: Messages['charts'] = {
     noData: 'Chưa có dữ liệu',
   },
   chart: {
+    filter: { placeholder: "Tìm app trong bảng này", label: "Tìm trong bảng xếp hạng", none: "Không có app nào khớp trong bảng này.", count: "{n} app khớp (giữ nguyên hạng gốc)" },
     /** {chart} = "Top Free", {what} = category name or allApps, {store} = "App Store" */
     headline: '{chart} {what} trên {store} tại {country}',
     /** Used as {what} for the "All apps" category. */

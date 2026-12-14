@@ -68,12 +68,12 @@ export function GuidesHubPage() {
         url: `${siteUrl()}${GUIDES_PATH}`,
         hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.title, url: `${siteUrl()}${guidePath(g.slug)}` })),
       })}
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10">
         <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: GUIDES_PATH }]} />
         <div className="mt-6 max-w-3xl">
-          <p className="text-sm font-medium text-accent-text">Guides</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{HUB_TITLE}</h1>
-          <p className="mt-4 text-lg text-muted">
+          <p className="eyebrow">Guides</p>
+          <h1 className="mt-2 page-title">{HUB_TITLE}</h1>
+          <p className="lead mt-3">
             Short, practical guides to get found in App Store and Google Play search. Written for developers who do their own marketing.
           </p>
         </div>
@@ -113,12 +113,12 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
         author: { '@type': 'Organization', name: SITE_NAME, url: siteUrl() },
         publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl() },
       })}
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10">
         <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: GUIDES_PATH }, { name: g.title, href: guidePath(g.slug) }]} />
         <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
           <article className="min-w-0 max-w-3xl">
             <header>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{g.title}</h1>
+              <h1 className="page-title">{g.title}</h1>
               <p className="mt-3 text-sm text-faint">
                 Updated <time dateTime={g.updated}>{longDate(g.updated)}</time> · {readingMinutes(g.body)} min read
               </p>

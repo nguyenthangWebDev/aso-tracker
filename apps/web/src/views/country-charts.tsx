@@ -56,7 +56,7 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
   return (
     <>
       <SiteHeader active="charts" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-10">
+      <main id="main" tabIndex={-1} className="page">
         <Breadcrumbs
           label={m.common.breadcrumb}
           items={[
@@ -64,7 +64,7 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
             { name: `${store} · ${countryName}`, href: lp(lang, chartPath(platform, country)) },
           ]}
         />
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-4 page-title">
           {fmt(t.title, { store })} <span className="text-muted">· {countryFlag(country)} {countryName}</span>
         </h1>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">

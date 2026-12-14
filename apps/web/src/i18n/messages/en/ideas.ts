@@ -85,6 +85,7 @@ export const ideas = {
     },
   },
   detail: {
+    checkKeyword: "Check App Store ranks for “{keyword}”",
     /** "{category} · {store} · {country}" */
     country: 'US',
     heading: '{name} app',

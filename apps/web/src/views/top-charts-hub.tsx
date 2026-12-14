@@ -35,10 +35,10 @@ export async function TopChartsHub({ lang }: { lang: Locale }) {
   return (
     <>
       <SiteHeader active="charts" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-sm font-medium text-accent-text">{t.eyebrow}</p>
-        <h1 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{t.title}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-secondary">
+      <main id="main" tabIndex={-1} className="page">
+        <p className="eyebrow">{t.eyebrow}</p>
+        <h1 className="mt-2 page-title max-w-3xl">{t.title}</h1>
+        <p className="lead mt-3">
           {fmt(t.intro, { countries: CHART_COUNTRIES.length, categories: CHART_CATEGORIES.length })}
         </p>
 

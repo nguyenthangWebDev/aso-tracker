@@ -19,6 +19,8 @@ export const tools: Messages['tools'] = {
       appHint: 'Dán link dạng apps.apple.com/us/app/…/id123456789 để làm nổi bật thứ hạng của app.',
       submit: 'Kiểm tra',
       checking: 'Đang kiểm tra…',
+      more: "Thêm link App Store hoặc ID app (tùy chọn)",
+      example: "Thử một ví dụ",
     },
     result: {
       ranked: 'App của bạn đứng hạng #{rank} cho “{term}” tại {country}.',
@@ -32,6 +34,7 @@ export const tools: Messages['tools'] = {
       rating: 'Đánh giá',
       yours: 'App của bạn',
       track: 'Theo dõi',
+      trackKeyword: "Theo dõi từ khóa này",
       trackLabel: 'Theo dõi {name} hằng ngày',
       ratings: '{n} lượt đánh giá',
     },

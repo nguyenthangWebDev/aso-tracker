@@ -85,6 +85,7 @@ export const ideas: Messages['ideas'] = {
     },
   },
   detail: {
+    checkKeyword: "「{keyword}」の App Store 順位を見る",
     /** 「{category} · {store} · {country}」 */
     country: '米国',
     heading: '{name}アプリ',

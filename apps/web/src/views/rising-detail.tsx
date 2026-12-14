@@ -38,7 +38,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
   return (
     <>
       <SiteHeader active="rising" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="page">
         <Breadcrumbs
           items={[
             { name: t.common.home, href: lp(lang, '/') },
@@ -49,8 +49,8 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
         <header className="mt-6 flex flex-wrap items-center gap-4">
           <AppIcon src={app.icon} name={app.name} size={72} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-accent-text">{storeName} · {app.genre ? genreLabel(app.genre) : t.common.appFallback}</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">{app.name}</h1>
+            <p className="eyebrow">{storeName} · {app.genre ? genreLabel(app.genre) : t.common.appFallback}</p>
+            <h1 className="mt-1 page-title">{app.name}</h1>
             <p className="text-sm text-muted">{app.developer ?? ''} · {fmt(t.common.released, { date: localDate(lang, app.released) })}</p>
           </div>
           <a href={store === 'ios' ? appStoreLink(app.id) : playLink(app.id)} target="_blank" rel="noopener nofollow" className="btn-primary px-5 py-2.5">

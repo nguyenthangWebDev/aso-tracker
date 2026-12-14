@@ -18,6 +18,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ChartList, climbers } from '@/components/chart-list';
+import { ChartFilter } from '@/components/chart-filter';
 import { AppIcon } from '@/components/app-icon';
 import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
@@ -131,7 +132,7 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
   return (
     <>
       <SiteHeader active="charts" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-10">
+      <main id="main" tabIndex={-1} className="page">
         <Breadcrumbs
           label={m.common.breadcrumb}
           items={[
@@ -140,7 +141,7 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
             { name: `${categoryLabel(m, sel.category.id)} · ${m.common.charts[sel.chart]}`, href: path },
           ]}
         />
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-4 page-title">
           {fmt(t.title, { chart: m.common.charts[sel.chart], what: what(m, sel) })}{' '}
           <span className="block text-xl font-normal text-muted sm:text-2xl">
             {store} · {countryFlag(sel.country)} {countryName}
@@ -183,7 +184,10 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
             {data.items.length === 0 ? (
               <div className="card p-12 text-center text-muted">{sel.platform === 'android' && sel.chart === 'paid' ? t.noPaid : t.noData}</div>
             ) : (
-              <ChartList items={data.items} previous={data.previous} platform={sel.platform} country={sel.country} columns={false} lang={lang} />
+              <>
+                <ChartFilter listId="chart-list" labels={t.filter} />
+                <ChartList id="chart-list" items={data.items} previous={data.previous} platform={sel.platform} country={sel.country} columns={false} lang={lang} />
+              </>
             )}
           </section>
 

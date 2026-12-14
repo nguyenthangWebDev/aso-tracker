@@ -21,6 +21,7 @@ export const charts: Messages['charts'] = {
     noData: 'अभी कोई डेटा नहीं',
   },
   chart: {
+    filter: { placeholder: "इस चार्ट में ऐप खोजें", label: "इस चार्ट में खोजें", none: "इस चार्ट में कोई ऐप मेल नहीं खाता।", count: "{n} ऐप मेल खाते हैं (मूल रैंक दिखाई गई)" },
     headline: '{country} में {store} पर {chart} {what}',
     allApps: 'ऐप्स',
     metaTitle: 'आज के {headline}',

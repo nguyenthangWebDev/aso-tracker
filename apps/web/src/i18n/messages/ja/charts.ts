@@ -25,6 +25,7 @@ export const charts: Messages['charts'] = {
     noData: 'まだデータがありません',
   },
   chart: {
+    filter: { placeholder: "このチャートでアプリを探す", label: "チャート内を検索", none: "一致するアプリはありません。", count: "{n} 件一致（元の順位を表示）" },
     /** {chart} = 「無料ランキング」, {what} = カテゴリ名または allApps, {store} = 「App Store」 */
     headline: '{country}の{store} {what}{chart}',
     /** 「すべてのアプリ」カテゴリの {what} として使用。 */

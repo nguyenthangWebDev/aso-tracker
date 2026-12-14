@@ -177,7 +177,7 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
   return (
     <>
       <SiteHeader active="ideas" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-10">
+      <main id="main" tabIndex={-1} className="page">
         <Breadcrumbs
           items={[
             { name: m.common.nav.ideas, href: lp(lang, '/ideas') },
@@ -192,8 +192,14 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
             <p className="text-sm text-faint">
               {category} · {storeName} · {t.country}
             </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{fmt(t.heading, { name })}</h1>
-            <p className="mt-3 text-lg text-secondary">{pitch}</p>
+            <h1 className="mt-1 page-title">{fmt(t.heading, { name })}</h1>
+            <p className="lead mt-3">{pitch}</p>
+            <Link
+              href={`${lp(lang, '/keyword-rank-checker')}?${new URLSearchParams({ keyword: seed.keyword, country: 'us' }).toString()}`}
+              className="btn-primary mt-5 min-h-11 px-5"
+            >
+              {fmt(t.checkKeyword, { keyword: seed.keyword })}
+            </Link>
           </div>
           {idea && label && (
             <div className="card flex items-center gap-4 p-5">

@@ -62,7 +62,7 @@ function Section({ d, name, lang }: { d: OpportunityData; name: string; lang: Lo
   const t = getMessages(lang).rising;
   return (
     <section className="mt-12" aria-labelledby={`${d.store}-h`}>
-      <h2 id={`${d.store}-h`} className="text-2xl font-semibold tracking-tight">{name}</h2>
+      <h2 id={`${d.store}-h`} className="section-title">{name}</h2>
       {d.top.length === 0 ? (
         <p className="card mt-4 p-5 text-sm text-muted">{t.opp.none}</p>
       ) : (
@@ -107,7 +107,7 @@ export async function OpportunitiesPage({ lang = 'en' }: { lang?: Locale }) {
   return (
     <>
       <SiteHeader active="rising" lang={lang} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="page">
         <Breadcrumbs
           items={[
             { name: t.common.home, href: lp(lang, '/') },
@@ -116,9 +116,9 @@ export async function OpportunitiesPage({ lang = 'en' }: { lang?: Locale }) {
           ]}
         />
         <div className="mt-6 max-w-3xl">
-          <p className="text-sm font-medium text-accent-text">{t.opp.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{t.opp.title}</h1>
-          <p className="mt-4 text-lg text-muted">{t.opp.lead}</p>
+          <p className="eyebrow">{t.opp.eyebrow}</p>
+          <h1 className="mt-2 page-title">{t.opp.title}</h1>
+          <p className="lead mt-3">{t.opp.lead}</p>
           <p className="mt-3 text-sm text-muted">{t.opp.method}</p>
         </div>
         <Section d={play} name="Google Play" lang={lang} />

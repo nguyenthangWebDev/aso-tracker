@@ -18,6 +18,8 @@ export const tools: Messages['tools'] = {
       appHint: '粘贴类似 apps.apple.com/us/app/…/id123456789 的链接以突出显示其排名。',
       submit: '查询排名',
       checking: '查询中…',
+      more: "添加 App Store 链接或应用 ID（可选）",
+      example: "试一个示例",
     },
     result: {
       ranked: '你的应用在{country}的“{term}”中排名第 {rank} 位。',
@@ -31,6 +33,7 @@ export const tools: Messages['tools'] = {
       rating: '评分',
       yours: '你的应用',
       track: '追踪',
+      trackKeyword: "追踪此关键词",
       trackLabel: '每天追踪 {name}',
       ratings: '{n} 个评分',
     },

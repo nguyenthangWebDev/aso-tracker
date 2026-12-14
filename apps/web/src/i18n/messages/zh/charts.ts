@@ -25,6 +25,7 @@ export const charts: Messages['charts'] = {
     noData: '暂无数据',
   },
   chart: {
+    filter: { placeholder: "在此榜单中查找应用", label: "搜索此榜单", none: "此榜单中没有匹配的应用。", count: "{n} 个匹配应用（显示原始排名）" },
     /** {chart} = “免费榜”，{what} = 分类名称或 allApps，{store} = “App Store” */
     headline: '{country} {store} {what}{chart}',
     /** “全部 App”分类时作为 {what} 使用。 */

@@ -77,11 +77,11 @@ export function PricingPage({ lang }: { lang: Locale }) {
         // Static, server-generated JSON (no user input).
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
       />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16">
-        <div className="text-center">
-          <p className="text-sm font-medium text-accent-text">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{t.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t.lead}</p>
+      <main id="main" tabIndex={-1} className="page">
+        <div>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h1 className="mt-2 page-title">{t.title}</h1>
+          <p className="lead mt-3">{t.lead}</p>
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -145,7 +145,7 @@ export function PricingPage({ lang }: { lang: Locale }) {
         </div>
 
         <section aria-labelledby="compare" className="mt-20">
-          <h2 id="compare" className="text-2xl font-semibold tracking-tight">{t.compare.title}</h2>
+          <h2 id="compare" className="section-title">{t.compare.title}</h2>
           <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
             <table className="w-full text-sm">
               <thead className="bg-surface/60 text-left text-muted">

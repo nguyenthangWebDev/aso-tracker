@@ -68,7 +68,7 @@ export function RisingDetailPage({ d }: { d: AppDetailData }) {
           <section className="mt-10" aria-labelledby="shots-h">
             <h2 id="shots-h" className="text-xl font-semibold">Screenshots</h2>
             <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
-              {details.screenshots.map((src, i) => (
+              {[...new Set(details.screenshots)].map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={src} src={src} alt={`${app.name} screenshot ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" className="h-80 w-auto shrink-0 rounded-xl border border-border" />
               ))}

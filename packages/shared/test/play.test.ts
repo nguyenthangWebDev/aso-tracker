@@ -55,7 +55,7 @@ import { iosDetails, playDetails } from '../src/play';
 describe('details builders', () => {
   it('playDetails keeps https screenshots, histogram and signals', () => {
     const d = playDetails({
-      screenshots: ['https://a/1', 'http://bad', 5],
+      screenshots: ['https://a/1', 'https://a/1', 'http://bad', 5],
       description: 'x'.repeat(900),
       histogram: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 },
       offersIAP: true,

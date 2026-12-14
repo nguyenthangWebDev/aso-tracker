@@ -146,7 +146,7 @@ export interface AppDetails {
 }
 
 const httpsList = (v: unknown, max: number): string[] =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.startsWith('https://')).slice(0, max) : [];
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.startsWith('https://')))].slice(0, max) : [];
 const strOrNull = (v: unknown, max = 200): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const boolOrNull = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
 

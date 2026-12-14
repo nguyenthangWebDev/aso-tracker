@@ -93,6 +93,11 @@ export const app = {
     limitCompetitors: 'You have reached the competitor limit for this app.',
   },
   dashboard: {
+    close: "Close",
+    firstTitle: "Add your first app",
+    firstLead: "Start tracking in two minutes",
+    firstSteps: ["Paste the App Store or Google Play link of your app (or any app you want to watch).", "Open the app and add keywords, one per line, with the country to check.", "Ranks are checked every day around 01:00 UTC. Changes show up after the second check."],
+    firstNote: "No store credentials or SDK needed. You can add competitors to compare on the same keywords.",
     metaTitle: 'Overview',
     welcome: 'Welcome back',
     welcomeName: 'Welcome back, {name}',
@@ -141,6 +146,11 @@ export const app = {
     iosNote: 'App Store ranks come from iTunes Search data and can differ slightly from what you see on a device.',
   },
   appPage: {
+    close: "Close",
+    checkTime: "Checked daily ~01:00 UTC",
+    yourApp: "Your app",
+    noCompetitors: "Add up to {n} rival apps to compare ranks on the same keywords.",
+    competitorLinkLabel: "Store link of the competitor app",
     metaFallback: 'App',
     fetchingDetails: 'Fetching app details — updates within 24h',
     viewInStore: 'View in store',

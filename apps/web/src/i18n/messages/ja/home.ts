@@ -72,6 +72,8 @@ export const home: Messages['home'] = {
     opportunities: { title: "改善のチャンス", body: "カテゴリごとにユーザーの不満を確認。", link: "トピックを見る" },
   },
   mockup: {
+    yourAppName: "あなたのアプリ",
+    example: "例",
     appLine: "キーワード追跡 · App Store",
     address: 'あなたのアプリ · キーワード',
     avgRank: '平均順位',

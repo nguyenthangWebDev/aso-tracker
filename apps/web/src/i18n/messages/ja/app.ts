@@ -98,6 +98,11 @@ export const app: Messages['app'] = {
     limitCompetitors: 'このアプリの競合アプリ上限に達しました。',
   },
   dashboard: {
+    close: "閉じる",
+    firstTitle: "最初のアプリを追加",
+    firstLead: "2分で追跡を開始",
+    firstSteps: ["自分のアプリ（または追跡したい任意のアプリ）の App Store / Google Play のリンクを貼り付けます。", "アプリを開き、キーワードを1行に1つずつ、チェックする国と一緒に追加します。", "順位は毎日 01:00 UTC 頃にチェックされます。変動は2回目のチェック後に表示されます。"],
+    firstNote: "ストアのアカウントや SDK は不要です。競合を追加して同じキーワードで比較できます。",
     metaTitle: '概要',
     welcome: 'おかえりなさい',
     welcomeName: 'おかえりなさい、{name}さん',
@@ -146,6 +151,11 @@ export const app: Messages['app'] = {
     iosNote: 'App Store の順位は iTunes Search のデータに基づくため、端末上の表示とは多少異なる場合があります。',
   },
   appPage: {
+    close: "閉じる",
+    checkTime: "毎日 01:00 UTC 頃にチェック",
+    yourApp: "あなたのアプリ",
+    noCompetitors: "最大 {n} 個の競合アプリを追加して、同じキーワードで順位を比較できます。",
+    competitorLinkLabel: "競合アプリのストアリンク",
     metaFallback: 'アプリ',
     fetchingDetails: 'アプリの詳細を取得中 — 24時間以内に反映されます',
     viewInStore: 'ストアで見る',

@@ -72,6 +72,8 @@ export const home: Messages['home'] = {
     opportunities: { title: "改进机会", body: "查看各类别用户最常抱怨的问题。", link: "查看主题" },
   },
   mockup: {
+    yourAppName: "你的应用",
+    example: "示例",
     appLine: "关键词追踪 · App Store",
     address: '你的 App · 关键词',
     avgRank: '平均排名',

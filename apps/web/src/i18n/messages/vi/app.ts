@@ -98,6 +98,11 @@ export const app: Messages['app'] = {
     limitCompetitors: 'Bạn đã đạt giới hạn đối thủ cho app này.',
   },
   dashboard: {
+    close: "Đóng",
+    firstTitle: "Thêm app đầu tiên",
+    firstLead: "Bắt đầu theo dõi trong hai phút",
+    firstSteps: ["Dán link App Store hoặc Google Play của app bạn (hoặc app bất kỳ muốn theo dõi).", "Mở app và thêm từ khóa, mỗi dòng một từ, kèm quốc gia cần kiểm tra.", "Thứ hạng được kiểm tra mỗi ngày khoảng 01:00 UTC. Biến động hiện sau lần kiểm tra thứ hai."],
+    firstNote: "Không cần tài khoản store hay SDK. Bạn có thể thêm đối thủ để so trên cùng từ khóa.",
     metaTitle: 'Tổng quan',
     welcome: 'Chào mừng bạn trở lại',
     welcomeName: 'Chào mừng trở lại, {name}',
@@ -146,6 +151,11 @@ export const app: Messages['app'] = {
     iosNote: 'Thứ hạng App Store lấy từ dữ liệu iTunes Search và có thể hơi khác so với những gì bạn thấy trên thiết bị.',
   },
   appPage: {
+    close: "Đóng",
+    checkTime: "Kiểm tra hằng ngày ~01:00 UTC",
+    yourApp: "App của bạn",
+    noCompetitors: "Thêm tối đa {n} app đối thủ để so thứ hạng trên cùng từ khóa.",
+    competitorLinkLabel: "Link store của app đối thủ",
     metaFallback: 'App',
     fetchingDetails: 'Đang lấy thông tin app — cập nhật trong vòng 24 giờ',
     viewInStore: 'Xem trên store',

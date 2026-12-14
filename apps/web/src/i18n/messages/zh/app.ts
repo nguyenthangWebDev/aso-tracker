@@ -95,6 +95,11 @@ export const app: Messages['app'] = {
     limitCompetitors: '该 App 已达到竞品上限。',
   },
   dashboard: {
+    close: "关闭",
+    firstTitle: "添加你的第一个应用",
+    firstLead: "两分钟开始追踪",
+    firstSteps: ["粘贴你的应用（或任何想关注的应用）的 App Store 或 Google Play 链接。", "打开应用并添加关键词，每行一个，并选择要检查的国家。", "每天约 01:00 UTC 检查排名。第二次检查后会显示变化。"],
+    firstNote: "无需商店账号或 SDK。你可以添加竞品，在相同关键词上对比。",
     metaTitle: '概览',
     welcome: '欢迎回来',
     welcomeName: '欢迎回来，{name}',
@@ -143,6 +148,11 @@ export const app: Messages['app'] = {
     iosNote: 'App Store 排名来自 iTunes Search 数据，可能与你在设备上看到的略有不同。',
   },
   appPage: {
+    close: "关闭",
+    checkTime: "每日约 01:00 UTC 检查",
+    yourApp: "你的应用",
+    noCompetitors: "最多添加 {n} 个竞品，在相同关键词上对比排名。",
+    competitorLinkLabel: "竞品的商店链接",
     metaFallback: 'App',
     fetchingDetails: '正在获取 App 详情——24 小时内更新',
     viewInStore: '在商店中查看',

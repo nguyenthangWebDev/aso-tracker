@@ -70,6 +70,8 @@ export const home: Messages['home'] = {
     opportunities: { title: "सुधार के अवसर", body: "देखें कि हर श्रेणी में उपयोगकर्ता किस बात की शिकायत करते हैं।", link: "विषय देखें" },
   },
   mockup: {
+    yourAppName: "आपका ऐप",
+    example: "उदाहरण",
     appLine: "कीवर्ड ट्रैकिंग · App Store",
     address: 'आपका ऐप · कीवर्ड्स',
     avgRank: 'औसत रैंक',

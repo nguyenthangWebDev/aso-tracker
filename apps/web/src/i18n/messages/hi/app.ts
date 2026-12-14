@@ -98,6 +98,11 @@ export const app: Messages['app'] = {
     limitCompetitors: 'आप इस ऐप की कॉम्पिटिटर लिमिट तक पहुँच गए हैं।',
   },
   dashboard: {
+    close: "बंद करें",
+    firstTitle: "अपना पहला ऐप जोड़ें",
+    firstLead: "दो मिनट में ट्रैकिंग शुरू करें",
+    firstSteps: ["अपने ऐप (या जिस भी ऐप पर नज़र रखनी हो) का App Store या Google Play लिंक चिपकाएँ।", "ऐप खोलें और कीवर्ड जोड़ें, हर लाइन में एक, जाँचने वाले देश के साथ।", "रैंक हर दिन लगभग 01:00 UTC पर जाँचे जाते हैं। बदलाव दूसरी जाँच के बाद दिखते हैं।"],
+    firstNote: "स्टोर खाते या SDK की ज़रूरत नहीं। एक ही कीवर्ड पर तुलना के लिए प्रतियोगी जोड़ सकते हैं।",
     metaTitle: 'ओवरव्यू',
     welcome: 'फिर से स्वागत है',
     welcomeName: 'फिर से स्वागत है, {name}',
@@ -146,6 +151,11 @@ export const app: Messages['app'] = {
     iosNote: 'App Store रैंक iTunes Search डेटा से आती है और डिवाइस पर दिखने वाली रैंक से थोड़ी अलग हो सकती है।',
   },
   appPage: {
+    close: "बंद करें",
+    checkTime: "रोज़ ~01:00 UTC पर जाँच",
+    yourApp: "आपका ऐप",
+    noCompetitors: "एक ही कीवर्ड पर रैंक की तुलना के लिए {n} तक प्रतियोगी ऐप जोड़ें।",
+    competitorLinkLabel: "प्रतियोगी ऐप का स्टोर लिंक",
     metaFallback: 'ऐप',
     fetchingDetails: 'ऐप की जानकारी लाई जा रही है — 24 घंटे में अपडेट होगी',
     viewInStore: 'स्टोर में देखें',

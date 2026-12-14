@@ -171,3 +171,11 @@ button {
 @utility section-title {
   @apply text-xl font-bold tracking-tight sm:text-2xl;
 }
+
+/* Horizontally scrollable chip rows: swipe on touch, no visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

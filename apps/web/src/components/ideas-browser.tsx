@@ -72,8 +72,8 @@ export function IdeasBrowser({ ideas, platform, lang, t }: { ideas: BrowserIdea[
   return (
     <>
       <div className="mx-auto max-w-6xl px-6">
-        <div className="-mx-6 overflow-x-auto px-6 pt-6 pb-1" role="group" aria-label={t.categoryLabel}>
-          <ul className="flex gap-2">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pt-6 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:overflow-visible md:px-0" role="group" aria-label={t.categoryLabel}>
+          <ul className="flex gap-2 md:flex-wrap">
             {['all', ...IDEA_CATEGORIES].map((c) => (
               <li key={c}>
                 <button

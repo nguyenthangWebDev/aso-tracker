@@ -6,7 +6,8 @@ import { rankChange, rankStats } from '@/lib/rank-stats';
 import { AppShell } from '@/components/app-shell';
 import { AppIcon, PlatformBadge } from '@/components/app-icon';
 import { ActionForm, SubmitButton } from '@/components/forms';
-import { Delta, IconBell, IconTarget, IconTrend, IconTrophy } from '@/components/icons';
+import { Delta, IconBell, IconPlus, IconTarget, IconTrend, IconTrophy } from '@/components/icons';
+import { DialogButton } from '@/components/dialog';
 import { Kpi } from '@/components/kpi';
 import { UsageBar } from '@/components/usage-bar';
 import { addApp, setAlerts } from './actions';
@@ -70,17 +71,60 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const keywordCount = (id: string) => keywords.filter((k) => k.app_id === id).length;
   const firstName = (user.email ?? '').split('@')[0];
 
+  const addAppForm = (
+    <ActionForm action={addApp} upgradeLabel={msgs.app.forms.upgradeToPro} className="space-y-2">
+      <label htmlFor="url" className="label" id="add-app">
+        {t.addAnApp}
+      </label>
+      <input
+        id="url"
+        name="url"
+        required
+        defaultValue={typeof add === 'string' ? add.slice(0, 300) : undefined}
+        placeholder={t.addAppPlaceholder}
+        className="input min-h-12 text-base"
+      />
+      <p className="text-xs text-faint">{t.addAppExample}</p>
+      <SubmitButton className="btn-primary min-h-11 w-full whitespace-nowrap" pendingText={t.adding}>
+        {t.addApp}
+      </SubmitButton>
+    </ActionForm>
+  );
+  const atAppLimit = mains.length >= plan.maxApps;
+
   return (
     <AppShell supabase={supabase} email={user.email ?? ''} planName={planName} active="overview">
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm text-muted">{firstName ? fmt(t.welcomeName, { name: firstName }) : t.welcome}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{mains.length === 0 ? t.firstTitle : t.title}</h1>
           </div>
-          <p className="text-xs text-faint">{t.refreshNote}</p>
+          {mains.length > 0 && !atAppLimit && (
+            <DialogButton label={t.addApp} title={t.addAnApp} closeLabel={t.close} icon={<IconPlus />} className="btn-primary min-h-10" defaultOpen={Boolean(add)}>
+              {addAppForm}
+            </DialogButton>
+          )}
         </header>
 
+        {mains.length === 0 ? (
+          <section className="card mt-6 grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr]" aria-labelledby="first-h">
+            <div>
+              <h2 id="first-h" className="section-title">{t.firstLead}</h2>
+              <ol className="mt-5 space-y-4">
+                {t.firstSteps.map((step, i) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-accent-text">{i + 1}</span>
+                    <span className="pt-0.5 text-secondary">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 text-sm text-muted">{t.firstNote}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-bg/50 p-4 sm:p-5">{addAppForm}</div>
+          </section>
+        ) : (
+          <>
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t.keyNumbers}>
           <Kpi label={t.trackedKeywords} value={keywords.length} hint={plural(locale, t.appsHint, mains.length)} icon={<IconTarget />} />
           <Kpi
@@ -170,26 +214,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </ul>
               )}
 
-              <ActionForm action={addApp} upgradeLabel={msgs.app.forms.upgradeToPro} className="mt-5 border-t border-border pt-5">
-                <label htmlFor="url" className="label" id="add-app">
-                  {t.addAnApp}
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="url"
-                    name="url"
-                    required
-                    defaultValue={typeof add === 'string' ? add.slice(0, 300) : undefined}
-                    autoFocus={Boolean(add)}
-                    placeholder={t.addAppPlaceholder}
-                    className="input"
-                  />
-                  <SubmitButton className="btn-primary whitespace-nowrap" pendingText={t.adding}>
-                    {t.addApp}
-                  </SubmitButton>
-                </div>
-                <p className="mt-2 text-xs text-faint">{t.addAppExample}</p>
-              </ActionForm>
             </section>
 
             <section className="card p-5">
@@ -279,6 +303,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <p className="px-1 text-xs leading-relaxed text-faint">{t.iosNote}</p>
           </aside>
         </div>
+          </>
+        )}
       </main>
     </AppShell>
   );

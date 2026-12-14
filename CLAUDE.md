@@ -650,7 +650,12 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Rising (`views/rising.tsx`): H1 + lead → thanh store + ngày cập nhật + nút Cơ hội cải thiện → 2 cột "Tăng nhanh" (đánh số) | "Phát hành 7 ngày".
 - Ý tưởng chi tiết: nút "Tra thứ hạng App Store cho “{keyword}”" → `/keyword-rank-checker?keyword=&country=us` (`ideas.detail.checkKeyword`).
 - Breadcrumb dùng key `${i}-${href}` (trang ý tưởng có 2 mục cùng `/ideas`).
-- Chưa làm: khu đăng nhập (dashboard, trang app, luồng thêm app đầu tiên) theo thiết kế.
+- Hero trang chủ: bảng minh họa dùng app chung chung "Your app" (`home.mockup.yourAppName`) và chữ "Example" ở dòng phụ, không dùng tên app thật với số giả.
+- Dải chip danh mục (top charts, ideas): từ `md` xuống dòng (`md:flex-wrap`), mobile vuốt ngang, ẩn thanh cuộn (`@utility no-scrollbar`).
+- Khu đăng nhập: `components/dialog.tsx` (`DialogButton`, `<dialog>` gốc: Escape/click nền đóng, trả focus, `defaultOpen`).
+  Dashboard: chưa có app → khung "Thêm app đầu tiên" (3 bước + giờ kiểm tra 01:00 UTC, `app.dashboard.firstSteps`) và ẩn KPI; có app → nút "Thêm app" ở đầu trang mở hộp thoại (tự mở khi có `?add=`).
+  Trang app: nút "Thêm từ khóa"/"Thêm đối thủ" mở hộp thoại; biểu đồ | khung đối thủ (chú giải màu, app chính đầu tiên); bảng từ khóa ngay dưới; chưa có từ khóa → CTA trong khung biểu đồ.
+- Test khu đăng nhập: Supabase bật CAPTCHA nên không đăng nhập mật khẩu tự động được → tạo user thử bằng admin API, `generate_link` (magiclink) rồi mở `/auth/callback?token_hash=…&type=magiclink`; xóa user sau khi test.
 
 ### 12r. Giới hạn index trang tự sinh (14/12/2026)
 - Search Console: ~2.000 URL "Discovered – not indexed" và ~400 URL "Crawled – not indexed", chủ yếu là các tổ hợp top-charts và ideas dịch sang 5 ngôn ngữ (nội dung trùng). Quy tắc nằm ở `apps/web/src/lib/seo-index.ts`:

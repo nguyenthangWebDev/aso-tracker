@@ -113,7 +113,7 @@ export async function Landing({ lang }: { lang: Locale }) {
               </div>
               <p className="mt-3 text-sm text-muted">{t.hero.noteCheck}</p>
             </div>
-            <HeroMockup t={t.mockup} sampleData={t.features.sampleData} />
+            <HeroMockup t={t.mockup} sampleData={t.mockup.example} />
           </div>
         </section>
 
@@ -240,12 +240,16 @@ function HeroMockup({ t, sampleData }: { t: Messages['home']['mockup']; sampleDa
   ];
   return (
     <figure className="rounded-2xl border border-border-strong bg-[linear-gradient(148deg,#182a40,#131c2e_66%)] p-4 shadow-2xl shadow-black/50 sm:p-5">
-      <figcaption className="flex items-start justify-between gap-3">
+      <figcaption className="flex items-center gap-3">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#2563eb,#06b6d4)] text-lg font-bold text-white">
+          A
+        </span>
         <div className="min-w-0">
-          <p className="text-lg font-bold tracking-tight">HabitKit</p>
-          <p className="text-sm text-muted">{t.appLine}</p>
+          <p className="text-lg font-bold tracking-tight">{t.yourAppName}</p>
+          <p className="text-sm text-muted">
+            {t.appLine} · {sampleData}
+          </p>
         </div>
-        <span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted">{sampleData}</span>
       </figcaption>
       <dl className="mt-4 grid grid-cols-3 gap-2">
         {[

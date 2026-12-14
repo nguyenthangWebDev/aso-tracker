@@ -71,6 +71,8 @@ export const home = {
     opportunities: { title: "Improvement opportunities", body: "See what users complain about in each category.", link: "See the topics" },
   },
   mockup: {
+    yourAppName: "Your app",
+    example: "Example",
     appLine: "Keyword tracking · App Store",
     address: 'your app · keywords',
     avgRank: 'Average rank',

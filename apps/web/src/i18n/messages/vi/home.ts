@@ -73,6 +73,8 @@ export const home: Messages['home'] = {
     opportunities: { title: "Cơ hội cải thiện", body: "Xem người dùng đang phàn nàn điều gì trong từng danh mục.", link: "Xem chủ đề" },
   },
   mockup: {
+    yourAppName: "App của bạn",
+    example: "Ví dụ",
     appLine: "Theo dõi từ khóa · App Store",
     address: 'app của bạn · từ khóa',
     avgRank: 'Thứ hạng TB',

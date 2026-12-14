@@ -19,7 +19,7 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="flex max-w-full overflow-x-auto rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={label}>
+    <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-lg border border-border p-0.5 text-sm" role="group" aria-label={label}>
       {items.map((i) => (
         <Link
           key={i.id}
@@ -81,8 +81,8 @@ export async function TopCharts({ sel, lang = 'en' }: { sel: ChartSelection; lan
         <Segmented label={t.chartLabel} items={chartTypes} active={sel.chart} href={(id) => chartHref(sel, { chart: id }, lang)} />
       </div>
 
-      <nav aria-label={t.categoryLabel} className="-mx-6 mt-4 overflow-x-auto px-6 pb-1">
-        <ul className="flex gap-2">
+      <nav aria-label={t.categoryLabel} className="no-scrollbar -mx-4 mt-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:overflow-visible md:px-0">
+        <ul className="flex gap-2 md:flex-wrap">
           {CHART_CATEGORIES.map((c) => {
             const active = c.id === sel.category.id;
             return (

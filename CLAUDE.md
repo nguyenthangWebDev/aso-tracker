@@ -655,6 +655,8 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Khu đăng nhập: `components/dialog.tsx` (`DialogButton`, `<dialog>` gốc: Escape/click nền đóng, trả focus, `defaultOpen`).
   Dashboard: chưa có app → khung "Thêm app đầu tiên" (3 bước + giờ kiểm tra 01:00 UTC, `app.dashboard.firstSteps`) và ẩn KPI; có app → nút "Thêm app" ở đầu trang mở hộp thoại (tự mở khi có `?add=`).
   Trang app: nút "Thêm từ khóa"/"Thêm đối thủ" mở hộp thoại; biểu đồ | khung đối thủ (chú giải màu, app chính đầu tiên); bảng từ khóa ngay dưới; chưa có từ khóa → CTA trong khung biểu đồ.
+- Trang 404 và skip link đa ngôn ngữ: `app/not-found.tsx` dựng sẵn 5 bản, client `LocaleVariant` chọn theo tiền tố URL (khu đăng nhập: cookie `lang`, hook `components/use-ui-locale.ts`); skip link `components/skip-link.tsx`; 404 của middleware chọn ngôn ngữ theo tiền tố URL (không theo cookie để cache an toàn). Chuỗi `common.skipToContent`, `common.notFound`.
+- Top Charts: hub chia 2 cột theo store (lưới quốc gia 2 cột + top 10 US); trang quốc gia và trang bảng dùng `components/store-switch.tsx` (App Store | Google Play) tách khỏi chip quốc gia / loại bảng; nút Theo dõi trong `chart-list.tsx` chỉ còn icon "+" trên mobile.
 - Test khu đăng nhập: Supabase bật CAPTCHA nên không đăng nhập mật khẩu tự động được → tạo user thử bằng admin API, `generate_link` (magiclink) rồi mở `/auth/callback?token_hash=…&type=magiclink`; xóa user sau khi test.
 
 ### 12r. Giới hạn index trang tự sinh (14/12/2026)

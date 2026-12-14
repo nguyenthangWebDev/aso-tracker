@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { chartMovement, storeUrl, type Movement, type PlatformValue, type TopChartItem } from '@aso/shared';
 import { AppIcon } from './app-icon';
-import { Delta } from './icons';
+import { Delta, IconPlus } from './icons';
 import { fmt, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 
@@ -63,10 +63,12 @@ export function ChartList({
               href={`/dashboard?add=${encodeURIComponent(link)}`}
               rel="nofollow"
               prefetch={false}
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-accent-text hover:bg-primary/15"
+              className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-md border border-border text-xs font-semibold text-accent-text hover:border-border-strong hover:bg-primary/15 sm:px-2.5"
               title={fmt(t.trackTitle, { name: app.name })}
             >
-              {t.track}<span className="sr-only"> {app.name}</span>
+              <IconPlus aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{t.track}</span>
+              <span className="sr-only"> {app.name}</span>
             </Link>
           </li>
         );

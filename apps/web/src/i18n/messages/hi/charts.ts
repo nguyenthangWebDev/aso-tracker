@@ -3,6 +3,8 @@ import type { Messages } from '../types';
 
 export const charts: Messages['charts'] = {
   fallbackTitle: 'टॉप चार्ट्स',
+  storeNav: 'स्टोर',
+  countryNav: 'देश',
   hub: {
     metaTitle: 'देश और कैटेगरी के हिसाब से App Store और Google Play टॉप चार्ट्स',
     metaDescription:
@@ -17,7 +19,6 @@ export const charts: Messages['charts'] = {
     metaTitle: '{country} में {store} टॉप चार्ट्स — हर कैटेगरी',
     metaDescription: '{country} में आज के {store} टॉप फ़्री, टॉप पेड और टॉप ग्रॉसिंग चार्ट्स, {categories} कैटेगरीज़ के लिए, रोज़ाना बदलावों के साथ।',
     title: '{store} टॉप चार्ट्स',
-    otherStore: '{country} में {store} →',
     noData: 'अभी कोई डेटा नहीं',
   },
   chart: {
@@ -31,7 +32,6 @@ export const charts: Messages['charts'] = {
     updated: '{date} को अपडेट · तीर पिछले दिन से तुलना दिखाते हैं',
     collectedDaily: 'दिन में एक बार जुटाया जाता है',
     chartTypeNav: 'चार्ट टाइप',
-    sameChartOn: '{store} पर यही चार्ट →',
     ranking: 'रैंकिंग',
     noPaid: 'Google Play इस कैटेगरी और देश के लिए टॉप पेड चार्ट पब्लिश नहीं करता।',
     noData: 'इस चार्ट का अभी कोई डेटा नहीं है। चार्ट्स दिन में एक बार जुटाए जाते हैं।',

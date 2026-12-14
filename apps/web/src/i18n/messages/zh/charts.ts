@@ -5,6 +5,8 @@ import type { Messages } from '../types';
 export const charts: Messages['charts'] = {
   /** 无效 URL 的备用 <title>（页面本身返回 404）。 */
   fallbackTitle: '排行榜',
+  storeNav: '应用商店',
+  countryNav: '国家',
   hub: {
     metaTitle: 'App Store 与 Google Play 排行榜（按国家和分类）',
     metaDescription:
@@ -21,7 +23,6 @@ export const charts: Messages['charts'] = {
     metaDescription: '{country} {store} 今日免费榜、付费榜和畅销榜，覆盖 {categories} 个分类，并显示每日排名变化。',
     /** 后接“· 🇯🇵 日本” */
     title: '{store} 排行榜',
-    otherStore: '{country} {store} →',
     noData: '暂无数据',
   },
   chart: {
@@ -38,7 +39,6 @@ export const charts: Messages['charts'] = {
     updated: '更新于 {date} · 箭头表示与前一天相比的变化',
     collectedDaily: '每天采集一次',
     chartTypeNav: '榜单类型',
-    sameChartOn: '{store} 同类榜单 →',
     ranking: '排名',
     noPaid: 'Google Play 未在该分类和国家/地区发布付费榜。',
     noData: '该榜单暂无数据。榜单每天采集一次。',

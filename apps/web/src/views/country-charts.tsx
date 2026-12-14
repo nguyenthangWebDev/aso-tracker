@@ -5,6 +5,7 @@ import { socialMetadata } from './page-metadata';
 import { CHART_CATEGORIES, CHART_COUNTRIES, CHART_TYPES, chartCountryFromSlug, chartPath, countryFlag, storeFromSlug } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { StoreSwitch } from '@/components/store-switch';
 import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
@@ -49,7 +50,6 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
   const t = m.charts.country;
   const charts = await getCountryCharts(platform, country);
   const byKey = new Map(charts.map((c) => [`${c.category}|${c.chart}`, c]));
-  const other = platform === 'ios' ? 'android' : 'ios';
   const store = m.common.stores[platform];
   const countryName = countryLabel(lang, country);
 
@@ -67,18 +67,27 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
         <h1 className="mt-4 page-title">
           {fmt(t.title, { store })} <span className="text-muted">· {countryFlag(country)} {countryName}</span>
         </h1>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <Link href={lp(lang, chartPath(other, country))} className="rounded-full border border-border px-3 py-1 text-muted hover:text-text">
-            {fmt(t.otherStore, { store: m.common.stores[other], country: countryName })}
-          </Link>
-          {CHART_COUNTRIES.filter((c) => c !== country).map((c) => (
-            <Link key={c} href={lp(lang, chartPath(platform, c))} className="rounded-full border border-border px-3 py-1 text-muted hover:text-text">
-              {countryFlag(c)} {countryLabel(lang, c)}
-            </Link>
-          ))}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <StoreSwitch
+            current={platform}
+            hrefs={{ ios: lp(lang, chartPath('ios', country)), android: lp(lang, chartPath('android', country)) }}
+            labels={m.common.stores}
+            label={m.charts.storeNav}
+          />
+          <nav aria-label={m.charts.countryNav} className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <ul className="flex gap-2 text-sm sm:flex-wrap">
+              {CHART_COUNTRIES.filter((c) => c !== country).map((c) => (
+                <li key={c} className="shrink-0">
+                  <Link href={lp(lang, chartPath(platform, c))} className="block rounded-full border border-border px-3 py-1 whitespace-nowrap text-muted hover:text-text">
+                    {countryFlag(c)} {countryLabel(lang, c)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {CHART_CATEGORIES.map((cat) => {
             const free = byKey.get(`${cat.id}|free`);
             return (
@@ -104,7 +113,7 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
                       <Link
                         key={c.id}
                         href={lp(lang, chartPath(platform, country, cat.id, c.id))}
-                        className="text-xs font-medium text-accent-text hover:underline"
+                        className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-accent-text hover:border-border-strong hover:bg-surface-2"
                       >
                         {m.common.charts[c.id]}
                       </Link>

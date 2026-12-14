@@ -17,6 +17,7 @@ import {
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { StoreSwitch } from '@/components/store-switch';
 import { ChartList, climbers } from '@/components/chart-list';
 import { ChartFilter } from '@/components/chart-filter';
 import { AppIcon } from '@/components/app-icon';
@@ -113,7 +114,6 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
   const glance = glanceSentences(m, chartInsights(data.items, data.previous));
   const path = lp(lang, chartPath(sel.platform, sel.country, sel.category.id, sel.chart));
   const store = m.common.stores[sel.platform];
-  const otherPlatform = sel.platform === 'ios' ? 'android' : 'ios';
   const countryName = countryLabel(lang, sel.country);
   const itemList = {
     '@context': 'https://schema.org',
@@ -160,24 +160,29 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
           </section>
         )}
 
-        <nav aria-label={t.chartTypeNav} className="mt-6 flex flex-wrap gap-2">
-          {CHART_TYPES.map((c) => (
-            <Link
-              key={c.id}
-              href={lp(lang, chartPath(sel.platform, sel.country, sel.category.id, c.id))}
-              aria-current={c.id === sel.chart ? 'page' : undefined}
-              className={`rounded-full border px-3 py-1 text-sm ${c.id === sel.chart ? 'border-accent bg-accent/15 text-text' : 'border-border text-muted hover:text-text'}`}
-            >
-              {m.common.charts[c.id]}
-            </Link>
-          ))}
-          <Link
-            href={lp(lang, chartPath(otherPlatform, sel.country, sel.category.id, sel.chart))}
-            className="rounded-full border border-border px-3 py-1 text-sm text-muted hover:text-text"
-          >
-            {fmt(t.sameChartOn, { store: m.common.stores[otherPlatform] })}
-          </Link>
-        </nav>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <StoreSwitch
+            current={sel.platform}
+            hrefs={{
+              ios: lp(lang, chartPath('ios', sel.country, sel.category.id, sel.chart)),
+              android: lp(lang, chartPath('android', sel.country, sel.category.id, sel.chart)),
+            }}
+            labels={m.common.stores}
+            label={m.charts.storeNav}
+          />
+          <nav aria-label={t.chartTypeNav} className="flex flex-wrap gap-2">
+            {CHART_TYPES.map((c) => (
+              <Link
+                key={c.id}
+                href={lp(lang, chartPath(sel.platform, sel.country, sel.category.id, c.id))}
+                aria-current={c.id === sel.chart ? 'page' : undefined}
+                className={`rounded-full border px-3 py-1 text-sm ${c.id === sel.chart ? 'border-accent bg-accent/15 text-text' : 'border-border text-muted hover:text-text'}`}
+              >
+                {m.common.charts[c.id]}
+              </Link>
+            ))}
+          </nav>
+        </div>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section aria-label={t.ranking}>
@@ -236,10 +241,10 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
               <h2 id="countries" className="font-semibold">
                 {t.otherCountries}
               </h2>
-              <ul className="mt-3 grid grid-cols-2 gap-1.5 text-sm">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {CHART_COUNTRIES.filter((c) => c !== sel.country).map((c) => (
                   <li key={c}>
-                    <Link href={lp(lang, chartPath(sel.platform, c, sel.category.id, sel.chart))} className="text-muted hover:text-text">
+                    <Link href={lp(lang, chartPath(sel.platform, c, sel.category.id, sel.chart))} className="block rounded-full border border-border px-2.5 py-1 text-xs text-muted hover:text-text">
                       {countryFlag(c)} {countryLabel(lang, c)}
                     </Link>
                   </li>

@@ -4,6 +4,8 @@ import type { Messages } from '../types';
 export const charts: Messages['charts'] = {
   /** Fallback <title> for invalid URLs (the page itself 404s). */
   fallbackTitle: 'Bảng xếp hạng',
+  storeNav: 'Cửa hàng',
+  countryNav: 'Quốc gia',
   hub: {
     metaTitle: 'Bảng xếp hạng App Store & Google Play theo quốc gia và danh mục',
     metaDescription:
@@ -20,7 +22,6 @@ export const charts: Messages['charts'] = {
     metaDescription: 'Bảng xếp hạng Top miễn phí, Top trả phí và Top doanh thu {store} hôm nay tại {country} cho {categories} danh mục, kèm biến động hằng ngày.',
     /** Followed by "· 🇯🇵 Japan" */
     title: 'Bảng xếp hạng {store}',
-    otherStore: '{store} tại {country} →',
     noData: 'Chưa có dữ liệu',
   },
   chart: {
@@ -37,7 +38,6 @@ export const charts: Messages['charts'] = {
     updated: 'Cập nhật {date} · mũi tên so sánh với hôm trước',
     collectedDaily: 'Thu thập mỗi ngày một lần',
     chartTypeNav: 'Loại bảng xếp hạng',
-    sameChartOn: 'Cùng bảng trên {store} →',
     ranking: 'Xếp hạng',
     noPaid: 'Google Play không công bố bảng Top trả phí cho danh mục và quốc gia này.',
     noData: 'Chưa có dữ liệu cho bảng này. Bảng xếp hạng được thu thập mỗi ngày một lần.',

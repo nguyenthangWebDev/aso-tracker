@@ -42,36 +42,31 @@ export async function TopChartsHub({ lang }: { lang: Locale }) {
           {fmt(t.intro, { countries: CHART_COUNTRIES.length, categories: CHART_CATEGORIES.length })}
         </p>
 
-        {(['ios', 'android'] as const).map((platform) => (
-          <section key={platform} className="mt-10" aria-labelledby={`h-${platform}`}>
-            <h2 id={`h-${platform}`} className="text-xl font-semibold">
-              {m.common.stores[platform]}
-            </h2>
-            <ul className="mt-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:grid-cols-4">
-              {CHART_COUNTRIES.map((c) => (
-                <li key={c}>
-                  <Link href={lp(lang, chartPath(platform, c))} className="lift card flex min-w-0 items-center gap-3 p-4 hover:border-border-strong">
-                    <span className="text-2xl" aria-hidden="true">
-                      {countryFlag(c)}
-                    </span>
-                    <span className="min-w-0 truncate font-medium">{countryLabel(lang, c)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 lg:grid-cols-2">
           {([
             ['ios', ios],
             ['android', android],
           ] as const).map(([platform, data]) => (
-            <section key={platform} aria-labelledby={`now-${platform}`} className="min-w-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id={`now-${platform}`} className="text-lg font-semibold">
+            <section key={platform} aria-labelledby={`h-${platform}`} className="min-w-0">
+              <h2 id={`h-${platform}`} className="section-title">
+                {m.common.stores[platform]}
+              </h2>
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                {CHART_COUNTRIES.map((c) => (
+                  <li key={c}>
+                    <Link href={lp(lang, chartPath(platform, c))} className="lift card flex min-h-12 min-w-0 items-center gap-2.5 px-3 py-2.5 text-sm hover:border-border-strong">
+                      <span className="text-xl" aria-hidden="true">
+                        {countryFlag(c)}
+                      </span>
+                      <span className="min-w-0 truncate font-medium">{countryLabel(lang, c)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-semibold">
                   {fmt(t.rightNow, { chart: m.common.charts.free, store: m.common.stores[platform], country: 'US' })}
-                </h2>
+                </h3>
                 <Link href={lp(lang, chartPath(platform, 'us', 'all', 'free'))} className="text-sm text-accent-text hover:underline">
                   {t.fullTop}
                 </Link>

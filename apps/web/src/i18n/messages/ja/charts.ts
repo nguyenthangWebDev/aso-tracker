@@ -5,6 +5,8 @@ import type { Messages } from '../types';
 export const charts: Messages['charts'] = {
   /** 無効な URL 用の予備 <title>（ページ自体は 404）。 */
   fallbackTitle: 'ランキング',
+  storeNav: 'ストア',
+  countryNav: '国',
   hub: {
     metaTitle: 'App Store・Google Play ランキング（国別・カテゴリ別）',
     metaDescription:
@@ -21,7 +23,6 @@ export const charts: Messages['charts'] = {
     metaDescription: '{country}における今日の{store}無料・有料・売上ランキング（{categories}カテゴリ）。毎日の順位変動もチェックできます。',
     /** 後に「· 🇯🇵 日本」が続きます */
     title: '{store}ランキング',
-    otherStore: '{country}の{store} →',
     noData: 'まだデータがありません',
   },
   chart: {
@@ -38,7 +39,6 @@ export const charts: Messages['charts'] = {
     updated: '{date}更新 · 矢印は前日との比較です',
     collectedDaily: '1日1回取得',
     chartTypeNav: 'ランキングの種類',
-    sameChartOn: '{store}の同じランキング →',
     ranking: 'ランキング',
     noPaid: 'このカテゴリと国では、Google Play は有料ランキングを公開していません。',
     noData: 'このランキングのデータはまだありません。ランキングは1日1回取得されます。',

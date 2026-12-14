@@ -3,6 +3,8 @@
 export const charts = {
   /** Fallback <title> for invalid URLs (the page itself 404s). */
   fallbackTitle: 'Top charts',
+  storeNav: 'Store',
+  countryNav: 'Countries',
   hub: {
     metaTitle: 'App Store & Google Play top charts by country and category',
     metaDescription:
@@ -19,7 +21,6 @@ export const charts = {
     metaDescription: "Today's Top Free, Top Paid and Top Grossing {store} charts in {country} for {categories} categories, with daily movers.",
     /** Followed by "· 🇯🇵 Japan" */
     title: '{store} top charts',
-    otherStore: '{store} in {country} →',
     noData: 'No data yet',
   },
   chart: {
@@ -36,7 +37,6 @@ export const charts = {
     updated: 'Updated {date} · arrows compare with the previous day',
     collectedDaily: 'Collected once a day',
     chartTypeNav: 'Chart type',
-    sameChartOn: 'Same chart on {store} →',
     ranking: 'Ranking',
     noPaid: 'Google Play does not publish a Top Paid chart for this category and country.',
     noData: 'No data for this chart yet. Charts are collected once a day.',

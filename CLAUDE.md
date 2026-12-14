@@ -628,3 +628,8 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - 11 chủ đề phàn nàn (`PAIN_TOPICS`: thêm performance, ux, features, content). Đổi luật/chủ đề → đặt `pain_checked_on = null` ở `play_apps`/`ios_apps` để job tính lại.
 - Trang chủ: 4 thẻ (mới 7 ngày Play / App Store, tăng nhanh Play / App Store), mỗi dòng link tới trang chi tiết.
 - `/rising-apps/opportunities` (`views/rising-opportunities.tsx`, `getOpportunities` trong `lib/play-apps.ts`, ISR 6h, route tĩnh nằm cạnh `[store]`): theo từng store, "Biggest gaps" (cặp danh mục × chủ đề phàn nàn có tỷ lệ cao nhất, kèm app ví dụ) + bảng nhiệt danh mục × 11 chủ đề; chỉ danh mục đủ review (`GENRE_MIN_REVIEWS`).
+
+### 12p. Rising apps đa ngôn ngữ (14/12/2026)
+- Mọi trang `/rising-apps*` (danh sách, `/app-store`, `/opportunities`, chi tiết app) có bản en/vi/zh/ja/hi: chuỗi ở `i18n/messages/<locale>/rising.ts` (common, topics{label,short,advice}, list, detail, opp),
+  view nhận `lang` (`views/rising.tsx`, `rising-detail.tsx`, `rising-opportunities.tsx`), route dịch ở `app/[lang]/rising-apps/**`, metadata qua `pageMetadata` (hreflang), sitemap `localized()` (trừ trang chi tiết từng app), `rising-apps` nằm trong `LOCALIZED_SEGMENTS`/`isLocalizedPath`.
+- Tên danh mục store (genre), tên app, nhà phát triển và mô tả app giữ nguyên bản gốc của store (mô tả gắn `lang="en"`).

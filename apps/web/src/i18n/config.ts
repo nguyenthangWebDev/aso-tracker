@@ -42,6 +42,7 @@ export function isLocalizedPath(path: string): boolean {
     path === '/pricing' ||
     path === '/keyword-rank-checker' ||
     path === '/help' ||
+    path.startsWith('/rising-apps') ||
     path.startsWith('/top-charts') ||
     path.startsWith('/ideas')
   );

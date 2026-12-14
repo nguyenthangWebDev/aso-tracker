@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { store: slug, id } = await params;
   const store = storeFromSlug(slug);
   if (!store) return {};
-  return risingDetailMetadata(await getAppDetail(store, id), store, id);
+  return risingDetailMetadata('en', await getAppDetail(store, id), store, id);
 }
 
 export default async function RisingApp({ params }: { params: Params }) {
@@ -25,5 +25,5 @@ export default async function RisingApp({ params }: { params: Params }) {
   if (!store) notFound();
   const d = await getAppDetail(store, id);
   if (!d) notFound();
-  return <RisingDetailPage d={d} />;
+  return <RisingDetailPage d={d} lang="en" />;
 }

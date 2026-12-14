@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { compactNumber } from '@aso/shared';
 import { AppIcon } from '@/components/app-icon';
-import { fmt, localDate, type Locale } from '@/i18n/config';
+import { fmt, localDate, lp, type Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/messages';
 import type { RisingApp, RisingData } from '@/lib/play-apps';
 import { risingAppPath } from '@/views/rising-detail';
@@ -19,15 +19,15 @@ export function RisingTeaser({ data, ios, t, lang }: { data: RisingData; ios: Ri
           <p className="mt-1 text-sm text-muted">{t.lead}</p>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <Link href="/rising-apps" hrefLang="en" className="text-accent-text hover:underline">{t.seeAll} →</Link>
-          <Link href="/rising-apps/opportunities" hrefLang="en" className="text-accent-text hover:underline">{t.opportunities} →</Link>
+          <Link href={lp(lang, '/rising-apps')} className="text-accent-text hover:underline">{t.seeAll} →</Link>
+          <Link href={lp(lang, '/rising-apps/opportunities')} className="text-accent-text hover:underline">{t.opportunities} →</Link>
         </div>
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <FreshCard data={data} store="android" title={t.recent} todayTitle={t.today} none={t.none} installsLabel={t.installs} lang={lang} />
         <FreshCard data={ios} store="ios" title={t.recent} todayTitle={t.today} none={t.none} installsLabel={t.ratings} lang={lang} />
-        <FastCard apps={data.fastest} store="android" title={t.fastest} metric={t.perDay} age={t.age} />
-        <FastCard apps={ios.fastest} store="ios" title={t.fastestIos} metric={t.ratingsPerDay} age={t.age} />
+        <FastCard apps={data.fastest} store="android" title={t.fastest} metric={t.perDay} age={t.age} lang={lang} />
+        <FastCard apps={ios.fastest} store="ios" title={t.fastestIos} metric={t.ratingsPerDay} age={t.age} lang={lang} />
       </div>
       <p className="mt-3 text-xs text-faint">{t.note}</p>
     </section>
@@ -48,7 +48,7 @@ function FreshCard({ data, store, title, todayTitle, none, installsLabel, lang }
         <ul className="mt-3 divide-y divide-border">
           {list.map((a) => (
             <li key={a.id}>
-              <Link href={risingAppPath(store, a.id)} hrefLang="en" className="flex items-center gap-3 py-2.5 hover:bg-surface-2/40">
+              <Link href={lp(lang, risingAppPath(store, a.id))} className="flex items-center gap-3 py-2.5 hover:bg-surface-2/40">
                 <AppIcon src={a.icon} name={a.name} size={36} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{a.name}</p>
@@ -64,7 +64,7 @@ function FreshCard({ data, store, title, todayTitle, none, installsLabel, lang }
   );
 }
 
-function FastCard({ apps, store, title, metric, age }: { apps: RisingApp[]; store: PlatformValue; title: string; metric: string; age: string }) {
+function FastCard({ apps, store, title, metric, age, lang }: { apps: RisingApp[]; store: PlatformValue; title: string; metric: string; age: string; lang: Locale }) {
   if (apps.length === 0) return null;
   return (
     <div className="card p-5">
@@ -72,7 +72,7 @@ function FastCard({ apps, store, title, metric, age }: { apps: RisingApp[]; stor
       <ul className="mt-3 divide-y divide-border">
         {apps.slice(0, 6).map((a) => (
           <li key={a.id}>
-            <Link href={risingAppPath(store, a.id)} hrefLang="en" className="flex items-center gap-3 py-2.5 hover:bg-surface-2/40">
+            <Link href={lp(lang, risingAppPath(store, a.id))} className="flex items-center gap-3 py-2.5 hover:bg-surface-2/40">
               <AppIcon src={a.icon} name={a.name} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{a.name}</p>

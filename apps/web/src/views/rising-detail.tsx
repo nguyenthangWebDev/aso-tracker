@@ -5,72 +5,72 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
-import { TOPIC_ADVICE, TOPIC_LABEL } from '@/lib/pain-copy';
+import { fmt, localDate, lp, type Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
 import { appStoreLink, genreLabel, playLink, type AppDetailData } from '@/lib/play-apps';
-import { englishPageMetadata } from './page-metadata';
+import { pageMetadata } from './page-metadata';
 
 export const storeSlug = (s: PlatformValue) => (s === 'ios' ? 'app-store' : 'google-play');
 export const storeFromSlug = (slug: string): PlatformValue | null => (slug === 'app-store' ? 'ios' : slug === 'google-play' ? 'android' : null);
 export const risingAppPath = (s: PlatformValue, id: string) => `/rising-apps/${storeSlug(s)}/${id}`;
+const STORE_NAME = { android: 'Google Play', ios: 'App Store' } as const;
 
-const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-
-export function risingDetailMetadata(d: AppDetailData | null, store: PlatformValue, id: string): Metadata {
-  if (!d) return { title: 'App not found', robots: { index: false } };
-  const storeName = store === 'ios' ? 'App Store' : 'Google Play';
-  return englishPageMetadata(
-    risingAppPath(store, id),
-    `${d.app.name}: new ${storeName} app — growth and user feedback`,
-    `${d.app.name} by ${d.app.developer ?? 'unknown developer'}, released ${dateLabel(d.app.released)} on ${storeName}. Growth estimate, screenshots and what users complain about in 1–2 star reviews.`,
-  );
+export function risingDetailMetadata(lang: Locale, d: AppDetailData | null, store: PlatformValue, id: string): Metadata {
+  const t = getMessages(lang).rising;
+  if (!d) return { title: t.detail.notFound, robots: { index: false } };
+  const vars = { name: d.app.name, store: STORE_NAME[store], dev: d.app.developer ?? t.common.unknownDeveloper, date: localDate(lang, d.app.released) };
+  return pageMetadata(lang, risingAppPath(store, id), fmt(t.detail.metaTitle, vars), fmt(t.detail.metaDescription, vars));
 }
 
-export function RisingDetailPage({ d }: { d: AppDetailData }) {
+export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: Locale }) {
+  const t = getMessages(lang).rising;
+  const x = t.detail;
   const { app, details, pain, store } = d;
-  const storeName = store === 'ios' ? 'App Store' : 'Google Play';
-  const unit = store === 'ios' ? 'ratings' : 'installs';
+  const storeName = STORE_NAME[store];
   const topics = pain
-    ? PAIN_TOPICS.map((t) => ({ topic: t, pct: painShare(pain, t, 20) })).filter((t): t is { topic: (typeof PAIN_TOPICS)[number]; pct: number } => t.pct !== null && t.pct >= 3).sort((a, b) => b.pct - a.pct)
+    ? PAIN_TOPICS.map((tp) => ({ topic: tp, pct: painShare(pain, tp, 20) }))
+        .filter((r): r is { topic: (typeof PAIN_TOPICS)[number]; pct: number } => r.pct !== null && r.pct >= 3)
+        .sort((a, b) => b.pct - a.pct)
     : [];
   const hist = details?.histogram;
   const histTotal = hist ? Object.values(hist).reduce((a, b) => a + b, 0) : 0;
   return (
     <>
-      <SiteHeader />
+      <SiteHeader lang={lang} />
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
         <Breadcrumbs
           items={[
-            { name: 'Home', href: '/' },
-            { name: 'Rising apps', href: '/rising-apps' },
-            { name: app.name, href: risingAppPath(store, app.id) },
+            { name: t.common.home, href: lp(lang, '/') },
+            { name: t.common.risingApps, href: lp(lang, '/rising-apps') },
+            { name: app.name, href: lp(lang, risingAppPath(store, app.id)) },
           ]}
         />
         <header className="mt-6 flex flex-wrap items-center gap-4">
           <AppIcon src={app.icon} name={app.name} size={72} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-accent-text">{storeName} · {app.genre ? genreLabel(app.genre) : 'App'}</p>
+            <p className="text-sm font-medium text-accent-text">{storeName} · {app.genre ? genreLabel(app.genre) : t.common.appFallback}</p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">{app.name}</h1>
-            <p className="text-sm text-muted">{app.developer ?? ''} · released {dateLabel(app.released)}</p>
+            <p className="text-sm text-muted">{app.developer ?? ''} · {fmt(t.common.released, { date: localDate(lang, app.released) })}</p>
           </div>
           <a href={store === 'ios' ? appStoreLink(app.id) : playLink(app.id)} target="_blank" rel="noopener nofollow" className="btn-primary px-5 py-2.5">
-            Open in {storeName}
+            {fmt(x.openIn, { store: storeName })}
           </a>
         </header>
 
-        <section className="mt-8 grid gap-4 sm:grid-cols-4" aria-label="Key numbers">
-          <Stat label={store === 'ios' ? 'Ratings' : 'Installs (est.)'} value={`${compactNumber(app.installs)}${store === 'ios' ? '' : '+'}`} />
-          <Stat label={`Growth (${unit}/day)`} value={compactNumber(app.perDay)} />
-          <Stat label="Age" value={`${app.ageDays} days`} />
-          <Stat label="Rating" value={app.score ? `${app.score.toFixed(1)} ★` : '—'} />
+        <section className="mt-8 grid gap-4 sm:grid-cols-4" aria-label={x.keyNumbers}>
+          <Stat label={store === 'ios' ? x.ratings : x.installsEst} value={`${compactNumber(app.installs)}${store === 'ios' ? '' : '+'}`} />
+          <Stat label={store === 'ios' ? x.growthRatings : x.growthInstalls} value={compactNumber(app.perDay)} />
+          <Stat label={x.age} value={fmt(x.days, { n: app.ageDays })} />
+          <Stat label={x.rating} value={app.score ? `${app.score.toFixed(1)} ★` : '—'} />
         </section>
 
         {details && details.screenshots.length > 0 && (
           <section className="mt-10" aria-labelledby="shots-h">
-            <h2 id="shots-h" className="text-xl font-semibold">Screenshots</h2>
+            <h2 id="shots-h" className="text-xl font-semibold">{x.screenshots}</h2>
             <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
               {[...new Set(details.screenshots)].map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={`${app.name} screenshot ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" className="h-80 w-auto shrink-0 rounded-xl border border-border" />
+                <img key={src} src={src} alt={fmt(x.screenshotAlt, { name: app.name, i: i + 1 })} loading="lazy" referrerPolicy="no-referrer" className="h-80 w-auto shrink-0 rounded-xl border border-border" />
               ))}
             </div>
           </section>
@@ -79,29 +79,28 @@ export function RisingDetailPage({ d }: { d: AppDetailData }) {
         {details && (
           <section className="mt-10 grid gap-6 md:grid-cols-2" aria-labelledby="about-h">
             <div>
-              <h2 id="about-h" className="text-xl font-semibold">About</h2>
+              <h2 id="about-h" className="text-xl font-semibold">{x.about}</h2>
               {details.summary && <p className="mt-2 text-sm font-medium">{details.summary}</p>}
-              <p className="mt-2 whitespace-pre-line text-sm text-muted">{details.description}{details.description.length >= 700 ? '…' : ''}</p>
+              <p className="mt-2 whitespace-pre-line text-sm text-muted" lang="en">{details.description}{details.description.length >= 700 ? '…' : ''}</p>
+              <p className="mt-1 text-xs text-faint">{x.aboutNote}</p>
             </div>
             <div>
-              <h2 className="text-xl font-semibold">Monetization signals</h2>
+              <h2 className="text-xl font-semibold">{x.monetization}</h2>
               <ul className="mt-2 space-y-1.5 text-sm text-muted">
-                <li>Price: <span className="text-text">{details.priceText ?? (d.free ? 'Free' : 'Paid')}</span></li>
-                {details.iap !== null && <li>In-app purchases: <span className="text-text">{details.iap ? `Yes${details.iapRange ? ` (${details.iapRange})` : ''}` : 'No'}</span></li>}
-                {details.ads !== null && <li>Contains ads: <span className="text-text">{details.ads ? 'Yes' : 'No'}</span></li>}
-                {details.contentRating && <li>Content rating: <span className="text-text">{details.contentRating}</span></li>}
-                {details.version && <li>Version: <span className="text-text">{details.version}{details.updated ? ` · updated ${dateLabel(details.updated)}` : ''}</span></li>}
+                <li>{x.price}: <span className="text-text">{details.priceText ?? (d.free ? x.free : x.paid)}</span></li>
+                {details.iap !== null && <li>{x.iap}: <span className="text-text">{details.iap ? `${x.yes}${details.iapRange ? ` (${details.iapRange})` : ''}` : x.no}</span></li>}
+                {details.ads !== null && <li>{x.ads}: <span className="text-text">{details.ads ? x.yes : x.no}</span></li>}
+                {details.contentRating && <li>{x.contentRating}: <span className="text-text">{details.contentRating}</span></li>}
+                {details.version && <li>{x.version}: <span className="text-text">{details.version}{details.updated ? ` · ${fmt(x.updatedOn, { date: localDate(lang, details.updated) })}` : ''}</span></li>}
               </ul>
-              <p className="mt-3 text-xs text-faint">
-                Revenue is not public: neither Apple nor Google publishes it. We show only the public signals above and do not guess a dollar figure.
-              </p>
+              <p className="mt-3 text-xs text-faint">{x.revenueNote}</p>
             </div>
           </section>
         )}
 
         {hist && histTotal > 0 && (
           <section className="mt-10" aria-labelledby="hist-h">
-            <h2 id="hist-h" className="text-xl font-semibold">Rating distribution</h2>
+            <h2 id="hist-h" className="text-xl font-semibold">{x.distribution}</h2>
             <ul className="mt-3 space-y-1.5">
               {([5, 4, 3, 2, 1] as const).map((n) => {
                 const pct = Math.round((hist[String(n) as '1'] / histTotal) * 100);
@@ -118,34 +117,31 @@ export function RisingDetailPage({ d }: { d: AppDetailData }) {
         )}
 
         <section className="mt-10" aria-labelledby="fb-h">
-          <h2 id="fb-h" className="text-xl font-semibold">What unhappy users say</h2>
+          <h2 id="fb-h" className="text-xl font-semibold">{x.unhappy}</h2>
           {pain && topics.length > 0 ? (
             <>
-              <p className="mt-1 text-sm text-muted">
-                Share of {pain.n} recent 1–2 star reviews that mention each topic (fixed keyword rules; a review can match several topics). Only totals are shown, not the reviews.
-              </p>
+              <p className="mt-1 text-sm text-muted">{fmt(x.unhappyLead, { n: pain.n })}</p>
               <ul className="mt-4 grid gap-4 md:grid-cols-2">
-                {topics.slice(0, 6).map((t) => (
-                  <li key={t.topic} className="card p-4">
-                    <div className="flex justify-between text-sm font-medium"><span>{TOPIC_LABEL[t.topic]}</span><span>{t.pct}%</span></div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-surface-2"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, t.pct)}%` }} /></div>
-                    <p className="mt-2 text-xs text-muted">{TOPIC_ADVICE[t.topic]}</p>
+                {topics.slice(0, 6).map((r) => (
+                  <li key={r.topic} className="card p-4">
+                    <div className="flex justify-between text-sm font-medium"><span>{t.topics.label[r.topic]}</span><span>{r.pct}%</span></div>
+                    <div className="mt-1.5 h-1.5 rounded-full bg-surface-2"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, r.pct)}%` }} /></div>
+                    <p className="mt-2 text-xs text-muted">{t.topics.advice[r.topic]}</p>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <p className="card mt-3 p-4 text-sm text-muted">Not enough recent 1–2 star reviews analysed for this app yet. Check back after the next daily update.</p>
+            <p className="card mt-3 p-4 text-sm text-muted">{x.unhappyNone}</p>
           )}
         </section>
 
         <p className="mt-10 text-sm text-muted">
-          Data comes from public {storeName} listings and is refreshed daily.{' '}
-          {store === 'android' ? 'Install counts are Play estimates.' : 'Apple does not publish install counts, so ratings stand in for traction.'}{' '}
-          <Link href={store === 'ios' ? '/rising-apps/app-store' : '/rising-apps'} className="text-accent-text underline underline-offset-2">Back to rising apps</Link>
+          {fmt(x.refreshed, { store: storeName })} {store === 'android' ? x.installsNote : x.ratingsNote}{' '}
+          <Link href={lp(lang, store === 'ios' ? '/rising-apps/app-store' : '/rising-apps')} className="text-accent-text underline underline-offset-2">{x.back}</Link>
         </p>
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </>
   );
 }

@@ -10,10 +10,10 @@ export function generateStaticParams() {
 }
 
 export function generateMetadata(): Metadata {
-  return risingMetadata('ios');
+  return risingMetadata('en', 'ios');
 }
 
 export default async function RisingAppStore({ params }: { params: Promise<{ store: string }> }) {
   if ((await params).store !== 'app-store') notFound();
-  return <RisingPage store="ios" />;
+  return <RisingPage lang="en" store="ios" />;
 }

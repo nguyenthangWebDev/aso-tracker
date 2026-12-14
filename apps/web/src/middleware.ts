@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { chartPath, getChartCategory, isChartType, CHART_COUNTRIES } from '@aso/shared';
 import { updateSession } from '@/lib/supabase/middleware';
 import { isKnownPath } from '@/lib/route-guard';
+import { HTML_LANG, lp, splitLocale, type Locale } from '@/i18n/config';
+import type { Messages } from '@/i18n/messages/types';
+import { common as en } from '@/i18n/messages/en/common';
+import { common as vi } from '@/i18n/messages/vi/common';
+import { common as zh } from '@/i18n/messages/zh/common';
+import { common as ja } from '@/i18n/messages/ja/common';
+import { common as hi } from '@/i18n/messages/hi/common';
 
 // Same values as next.config.ts headers(), which don't apply to responses
 // created here (redirects, 404s).
@@ -18,7 +25,15 @@ function secure<T extends Response>(res: T): T {
   return res;
 }
 
-const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1120;color:#e2e8f0;font:16px system-ui,sans-serif;text-align:center}a{color:#93c5fd}</style></head><body><main><p style="font-size:48px;margin:0;color:#94a3b8">404</p><h1 style="font-size:20px">Page not found</h1><p><a href="/">Go to the homepage</a></p></main></body></html>`;
+// Minimal 404 for unknown paths, in the language of the URL prefix (cache-safe: no cookie).
+const NOT_FOUND_TEXT: Record<Locale, Messages['common']['notFound']> = {
+  en: en.notFound, vi: vi.notFound, zh: zh.notFound, ja: ja.notFound, hi: hi.notFound,
+};
+function notFoundHtml(pathname: string): string {
+  const { locale } = splitLocale(pathname);
+  const t = NOT_FOUND_TEXT[locale];
+  return `<!doctype html><html lang="${HTML_LANG[locale]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${t.title}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1120;color:#e2e8f0;font:16px system-ui,sans-serif;text-align:center}a{color:#93c5fd}</style></head><body><main><p style="font-size:48px;margin:0;color:#94a3b8">404</p><h1 style="font-size:20px">${t.title}</h1><p><a href="${lp(locale, '/')}">${t.home}</a></p></main></body></html>`;
+}
 
 const SESSION_PATHS = /^\/(dashboard|apps|billing|account|login|auth)(\/|$)/;
 
@@ -35,7 +50,7 @@ export async function middleware(request: NextRequest) {
 
   // Unknown or malformed paths: answer here, before any (cached) page renders.
   if (!isKnownPath(pathname)) {
-    return secure(new NextResponse(NOT_FOUND_HTML, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } }));
+    return secure(new NextResponse(notFoundHtml(pathname), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } }));
   }
 
   // Old query-string URLs from before the pages were split.

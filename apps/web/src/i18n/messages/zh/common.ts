@@ -2,6 +2,7 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
+  skipToContent: '跳到正文',
   nav: {
     rankChecker: '排名查询',
     pricing: '价格',
@@ -71,5 +72,10 @@ export const common: Messages['common'] = {
     roomToImprove: '仍有改进空间：平均评分 {r}★',
     wellRated: '竞品评分较高（{r}★）',
     stale: '{k}/{n} 款头部 App 已超过一年未更新',
+  },
+  notFound: {
+    title: '页面不存在',
+    body: '该页面不存在，或你没有访问权限。',
+    home: '返回首页',
   },
 };

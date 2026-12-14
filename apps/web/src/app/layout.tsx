@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from '@/lib/site';
 import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
+import { LOCALES, type Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+import { SkipLink } from '@/components/skip-link';
+
+const SKIP_LABELS = Object.fromEntries(LOCALES.map((l) => [l, getMessages(l).common.skipToContent])) as Record<Locale, string>;
 
 export const viewport = { themeColor: '#0b1120', colorScheme: 'dark' as const };
 
@@ -32,9 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col">
-        <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
-          Skip to content
-        </a>
+        <SkipLink labels={SKIP_LABELS} />
         {children}
       </body>
     </html>

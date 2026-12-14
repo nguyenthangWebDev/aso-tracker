@@ -2,6 +2,7 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
+  skipToContent: 'Chuyển đến nội dung',
   nav: {
     rankChecker: 'Kiểm tra thứ hạng',
     pricing: 'Bảng giá',
@@ -71,5 +72,10 @@ export const common: Messages['common'] = {
     roomToImprove: 'Còn chỗ để làm tốt hơn: điểm trung bình {r}★',
     wellRated: 'Đối thủ được đánh giá tốt ({r}★)',
     stale: '{k}/{n} app top không được cập nhật trong một năm',
+  },
+  notFound: {
+    title: 'Không tìm thấy trang',
+    body: 'Trang này không tồn tại hoặc bạn không có quyền truy cập.',
+    home: 'Về trang chủ',
   },
 };

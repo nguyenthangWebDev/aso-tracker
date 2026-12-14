@@ -1,5 +1,6 @@
 // Shared UI words. Placeholders like {n} are filled with fmt() from i18n/config.
 export const common = {
+  skipToContent: 'Skip to content',
   nav: {
     rankChecker: 'Rank checker',
     pricing: 'Pricing',
@@ -69,5 +70,10 @@ export const common = {
     roomToImprove: 'Room to do better: average rating {r}★',
     wellRated: 'Competitors are well rated ({r}★)',
     stale: "{k}/{n} top apps haven't been updated in a year",
+  },
+  notFound: {
+    title: 'Page not found',
+    body: "This page doesn't exist, or you don't have access to it.",
+    home: 'Go to the homepage',
   },
 };

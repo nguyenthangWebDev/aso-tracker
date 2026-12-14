@@ -2,6 +2,7 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
+  skipToContent: 'सीधे कंटेंट पर जाएँ',
   nav: {
     rankChecker: 'रैंक चेकर',
     pricing: 'प्राइसिंग',
@@ -71,5 +72,10 @@ export const common: Messages['common'] = {
     roomToImprove: 'बेहतर करने की गुंजाइश: औसत रेटिंग {r}★',
     wellRated: 'कॉम्पिटिटर्स की रेटिंग अच्छी है ({r}★)',
     stale: '{n} में से {k} टॉप ऐप्स एक साल से अपडेट नहीं हुए',
+  },
+  notFound: {
+    title: 'पेज नहीं मिला',
+    body: 'यह पेज मौजूद नहीं है, या आपके पास इसका एक्सेस नहीं है।',
+    home: 'होमपेज पर जाएँ',
   },
 };

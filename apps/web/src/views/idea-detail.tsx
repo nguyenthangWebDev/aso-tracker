@@ -23,6 +23,8 @@ import { IDEAS_HREF } from '@/components/ideas-index';
 import { SiteFooter } from '@/components/site-footer';
 import { createPublicClient } from '@/lib/supabase/public';
 import { localizeReasons } from '@/lib/ideas';
+import { appsWithPage } from '@/lib/play-apps';
+import { risingAppPath } from './rising-detail';
 import { siteUrl } from '@/lib/site';
 import { HTML_LANG, INTL_LOCALE, fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
@@ -162,6 +164,8 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
   const label = idea ? ideaLabel(idea.score) : null;
   const parts = idea ? scoreParts(idea.metrics) : [];
   // Ages are measured from the check date, so the cached text stays consistent with the data.
+  const pages = idea ? await appsWithPage(platform, idea.top_apps.map((a) => a.id)) : new Set<string>();
+  const openIn = fmt(m.rising.detail.openIn, { store: storeName });
   const analysis = idea && idea.top_apps.length > 0 ? analyzeIdea(idea.top_apps, seed.keyword, new Date(`${idea.checked_on}T00:00:00Z`)) : null;
   const article = idea && {
     '@context': 'https://schema.org',
@@ -285,9 +289,20 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
                           <div className="flex items-center gap-3">
                             <AppIcon src={a.icon} name={a.name} size={32} />
                             <div className="min-w-0">
-                              <a href={storeUrl(platform, a.id, 'us')} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-medium hover:text-accent-text">
-                                <span className="truncate">{a.name}</span> <IconExternal className="shrink-0" />
-                              </a>
+                              {pages.has(a.id) ? (
+                                <span className="flex items-center gap-1">
+                                  <Link href={lp(lang, risingAppPath(platform, a.id))} prefetch={false} className="truncate font-medium hover:text-accent-text">
+                                    {a.name}
+                                  </Link>
+                                  <a href={storeUrl(platform, a.id, 'us')} target="_blank" rel="noreferrer" className="shrink-0 rounded p-1 text-faint hover:text-text" aria-label={`${openIn}: ${a.name}`} title={openIn}>
+                                    <IconExternal aria-hidden="true" />
+                                  </a>
+                                </span>
+                              ) : (
+                                <a href={storeUrl(platform, a.id, 'us')} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-medium hover:text-accent-text">
+                                  <span className="truncate">{a.name}</span> <IconExternal className="shrink-0" />
+                                </a>
+                              )}
                               <p className="truncate text-xs text-faint">{a.developer}</p>
                               <p className="text-xs text-muted tabular-nums sm:hidden">
                                 {a.rating && a.ratingCount > 0 ? `${a.rating.toFixed(1)}★ · ` : ''}

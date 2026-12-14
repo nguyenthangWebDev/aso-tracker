@@ -56,7 +56,7 @@ async function main() {
   const recentCut = addDays(today, -120);
   const todo = [...best.entries()].filter(([id]) => {
     const k = knownMap.get(id);
-    return !k || (k.last_checked < today && k.released !== null && k.released >= recentCut) || (k.dv === null && k.released !== null && k.released >= addDays(today, -365));
+    return !k || (k.last_checked < today && k.released !== null && k.released >= recentCut) || (k.dv === null && k.last_checked < today) /* any age: chart apps get an app page (lookup is 150 ids/request) */;
   });
   const byCountry = new Map<string, string[]>();
   for (const [id, { country }] of todo) byCountry.set(country, [...(byCountry.get(country) ?? []), id]);

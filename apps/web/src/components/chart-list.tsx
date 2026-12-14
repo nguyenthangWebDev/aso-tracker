@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { chartMovement, storeUrl, type Movement, type PlatformValue, type TopChartItem } from '@aso/shared';
 import { AppIcon } from './app-icon';
-import { Delta, IconPlus } from './icons';
-import { fmt, type Locale } from '@/i18n/config';
+import { Delta, IconExternal, IconPlus } from './icons';
+import { risingAppPath } from '@/views/rising-detail';
+import { fmt, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 
 function MovementBadge({ m, newLabel }: { m: Movement; newLabel: string }) {
@@ -29,6 +30,7 @@ export function ChartList({
   columns = true,
   lang = 'en',
   id,
+  pages,
 }: {
   items: TopChartItem[];
   previous: TopChartItem[] | null;
@@ -37,8 +39,11 @@ export function ChartList({
   columns?: boolean;
   lang?: Locale;
   id?: string;
+  /** Apps that have an AppRank page: their name links there (store link becomes an icon). */
+  pages?: Set<string>;
 }) {
   const t = getMessages(lang).charts.list;
+  const openIn = fmt(getMessages(lang).rising.detail.openIn, { store: getMessages(lang).common.stores[platform] });
   return (
     <ol id={id} className={`card gap-x-6 p-2 ${columns ? 'lg:columns-2' : ''}`}>
       {items.map((app, i) => {
@@ -54,9 +59,20 @@ export function ChartList({
             )}
             <AppIcon src={app.icon} name={app.name} size={40} />
             <div className="min-w-0 flex-1">
-              <a href={link} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-accent-text" title={app.name}>
-                {app.name}
-              </a>
+              {pages?.has(app.id) ? (
+                <span className="flex min-w-0 items-center gap-1">
+                  <Link href={lp(lang, risingAppPath(platform, app.id))} prefetch={false} className="truncate text-sm font-medium hover:text-accent-text" title={app.name}>
+                    {app.name}
+                  </Link>
+                  <a href={link} target="_blank" rel="noreferrer" className="shrink-0 rounded p-1 text-faint hover:text-text" aria-label={`${openIn}: ${app.name}`} title={openIn}>
+                    <IconExternal aria-hidden="true" />
+                  </a>
+                </span>
+              ) : (
+                <a href={link} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-accent-text" title={app.name}>
+                  {app.name}
+                </a>
+              )}
               <p className="truncate text-xs text-faint">{app.developer}</p>
             </div>
             <Link

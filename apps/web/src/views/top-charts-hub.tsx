@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SignupCta } from '@/components/signup-cta';
 import { ChartList } from '@/components/chart-list';
 import { getChart } from '@/lib/top-charts';
+import { appsWithPage } from '@/lib/play-apps';
 import { fmt, languageAlternates, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { countryLabel } from './charts-i18n';
@@ -31,6 +32,10 @@ export async function TopChartsHub({ lang }: { lang: Locale }) {
   const [ios, android] = await Promise.all([
     getChart({ platform: 'ios', country: 'us', category: getChartCategory('all'), chart: 'free', all: false }),
     getChart({ platform: 'android', country: 'us', category: getChartCategory('all'), chart: 'free', all: false }),
+  ]);
+  const [iosPages, androidPages] = await Promise.all([
+    appsWithPage('ios', ios.items.slice(0, 10).map((a) => a.id)),
+    appsWithPage('android', android.items.slice(0, 10).map((a) => a.id)),
   ]);
   return (
     <>
@@ -72,7 +77,7 @@ export async function TopChartsHub({ lang }: { lang: Locale }) {
                 </Link>
               </div>
               <div className="mt-3">
-                <ChartList items={data.items.slice(0, 10)} previous={data.previous} platform={platform} country="us" columns={false} lang={lang} />
+                <ChartList items={data.items.slice(0, 10)} previous={data.previous} platform={platform} country="us" columns={false} lang={lang} pages={platform === 'ios' ? iosPages : androidPages} />
               </div>
             </section>
           ))}

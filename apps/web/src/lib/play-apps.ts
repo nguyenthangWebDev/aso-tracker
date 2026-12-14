@@ -266,3 +266,28 @@ export async function getOpportunities(store: PlatformValue): Promise<Opportunit
   top.sort((a, b) => b.pct - a.pct || b.n - a.n);
   return { store, matrix: matrix.slice(0, 20), top: top.slice(0, 18) };
 }
+
+/**
+ * Which of these store ids have an app page (/rising-apps/<store>/<id>): a row with a name and a
+ * release date. Used to link chart and idea lists to our page instead of the store.
+ * Never throws: on a DB error the lists simply keep their store links.
+ */
+export async function appsWithPage(store: PlatformValue, ids: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const unique = [...new Set(ids)];
+  const db = createPublicClient();
+  for (let i = 0; i < unique.length; i += 100) {
+    const { data, error } = await db
+      .from(store === 'ios' ? 'ios_apps' : 'play_apps')
+      .select('app_id')
+      .in('app_id', unique.slice(i, i + 100))
+      .not('released', 'is', null)
+      .not('name', 'is', null);
+    if (error) {
+      console.error(`appsWithPage: ${error.message}`);
+      return out;
+    }
+    for (const r of data ?? []) out.add(r.app_id);
+  }
+  return out;
+}

@@ -23,6 +23,7 @@ import { ChartFilter } from '@/components/chart-filter';
 import { AppIcon } from '@/components/app-icon';
 import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
+import { appsWithPage } from '@/lib/play-apps';
 import { chartInsights, type ChartInsights } from '@/lib/chart-insights';
 import { siteUrl } from '@/lib/site';
 import { NOINDEX_FOLLOW, chartIndexable, indexedAlternates } from '@/lib/seo-index';
@@ -110,6 +111,7 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
   const m = getMessages(lang);
   const t = m.charts.chart;
   const data = await getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true });
+  const pages = await appsWithPage(sel.platform, data.items.map((a) => a.id));
   const top = climbers(data.items, data.previous);
   const glance = glanceSentences(m, chartInsights(data.items, data.previous));
   const path = lp(lang, chartPath(sel.platform, sel.country, sel.category.id, sel.chart));
@@ -191,7 +193,7 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
             ) : (
               <>
                 <ChartFilter listId="chart-list" labels={t.filter} />
-                <ChartList id="chart-list" items={data.items} previous={data.previous} platform={sel.platform} country={sel.country} columns={false} lang={lang} />
+                <ChartList id="chart-list" items={data.items} previous={data.previous} platform={sel.platform} country={sel.country} columns={false} lang={lang} pages={pages} />
               </>
             )}
           </section>

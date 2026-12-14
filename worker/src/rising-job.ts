@@ -25,6 +25,8 @@ const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 const MAX_NEW = Number(process.env.RISING_MAX_NEW ?? 2500);
 const MAX_REFRESH = Number(process.env.RISING_MAX_REFRESH ?? 600);
 const PAIN_APPS = Number(process.env.RISING_PAIN_APPS ?? 60);
+/** Older chart apps (released > 1 year ago) without details: filled in gradually, best rank first, for their app pages. */
+const MAX_OLD = Number(process.env.RISING_MAX_OLD ?? 300);
 const REVIEWS_PER_STAR = 100;
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -87,8 +89,14 @@ async function main() {
     .sort((a, b) => a.last_checked.localeCompare(b.last_checked))
     .map((k) => k.app_id)
     .slice(0, MAX_REFRESH);
-  const queue = [...new Set([...refresh, ...fresh])];
-  log(`rising ${today}: charts=${best.size} apps, new=${fresh.length}, refresh=${refresh.length}`);
+  const yearAgo = addDays(today, -365);
+  const old = known
+    .filter((k) => k.dv === null && k.released !== null && k.released < yearAgo && best.has(k.app_id) && k.last_checked < today)
+    .sort((a, b) => (best.get(a.app_id) ?? 0) - (best.get(b.app_id) ?? 0))
+    .map((k) => k.app_id)
+    .slice(0, MAX_OLD);
+  const queue = [...new Set([...refresh, ...fresh, ...old])];
+  log(`rising ${today}: charts=${best.size} apps, new=${fresh.length}, refresh=${refresh.length}, old=${old.length}`);
 
   // ---- 2. fetch details, upsert in batches
   let batch: PlayAppRow[] = [];

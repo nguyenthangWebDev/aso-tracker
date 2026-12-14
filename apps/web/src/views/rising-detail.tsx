@@ -21,7 +21,9 @@ export function risingDetailMetadata(lang: Locale, d: AppDetailData | null, stor
   const t = getMessages(lang).rising;
   if (!d) return { title: t.detail.notFound, robots: { index: false } };
   const vars = { name: d.app.name, store: STORE_NAME[store], dev: d.app.developer ?? t.common.unknownDeveloper, date: localDate(lang, d.app.released) };
-  return pageMetadata(lang, risingAppPath(store, id), fmt(t.detail.metaTitle, vars), fmt(t.detail.metaDescription, vars));
+  const meta = pageMetadata(lang, risingAppPath(store, id), fmt(t.detail.metaTitle, vars), fmt(t.detail.metaDescription, vars));
+  // Chart apps without store details or review data make thin pages: useful to visitors, kept out of the index.
+  return d.details || d.pain ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: Locale }) {
@@ -138,6 +140,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           )}
         </section>
 
+        {(details || pain) && (
         <section className="mt-10" aria-labelledby="improve-h">
           <h2 id="improve-h" className="text-xl font-semibold">{x.improve.title}</h2>
           <p className="mt-1 max-w-3xl text-sm text-muted">{x.improve.lead}</p>
@@ -152,6 +155,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           )}
           <p className="mt-2 text-xs text-faint">{x.improve.note}</p>
         </section>
+        )}
 
         <p className="mt-10 text-sm text-muted">
           {fmt(x.refreshed, { store: storeName })} {store === 'android' ? x.installsNote : x.ratingsNote}{' '}

@@ -6,6 +6,7 @@ import { getMessages } from '@/i18n/messages';
 import { categoryLabel, countryLabel } from '@/views/charts-i18n';
 import { ChartCountrySelect } from './chart-country-select';
 import { ChartList } from './chart-list';
+import { appsWithPage } from '@/lib/play-apps';
 
 function Segmented<T extends string>({
   items,
@@ -39,6 +40,7 @@ function Segmented<T extends string>({
 export async function TopCharts({ sel, lang = 'en' }: { sel: ChartSelection; lang?: Locale }) {
   const { items: all, previous, checkedOn } = await getChart(sel);
   const items = all.slice(0, CHART_PREVIEW);
+  const pages = await appsWithPage(sel.platform, items.map((a) => a.id));
   const m = getMessages(lang);
   const t = m.charts.teaser;
   const storeName = m.common.stores[sel.platform];
@@ -110,7 +112,7 @@ export async function TopCharts({ sel, lang = 'en' }: { sel: ChartSelection; lan
         </div>
       ) : (
         <div className="mt-6">
-          <ChartList items={items} previous={previous} platform={sel.platform} country={sel.country} lang={lang} />
+          <ChartList items={items} previous={previous} platform={sel.platform} country={sel.country} lang={lang} pages={pages} />
         </div>
       )}
       {all.length > 0 && (

@@ -10,6 +10,7 @@ import { fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { appStoreLink, genreLabel, playLink, type AppDetailData } from '@/lib/play-apps';
 import { pageMetadata } from './page-metadata';
+import { improvementPlan, type Improvement } from '@/lib/improvements';
 
 export const storeSlug = (s: PlatformValue) => (s === 'ios' ? 'app-store' : 'google-play');
 export const storeFromSlug = (slug: string): PlatformValue | null => (slug === 'app-store' ? 'ios' : slug === 'google-play' ? 'android' : null);
@@ -33,6 +34,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
         .filter((r): r is { topic: (typeof PAIN_TOPICS)[number]; pct: number } => r.pct !== null && r.pct >= 3)
         .sort((a, b) => b.pct - a.pct)
     : [];
+  const plan = improvementPlan({ pain, genreAvg: d.genreAvg, details, today: d.today });
   const hist = details?.histogram;
   const histTotal = hist ? Object.values(hist).reduce((a, b) => a + b, 0) : 0;
   return (
@@ -127,7 +129,6 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
                   <li key={r.topic} className="card p-4">
                     <div className="flex justify-between text-sm font-medium"><span>{t.topics.label[r.topic]}</span><span>{r.pct}%</span></div>
                     <div className="mt-1.5 h-1.5 rounded-full bg-surface-2"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, r.pct)}%` }} /></div>
-                    <p className="mt-2 text-xs text-muted">{t.topics.advice[r.topic]}</p>
                   </li>
                 ))}
               </ul>
@@ -135,6 +136,21 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           ) : (
             <p className="card mt-3 p-4 text-sm text-muted">{x.unhappyNone}</p>
           )}
+        </section>
+
+        <section className="mt-10" aria-labelledby="improve-h">
+          <h2 id="improve-h" className="text-xl font-semibold">{x.improve.title}</h2>
+          <p className="mt-1 max-w-3xl text-sm text-muted">{x.improve.lead}</p>
+          {plan.length === 0 ? (
+            <p className="card mt-3 p-4 text-sm text-muted">{x.improve.none}</p>
+          ) : (
+            <ol className="mt-4 space-y-3">
+              {plan.map((item, i) => (
+                <ImprovementItem key={item.kind === 'topic' ? item.topic : item.kind} item={item} n={i + 1} lang={lang} genre={app.genre ? genreLabel(app.genre) : null} />
+              ))}
+            </ol>
+          )}
+          <p className="mt-2 text-xs text-faint">{x.improve.note}</p>
         </section>
 
         <p className="mt-10 text-sm text-muted">
@@ -145,6 +161,52 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
       </main>
       <SiteFooter lang={lang} />
     </>
+  );
+}
+
+function ImprovementItem({ item, n, lang, genre }: { item: Improvement; n: number; lang: Locale; genre: string | null }) {
+  const t = getMessages(lang).rising;
+  const x = t.detail.improve;
+  let title: string;
+  let detail: string | null = null;
+  let body: string;
+  let above = false;
+  switch (item.kind) {
+    case 'topic':
+      title = t.topics.label[item.topic];
+      above = item.avg !== null && item.pct >= item.avg + 5;
+      detail = item.avg !== null && genre ? fmt(x.above, { pct: item.pct, avg: item.avg, genre }) : fmt(x.common, { pct: item.pct });
+      body = t.topics.advice[item.topic];
+      break;
+    case 'lowStar':
+      title = fmt(x.lowStarTitle, { pct: item.pct });
+      body = x.lowStarBody;
+      break;
+    case 'stale':
+      title = fmt(x.staleTitle, { n: item.days });
+      body = x.staleBody;
+      break;
+    case 'fewShots':
+      title = fmt(x.fewShotsTitle, { n: item.n });
+      body = x.fewShotsBody;
+      break;
+    case 'shortDesc':
+      title = x.shortDescTitle;
+      body = x.shortDescBody;
+      break;
+  }
+  return (
+    <li className="card flex gap-4 p-4 sm:p-5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-accent-text tabular-nums">{n}</span>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-semibold">{title}</h3>
+          {above && <span className="rounded-full bg-[#f59e0b]/15 px-2 py-0.5 text-[11px] font-semibold text-[#fbbf24]">{x.badge}</span>}
+        </div>
+        {detail && <p className="mt-1 text-sm text-secondary">{detail}</p>}
+        <p className="mt-1 text-sm text-muted">{body}</p>
+      </div>
+    </li>
   );
 }
 

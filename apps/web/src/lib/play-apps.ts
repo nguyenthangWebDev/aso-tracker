@@ -149,6 +149,28 @@ export interface AppDetailData {
   today: string;
   /** installs (Play) or ratings (App Store) */
   free: boolean;
+  /** Share of 1–2★ reviews per topic across rising apps of the same category (null: too few reviews). */
+  genreAvg: Partial<Record<PainTopic, number>> | null;
+}
+
+/** Category benchmark for one app page: merge the pain summaries of up to 300 rising apps in the genre. */
+async function genreAverage(store: PlatformValue, genre: string | null, excludeId: string, today: string): Promise<Partial<Record<PainTopic, number>> | null> {
+  if (!genre) return null;
+  const { data, error } = await createPublicClient()
+    .from(store === 'ios' ? 'ios_apps' : 'play_apps')
+    .select('pain')
+    .eq('genre', genre)
+    .neq('app_id', excludeId)
+    .gte('released', addDays(today, -RISING_MAX_AGE_DAYS))
+    .not('pain', 'is', null)
+    .limit(300);
+  if (error) throw new Error(`genre pain: ${error.message}`);
+  const merged = mergePain((data ?? []).map((r) => r.pain as PainSummary | null));
+  const minN = GENRE_MIN_REVIEWS[store];
+  if (merged.n < minN) return null;
+  const out: Partial<Record<PainTopic, number>> = {};
+  for (const t of PAIN_TOPICS) out[t] = painShare(merged, t, minN) ?? 0;
+  return out;
 }
 
 /** One app for its detail page; null when unknown (→ 404). Throws on DB errors so ISR keeps the old page. */
@@ -161,14 +183,16 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (error) throw new Error(`ios_apps: ${error.message}`);
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
-    return app ? { store, app, details: data.details, pain: data.pain, today, free: data.free } : null;
+    if (!app) return null;
+    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today) };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
   if (error) throw new Error(`play_apps: ${error.message}`);
   if (!data) return null;
   const app = toApp(data, today);
-  return app ? { store, app, details: data.details, pain: data.pain, today, free: data.free } : null;
+  if (!app) return null;
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today) };
 }
 
 export interface OpportunityApp {

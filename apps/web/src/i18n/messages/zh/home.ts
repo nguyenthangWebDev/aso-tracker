@@ -147,6 +147,7 @@ export const home: Messages['home'] = {
     age: "上线 {n} 天",
     fastestIos: "App Store 增长最快",
     ratingsPerDay: "每天约 {n} 条评分",
+    ratings: "{n} 条评分",
     seeAll: "全部飙升应用",
     note: "数据来自 Google Play。安装量为 Play 提供的估算值，并非精确数字。",
   },

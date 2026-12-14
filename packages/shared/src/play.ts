@@ -63,13 +63,17 @@ function trim(x: number): string {
 
 // ---- 1–2 star review pain points (fixed keyword rules, no AI) ----
 
-export const PAIN_TOPICS = ['ads', 'subscription', 'bugs', 'login', 'price', 'privacy', 'support'] as const;
+export const PAIN_TOPICS = ['ads', 'subscription', 'bugs', 'performance', 'ux', 'features', 'content', 'login', 'price', 'privacy', 'support'] as const;
 export type PainTopic = (typeof PAIN_TOPICS)[number];
 
 const PAIN_RULES: Record<PainTopic, RegExp> = {
   ads: /\b(ads?|advert\w*|commercials?|popups?|pop-ups?)\b/i,
   subscription: /\b(subscri\w+|free trial|auto-?renew\w*|cancel\w*|paywall)\b/i,
-  bugs: /\b(crash\w*|bugs?|buggy|glitch\w*|freez\w*|frozen|lag\w*|not working|doesn'?t work|won'?t (open|load|start)|stuck|error)\b/i,
+  bugs: /\b(crash\w*|bugs?|buggy|glitch\w*|freez\w*|frozen|not working|doesn'?t work|won'?t (open|load|start)|stuck|error)\b/i,
+  performance: /\b(slow\w*|lag\w*|battery|drain\w*|overheat\w*|heats?|storage|loading|takes (forever|too long))\b/i,
+  ux: /\b(confus\w*|hard to (use|find|navigate|understand)|difficult|complicated|interface|layout|navigation|unintuitive|clunky|ugly)\b/i,
+  features: /\b(missing|lacks?|lacking|wish|should (add|have)|please add|add (an? )?(option|feature)|no option|can'?t (change|customi[sz]e|export|edit|undo)|need\w* (a |an )?(feature|option))\b/i,
+  content: /\b(boring|repetitive|same (thing|level|ads)|too (easy|hard)|no content|nothing (new|to do)|not fun|pointless|useless)\b/i,
   login: /\b(log ?in|sign ?in|sign ?up|account|password|verification|otp)\b/i,
   price: /\b(expensive|overpriced|too much|rip-?off|scam|waste of money|pay ?wall|money)\b/i,
   privacy: /\b(privacy|permissions?|tracking|spyware|data|personal information)\b/i,
@@ -121,4 +125,68 @@ export function painShare(p: PainSummary, topic: PainTopic, minN = 30): number |
 export const PLAY_RETENTION_DAYS = 45;
 export function playCutoff(today: string): string {
   return addDays(today, -PLAY_RETENTION_DAYS);
+}
+
+/** Per-app detail blob written by the worker (screenshots, short description, monetization signals). */
+export interface AppDetails {
+  v: 1;
+  screenshots: string[];
+  description: string;
+  summary: string | null;
+  histogram: Record<'1' | '2' | '3' | '4' | '5', number> | null;
+  priceText: string | null;
+  /** in-app purchases offered (Google Play only; null = unknown) */
+  iap: boolean | null;
+  iapRange: string | null;
+  /** contains ads (Google Play only; null = unknown) */
+  ads: boolean | null;
+  contentRating: string | null;
+  version: string | null;
+  updated: string | null;
+}
+
+const httpsList = (v: unknown, max: number): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.startsWith('https://')).slice(0, max) : [];
+const strOrNull = (v: unknown, max = 200): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+const boolOrNull = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
+
+/** google-play-scraper app() result → details. */
+export function playDetails(raw: Record<string, unknown>): AppDetails {
+  const h = raw.histogram as Record<string, unknown> | undefined;
+  const histogram = h && ['1', '2', '3', '4', '5'].every((k) => typeof h[k] === 'number')
+    ? { '1': h['1'] as number, '2': h['2'] as number, '3': h['3'] as number, '4': h['4'] as number, '5': h['5'] as number }
+    : null;
+  const updatedMs = typeof raw.updated === 'number' ? raw.updated : NaN;
+  return {
+    v: 1,
+    screenshots: httpsList(raw.screenshots, 8),
+    description: strOrNull(raw.description, 700) ?? '',
+    summary: strOrNull(raw.summary),
+    histogram,
+    priceText: strOrNull(raw.priceText, 40),
+    iap: boolOrNull(raw.offersIAP),
+    iapRange: strOrNull(raw.IAPRange, 40),
+    ads: boolOrNull(raw.adSupported),
+    contentRating: strOrNull(raw.contentRating, 40),
+    version: strOrNull(raw.version, 40),
+    updated: Number.isFinite(updatedMs) ? new Date(updatedMs).toISOString().slice(0, 10) : null,
+  };
+}
+
+/** iTunes lookup result → details. */
+export function iosDetails(raw: Record<string, unknown>): AppDetails {
+  return {
+    v: 1,
+    screenshots: httpsList(raw.screenshotUrls, 8),
+    description: strOrNull(raw.description, 700) ?? '',
+    summary: null,
+    histogram: null,
+    priceText: strOrNull(raw.formattedPrice, 40),
+    iap: null,
+    iapRange: null,
+    ads: null,
+    contentRating: strOrNull(raw.contentAdvisoryRating, 40),
+    version: strOrNull(raw.version, 40),
+    updated: parseIosReleased(raw.currentVersionReleaseDate),
+  };
 }

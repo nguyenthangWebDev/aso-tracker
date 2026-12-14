@@ -148,6 +148,7 @@ export const home: Messages['home'] = {
     age: "{n} ngày tuổi",
     fastestIos: "Tăng nhanh nhất trên App Store",
     ratingsPerDay: "{n} đánh giá/ngày",
+    ratings: "{n} đánh giá",
     seeAll: "Tất cả app đang lên",
     note: "Dữ liệu từ Google Play. Số lượt cài là ước tính của Play, không phải số chính xác.",
   },

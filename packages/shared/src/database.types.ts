@@ -36,6 +36,7 @@ export type PlayAppRow = {
   last_checked: string;
   pain: { n: number; counts: Record<string, number> } | null;
   pain_checked_on: string | null;
+  details: import('./play').AppDetails | null;
 }
 
 export type IosAppRow = {
@@ -52,6 +53,7 @@ export type IosAppRow = {
   last_checked: string;
   pain: { n: number; counts: Record<string, number> } | null;
   pain_checked_on: string | null;
+  details: import('./play').AppDetails | null;
 }
 
 export type AppRow = {

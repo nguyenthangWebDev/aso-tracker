@@ -47,8 +47,8 @@ async function main() {
       if (typeof it?.id === 'string' && /^\d{3,15}$/.test(it.id) && (!cur || i < cur.rank)) best.set(it.id, { rank: i, country: c.country });
     });
   }
-  const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string }>((from, to) =>
-    db.from('ios_apps').select('app_id, released, last_checked').order('app_id').range(from, to),
+  const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string; dv: string | null }>((from, to) =>
+    db.from('ios_apps').select('app_id, released, last_checked, dv:details->>v').order('app_id').range(from, to),
   ).catch((e: Error) => {
     throw new Error(`DB read ios_apps: ${e.message}`);
   });
@@ -56,7 +56,7 @@ async function main() {
   const recentCut = addDays(today, -120);
   const todo = [...best.entries()].filter(([id]) => {
     const k = knownMap.get(id);
-    return !k || (k.last_checked < today && k.released !== null && k.released >= recentCut);
+    return !k || (k.last_checked < today && k.released !== null && k.released >= recentCut) || (k.dv === null && k.released !== null && k.released >= addDays(today, -365));
   });
   const byCountry = new Map<string, string[]>();
   for (const [id, { country }] of todo) byCountry.set(country, [...(byCountry.get(country) ?? []), id]);

@@ -13,6 +13,7 @@ import {
   utcToday,
   type PainSummary,
   type PainTopic,
+  type AppDetails,
   type PlayAppRow,
   type PlatformValue,
 } from '@aso/shared';
@@ -139,3 +140,33 @@ export function genreLabel(genre: string): string {
 
 export const playLink = (id: string) => `https://play.google.com/store/apps/details?id=${encodeURIComponent(id)}`;
 export const appStoreLink = (id: string) => `https://apps.apple.com/app/id${encodeURIComponent(id)}`;
+
+export interface AppDetailData {
+  store: PlatformValue;
+  app: RisingApp;
+  details: AppDetails | null;
+  pain: PainSummary | null;
+  today: string;
+  /** installs (Play) or ratings (App Store) */
+  free: boolean;
+}
+
+/** One app for its detail page; null when unknown (→ 404). Throws on DB errors so ISR keeps the old page. */
+export async function getAppDetail(store: PlatformValue, id: string): Promise<AppDetailData | null> {
+  const today = utcToday();
+  const db = createPublicClient();
+  if (store === 'ios') {
+    if (!/^\d{3,15}$/.test(id)) return null;
+    const { data, error } = await db.from('ios_apps').select('*').eq('app_id', id).maybeSingle();
+    if (error) throw new Error(`ios_apps: ${error.message}`);
+    if (!data) return null;
+    const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
+    return app ? { store, app, details: data.details, pain: data.pain, today, free: data.free } : null;
+  }
+  if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
+  const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
+  if (error) throw new Error(`play_apps: ${error.message}`);
+  if (!data) return null;
+  const app = toApp(data, today);
+  return app ? { store, app, details: data.details, pain: data.pain, today, free: data.free } : null;
+}

@@ -619,3 +619,11 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   rồi RSS `customerreviews` (5 trang × 50 review mới nhất, giữ 1–2★) cho ~50 app tăng nhanh, phân loại như Play. Ngưỡng hiển thị tỷ lệ phàn nàn theo danh mục: 80 review (Android 150).
 - Cả 2 job dùng bảng top_charts của ngày mới nhất có sẵn (không bắt buộc là hôm nay) và đọc DB bằng `fetchAllPages` (PostgREST cắt 1000 dòng).
 - Web: `/rising-apps/app-store` (`app/rising-apps/[store]/page.tsx`, dùng chung `views/rising.tsx` với `/rising-apps`), thẻ thứ 3 "Fastest growing on the App Store" ở trang chủ (`home.rising.fastestIos`).
+
+### 12o. Trang chi tiết app + phân loại phàn nàn (14/12/2026)
+- `/rising-apps/<google-play|app-store>/<id>` (`views/rising-detail.tsx`, `lib/play-apps.ts` `getAppDetail`, ISR 12h, render lần đầu khi có người vào): ảnh chụp màn hình, mô tả (≤700 ký tự), số liệu, phân bố sao (Play),
+  "Monetization signals" (giá, IAP, có quảng cáo — chỉ Play có IAP/ads), tỷ lệ chủ đề trong review 1–2★ + gợi ý cải thiện theo luật (`lib/pain-copy.ts`, KHÔNG AI, KHÔNG hiển thị nội dung review).
+  **Doanh thu không công khai** (Apple/Google không công bố) → trang nói rõ và không đoán số USD.
+- Cột `details` jsonb (migration `0009_app_details.sql`, kiểu `AppDetails` trong `packages/shared/src/play.ts`: `playDetails`/`iosDetails`) do worker ghi khi lấy chi tiết; app cũ chưa có `details` được làm mới dần (job refresh cả app ≤365 ngày thiếu `details`).
+- 11 chủ đề phàn nàn (`PAIN_TOPICS`: thêm performance, ux, features, content). Đổi luật/chủ đề → đặt `pain_checked_on = null` ở `play_apps`/`ios_apps` để job tính lại.
+- Trang chủ: 4 thẻ (mới 7 ngày Play / App Store, tăng nhanh Play / App Store), mỗi dòng link tới trang chi tiết.

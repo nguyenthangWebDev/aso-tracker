@@ -145,6 +145,7 @@ export const home: Messages['home'] = {
     age: "{n} दिन पुराना",
     fastestIos: "App Store पर सबसे तेज़ बढ़ने वाले",
     ratingsPerDay: "{n} रेटिंग/दिन",
+    ratings: "{n} रेटिंग",
     seeAll: "सभी तेज़ी से बढ़ते ऐप",
     note: "डेटा Google Play से है। इंस्टॉल संख्या Play का अनुमान है, सटीक आँकड़ा नहीं।",
   },

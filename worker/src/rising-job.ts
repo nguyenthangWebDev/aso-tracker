@@ -11,6 +11,7 @@ import {
   installsPerDay,
   isRising,
   parseReleased,
+  playDetails,
   summarizePain,
   utcToday,
   type PlayAppRow,
@@ -22,7 +23,7 @@ import { gplayCall, isNotFound } from './android';
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 
 const MAX_NEW = Number(process.env.RISING_MAX_NEW ?? 2500);
-const MAX_REFRESH = Number(process.env.RISING_MAX_REFRESH ?? 400);
+const MAX_REFRESH = Number(process.env.RISING_MAX_REFRESH ?? 600);
 const PAIN_APPS = Number(process.env.RISING_PAIN_APPS ?? 60);
 const REVIEWS_PER_STAR = 100;
 
@@ -48,6 +49,7 @@ export function toPlayRow(raw: Record<string, unknown>, today: string): Omit<Pla
     ratings: Number.isFinite(raw.ratings) ? (raw.ratings as number) : null,
     free: raw.free !== false,
     last_checked: today,
+    details: playDetails(raw),
   };
 }
 
@@ -71,8 +73,8 @@ async function main() {
       if (typeof it?.id === 'string' && (best.get(it.id) ?? Infinity) > i) best.set(it.id, i);
     });
   }
-  const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string }>((from, to) =>
-    db.from('play_apps').select('app_id, released, last_checked').order('app_id').range(from, to),
+  const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string; dv: string | null }>((from, to) =>
+    db.from('play_apps').select('app_id, released, last_checked, dv:details->>v').order('app_id').range(from, to),
   ).catch((e: Error) => {
     throw new Error(`DB read play_apps: ${e.message}`);
   });
@@ -81,7 +83,7 @@ async function main() {
   const fresh = [...best.entries()].filter(([id]) => !knownMap.has(id)).sort((a, b) => a[1] - b[1]).map(([id]) => id).slice(0, MAX_NEW);
   const recentCut = addDays(today, -120);
   const refresh = known
-    .filter((k) => k.released !== null && k.released >= recentCut && k.last_checked < today)
+    .filter((k) => k.released !== null && (k.dv === null ? k.released >= addDays(today, -365) : k.released >= recentCut) && k.last_checked < today)
     .sort((a, b) => a.last_checked.localeCompare(b.last_checked))
     .map((k) => k.app_id)
     .slice(0, MAX_REFRESH);

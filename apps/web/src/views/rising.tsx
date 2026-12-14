@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { compactNumber, type PainTopic, type PlatformValue } from '@aso/shared';
+import { compactNumber, type PlatformValue } from '@aso/shared';
+import { TOPIC_LABEL } from '@/lib/pain-copy';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
-import { appStoreLink, genreLabel, getRisingData, playLink, type RisingApp } from '@/lib/play-apps';
+import { genreLabel, getRisingData, type RisingApp } from '@/lib/play-apps';
+import { risingAppPath } from './rising-detail';
 import { englishPageMetadata } from './page-metadata';
 
 export const RISING_PATH = '/rising-apps';
@@ -37,15 +39,6 @@ export function risingMetadata(store: PlatformValue = 'android'): Metadata {
   return englishPageMetadata(risingPath(store), COPY[store].title, COPY[store].description);
 }
 
-const TOPIC_LABEL: Record<PainTopic, string> = {
-  ads: 'Ads',
-  subscription: 'Subscriptions & trials',
-  bugs: 'Bugs & crashes',
-  login: 'Login & accounts',
-  price: 'Price & value',
-  privacy: 'Privacy & data',
-  support: 'Support & refunds',
-};
 
 const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
@@ -54,9 +47,9 @@ function AppRow({ a, metric, store }: { a: RisingApp; metric: string; store: Pla
     <li className="flex items-center gap-3 py-3">
       <AppIcon src={a.icon} name={a.name} size={40} />
       <div className="min-w-0 flex-1">
-        <a href={store === 'ios' ? appStoreLink(a.id) : playLink(a.id)} target="_blank" rel="noopener nofollow" className="block truncate font-medium hover:underline">
+        <Link href={risingAppPath(store, a.id)} className="block truncate font-medium hover:underline">
           {a.name}
-        </a>
+        </Link>
         <p className="truncate text-xs text-muted">
           {a.genre ? `${genreLabel(a.genre)} · ` : ''}released {dateLabel(a.released)}
           {a.developer ? ` · ${a.developer}` : ''}

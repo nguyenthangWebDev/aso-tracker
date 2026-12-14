@@ -1,5 +1,5 @@
 // Pure helpers for the App Store rising-apps job (no network).
-import { parseIosReleased, type IosAppRow } from '@aso/shared';
+import { iosDetails, parseIosReleased, type IosAppRow } from '@aso/shared';
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
 
@@ -24,6 +24,7 @@ export function toIosRow(raw: unknown, today: string): Omit<IosAppRow, 'first_se
     score,
     free: !(typeof r.price === 'number' && r.price > 0),
     last_checked: today,
+    details: iosDetails(r),
   };
 }
 

@@ -29,7 +29,7 @@ describe('play helpers', () => {
   it('classifies low-star reviews by topic', () => {
     expect(classifyReview('Too many ads and it keeps crashing')).toEqual(expect.arrayContaining(['ads', 'bugs']));
     expect(classifyReview('Charged me after the free trial, cancel subscription')).toContain('subscription');
-    expect(classifyReview('boring')).toEqual([]);
+    expect(classifyReview('nice')).toEqual([]);
   });
   it('summarises and merges', () => {
     const a = summarizePain(['ads ads', 'crash', '', 'fine']);
@@ -48,5 +48,40 @@ describe('parseIosReleased', () => {
     expect(parseIosReleased('2022-11-26T08:00:00Z')).toBe('2022-11-26');
     expect(parseIosReleased('nope')).toBeNull();
     expect(parseIosReleased(undefined)).toBeNull();
+  });
+});
+
+import { iosDetails, playDetails } from '../src/play';
+describe('details builders', () => {
+  it('playDetails keeps https screenshots, histogram and signals', () => {
+    const d = playDetails({
+      screenshots: ['https://a/1', 'http://bad', 5],
+      description: 'x'.repeat(900),
+      histogram: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 },
+      offersIAP: true,
+      IAPRange: '$0.99 - $9.99',
+      adSupported: false,
+      updated: 1796815122000,
+    });
+    expect(d.screenshots).toEqual(['https://a/1']);
+    expect(d.description.length).toBe(700);
+    expect(d.histogram?.['5']).toBe(5);
+    expect(d.iap).toBe(true);
+    expect(d.ads).toBe(false);
+    expect(d.updated).toBe('2026-12-09');
+  });
+  it('playDetails tolerates a bare object', () => {
+    const d = playDetails({});
+    expect(d).toMatchObject({ screenshots: [], histogram: null, iap: null, ads: null, updated: null });
+  });
+  it('iosDetails reads screenshots and price', () => {
+    const d = iosDetails({ screenshotUrls: ['https://s/1.png'], formattedPrice: 'Free', currentVersionReleaseDate: '2026-12-10T15:36:23Z', version: '1.2' });
+    expect(d).toMatchObject({ screenshots: ['https://s/1.png'], priceText: 'Free', updated: '2026-12-10', iap: null });
+  });
+  it('classifies the new topics', () => {
+    expect(classifyReview('so slow and drains my battery')).toContain('performance');
+    expect(classifyReview('confusing interface, hard to use')).toContain('ux');
+    expect(classifyReview('please add an option to export')).toContain('features');
+    expect(classifyReview('boring and repetitive')).toContain('content');
   });
 });

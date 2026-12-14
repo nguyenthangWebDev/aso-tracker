@@ -28,6 +28,7 @@ export const common = {
     ideas: 'App ideas',
     topCharts: 'Top charts',
     freeBeta: 'Free beta',
+    popularCharts: 'Top Free charts',
     pricing: 'Pricing',
     privacy: 'Privacy',
     terms: 'Terms',

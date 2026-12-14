@@ -30,6 +30,7 @@ export const common: Messages['common'] = {
     ideas: 'Ý tưởng app',
     topCharts: 'Bảng xếp hạng',
     freeBeta: 'Beta miễn phí',
+    popularCharts: 'Bảng xếp hạng Top Free',
     pricing: 'Bảng giá',
     privacy: 'Quyền riêng tư',
     terms: 'Điều khoản',

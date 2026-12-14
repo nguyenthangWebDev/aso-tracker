@@ -30,6 +30,7 @@ export const common: Messages['common'] = {
     ideas: 'App 创意',
     topCharts: '排行榜',
     freeBeta: '免费公测',
+    popularCharts: '免费榜',
     pricing: '价格',
     privacy: '隐私政策',
     terms: '服务条款',

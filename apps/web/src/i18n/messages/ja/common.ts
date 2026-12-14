@@ -30,6 +30,7 @@ export const common: Messages['common'] = {
     ideas: 'アプリのアイデア',
     topCharts: 'ランキング',
     freeBeta: '無料ベータ',
+    popularCharts: '無料ランキング',
     pricing: '料金',
     privacy: 'プライバシー',
     terms: '利用規約',

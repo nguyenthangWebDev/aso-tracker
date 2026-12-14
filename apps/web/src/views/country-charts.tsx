@@ -5,6 +5,7 @@ import { socialMetadata } from './page-metadata';
 import { CHART_CATEGORIES, CHART_COUNTRIES, CHART_TYPES, chartCountryFromSlug, chartPath, countryFlag, storeFromSlug } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { getCountryCharts } from '@/lib/top-charts';
@@ -112,6 +113,7 @@ export async function CountryCharts({ lang, params }: { lang: Locale; params: Co
             );
           })}
         </div>
+        <SignupCta lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </>

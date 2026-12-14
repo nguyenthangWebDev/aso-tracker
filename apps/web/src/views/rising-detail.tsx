@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { PAIN_TOPICS, compactNumber, painShare, type PlatformValue } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { fmt, localDate, lp, type Locale } from '@/i18n/config';
@@ -140,6 +141,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           {fmt(x.refreshed, { store: storeName })} {store === 'android' ? x.installsNote : x.ratingsNote}{' '}
           <Link href={lp(lang, store === 'ios' ? '/rising-apps/app-store' : '/rising-apps')} className="text-accent-text underline underline-offset-2">{x.back}</Link>
         </p>
+        <SignupCta lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </>

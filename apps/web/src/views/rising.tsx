@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { compactNumber, type PlatformValue } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { fmt, localDate, lp, type Locale } from '@/i18n/config';
@@ -143,6 +144,7 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
           {fmt(t.list.dataFrom, { store: storeName })} {c.footnote} {t.list.trackCta}{' '}
           <Link href="/dashboard" className="text-accent-text underline underline-offset-2">{t.common.startFree}</Link>
         </p>
+        <SignupCta lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </>

@@ -4,6 +4,7 @@ import { socialMetadata } from './page-metadata';
 import { CHART_CATEGORIES, CHART_COUNTRIES, chartPath, countryFlag, getChartCategory } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SignupCta } from '@/components/signup-cta';
 import { ChartList } from '@/components/chart-list';
 import { getChart } from '@/lib/top-charts';
 import { fmt, languageAlternates, lp, type Locale } from '@/i18n/config';
@@ -81,6 +82,7 @@ export async function TopChartsHub({ lang }: { lang: Locale }) {
             </section>
           ))}
         </div>
+        <SignupCta lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </>

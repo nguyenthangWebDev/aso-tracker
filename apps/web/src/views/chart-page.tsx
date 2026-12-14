@@ -244,6 +244,9 @@ export async function ChartPage({ lang, params }: { lang: Locale; params: ChartP
               <Link href="/login" className="btn-primary mt-4 w-full">
                 {t.ctaButton}
               </Link>
+              <Link href={lp(lang, '/pricing')} className="mt-3 block text-center text-sm text-accent-text underline underline-offset-2">
+                {getMessages(lang).rising.common.ctaPricing}
+              </Link>
             </section>
           </aside>
         </div>

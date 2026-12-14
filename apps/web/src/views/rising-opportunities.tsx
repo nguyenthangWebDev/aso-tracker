@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { PAIN_TOPICS } from '@aso/shared';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { fmt, lp, type Locale } from '@/i18n/config';
@@ -127,6 +128,7 @@ export async function OpportunitiesPage({ lang = 'en' }: { lang?: Locale }) {
           <Link href={lp(lang, '/rising-apps')} className="text-accent-text underline underline-offset-2">{t.opp.play}</Link> {t.opp.and}{' '}
           <Link href={lp(lang, '/rising-apps/app-store')} className="text-accent-text underline underline-offset-2">{t.opp.ios}</Link>.
         </p>
+        <SignupCta lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </>

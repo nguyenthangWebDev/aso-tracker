@@ -116,7 +116,7 @@ function Analysis({ a, lang, keyword, storeName, date }: { a: IdeaAnalysis; lang
         </div>
         <div>
           <h3 className="font-semibold">{t.qualityTitle}</h3>
-          <p className="mt-1.5 text-sm text-secondary">{a.rated > 0 ? fmt(t.quality, { below: a.below45, rated: a.rated }) : t.qualityNone}</p>
+          <p className="mt-1.5 text-sm text-secondary">{a.rated === 0 ? t.qualityNone : a.below45 === 0 ? fmt(t.qualityAllHigh, { rated: a.rated }) : fmt(t.quality, { below: a.below45, rated: a.rated })}</p>
         </div>
       </div>
       {a.nameWords.length > 0 && (

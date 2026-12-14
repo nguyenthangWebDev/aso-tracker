@@ -69,6 +69,7 @@ export const ideas: Messages['ideas'] = {
     qualityTitle: "ユーザー満足度",
     quality: "評価のあるアプリのうち {below}/{rated} が 4.5★ 未満です。",
     qualityNone: "上位アプリの評価数が少なく、満足度は判断できません。",
+    qualityAllHigh: "評価のある上位 {rated} アプリはすべて 4.5★ 以上で、ユーザーはすでに満足しています。",
     wordsTitle: "競合がアプリ名に使っている語",
     wordsLead: "「{keyword}」以外に、2 つ以上の上位アプリが次の語を使っています。タイトル・サブタイトル・キーワード欄の候補になります：",
     tipsTitle: "この市場への参入方法",

@@ -69,6 +69,7 @@ export const ideas = {
     qualityTitle: "User satisfaction",
     quality: "{below}/{rated} rated apps sit below 4.5★.",
     qualityNone: "Not enough ratings in the top apps to judge satisfaction.",
+    qualityAllHigh: "All {rated} rated top apps score 4.5★ or higher — users are already well served.",
     wordsTitle: "Words competitors put in their app names",
     wordsLead: "Besides “{keyword}”, at least two top apps use these words. They are candidates for your title, subtitle or keyword field:",
     tipsTitle: "How to enter this market",

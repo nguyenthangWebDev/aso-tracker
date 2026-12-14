@@ -69,6 +69,7 @@ export const ideas: Messages['ideas'] = {
     qualityTitle: "Mức hài lòng của người dùng",
     quality: "{below}/{rated} app có đánh giá dưới 4,5★.",
     qualityNone: "Các app top chưa đủ lượt đánh giá để kết luận về mức hài lòng.",
+    qualityAllHigh: "Cả {rated} app top có đánh giá đều đạt từ 4,5★ trở lên — người dùng đã khá hài lòng.",
     wordsTitle: "Từ đối thủ đặt trong tên app",
     wordsLead: "Ngoài “{keyword}”, ít nhất hai app top dùng các từ sau. Đây là ứng viên cho tiêu đề, phụ đề hoặc trường từ khóa của bạn:",
     tipsTitle: "Cách vào thị trường này",

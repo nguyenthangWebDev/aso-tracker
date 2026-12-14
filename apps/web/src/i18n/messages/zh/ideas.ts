@@ -69,6 +69,7 @@ export const ideas: Messages['ideas'] = {
     qualityTitle: "用户满意度",
     quality: "{below}/{rated} 个有评分的 App 低于 4.5★。",
     qualityNone: "头部 App 的评分太少，无法判断满意度。",
+    qualityAllHigh: "全部 {rated} 个有评分的头部 App 都在 4.5★ 及以上——用户已被较好地满足。",
     wordsTitle: "竞品在名称中使用的词",
     wordsLead: "除了“{keyword}”，至少两个头部 App 使用了以下词语，可作为你的标题、副标题或关键词字段的候选：",
     tipsTitle: "如何进入这个市场",

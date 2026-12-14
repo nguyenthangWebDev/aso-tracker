@@ -17,6 +17,8 @@ export const common = {
     dashboard: 'Dashboard',
     language: 'Language',
     primary: 'Primary',
+    menu: 'Menu',
+    close: 'Close',
   },
   footer: {
     help: 'Help',

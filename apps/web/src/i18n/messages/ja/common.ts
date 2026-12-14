@@ -19,6 +19,8 @@ export const common: Messages['common'] = {
     dashboard: 'ダッシュボード',
     language: '言語',
     primary: 'メイン',
+    menu: 'メニュー',
+    close: '閉じる',
   },
   footer: {
     help: 'ヘルプ',

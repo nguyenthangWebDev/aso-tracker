@@ -634,9 +634,14 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   view nhận `lang` (`views/rising.tsx`, `rising-detail.tsx`, `rising-opportunities.tsx`), route dịch ở `app/[lang]/rising-apps/**`, metadata qua `pageMetadata` (hreflang), sitemap `localized()` (trừ trang chi tiết từng app), `rising-apps` nằm trong `LOCALIZED_SEGMENTS`/`isLocalizedPath`.
 - Tên danh mục store (genre), tên app, nhà phát triển và mô tả app giữ nguyên bản gốc của store (mô tả gắn `lang="en"`).
 
-### 12q. Đẩy mạnh Rising apps (14/12/2026)
-- Trang chủ (`views/landing.tsx`): `<RisingTeaser first />` là section ĐẦU TIÊN trong `<main>`, trên hero (hero giảm padding-top). Card có `min-w-0` (tránh tràn trên mobile); danh sách "mới" 6 app, "tăng nhanh" 5 app.
-- Điều hướng: `site-header.tsx` có link "Rising apps" + badge NEW (`nav.rising`, `nav.badgeNew`; mobile dùng `nav.risingShort`), prop `active='rising'` do 3 view rising truyền; sidebar `app-shell.tsx` có link "Rising apps" (`app.shell.rising`).
+### 12q. Header + trang chủ theo bản redesign (14/12/2026)
+- Header (`components/site-header.tsx`): logo · 5 link (App đang lên, Ý tưởng, Top Charts, Kiểm tra hạng, Bảng giá) · nút ngôn ngữ (mã + mũi tên, `language-switcher.tsx`) · Đăng nhập (viền) · Bắt đầu miễn phí.
+  Dưới 1280px (`xl`) các link và nút "Bắt đầu miễn phí" nằm trong nút Menu (`components/mobile-menu.tsx`, client: Escape đóng và trả focus). Link desktop vẫn có trong HTML cho crawler. Đã đăng nhập: chỉ một nút Dashboard (`auth-nav.tsx`).
+- Trang chủ (`views/landing.tsx`): hero 2 cột (H1, nút chính → Rank Checker, nút phụ → Rising apps; bên phải bảng từ khóa mẫu ghi "sample data")
+  → khối App đang lên (`components/rising-teaser.tsx`: 3 app tăng nhanh nhất mỗi store sau tab `components/store-tabs.tsx`; cả 2 tab đều render sẵn ở server; store thiếu dữ liệu tăng trưởng dùng app phát hành 7 ngày; trống cả hai → ẩn)
+  → 3 thẻ Khám phá thị trường (Top Charts, Ý tưởng, Cơ hội cải thiện) → Cách hoạt động → Top charts → thẻ beta → FAQ. Đã bỏ dải số liệu và lưới Bento.
+- Chuỗi mới: `home.hero.ctaCheck/ctaRising/noteCheck`, `home.mockup.appLine`, `home.rising.homeTitle/homeLead/storeLabel/noteBoth`, `home.explore`, `common.nav.menu/close`. Các khóa cũ `home.stats`, phần lớn `home.features`, `home.rising.eyebrow/title/...` không còn dùng.
+- Bản thiết kế gốc: handoff "AppRank UI/UX" (ChatGPT). Thứ tự làm tiếp: Rank Checker, Top Charts/Rising, Dashboard/app, Giá + trang phụ.
 
 ### 12r. Giới hạn index trang tự sinh (14/12/2026)
 - Search Console: ~2.000 URL "Discovered – not indexed" và ~400 URL "Crawled – not indexed", chủ yếu là các tổ hợp top-charts và ideas dịch sang 5 ngôn ngữ (nội dung trùng). Quy tắc nằm ở `apps/web/src/lib/seo-index.ts`:

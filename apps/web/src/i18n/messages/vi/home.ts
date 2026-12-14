@@ -26,6 +26,9 @@ export const home: Messages['home'] = {
     cta: 'Theo dõi từ khóa app — miễn phí',
     browseCharts: 'Xem bảng xếp hạng',
     note: 'Không cần thẻ · Không cần SDK · Không cần tài khoản store',
+    ctaCheck: "Kiểm tra thứ hạng",
+    ctaRising: "Xem app đang lên",
+    noteCheck: "Tra cứu App Store miễn phí, không cần đăng nhập.",
   },
   stats: {
     label: 'Phạm vi',
@@ -63,7 +66,14 @@ export const home: Messages['home'] = {
       { title: 'Theo dõi xu hướng', body: 'Thứ hạng được kiểm tra mỗi ngày. Biểu đồ dần đầy lên, biến động lớn sẽ được gửi vào hộp thư của bạn.' },
     ],
   },
+  explore: {
+    title: "Khám phá thị trường",
+    charts: { title: "Top Charts", body: "Xem app dẫn đầu theo cửa hàng, quốc gia và danh mục.", link: "Mở bảng xếp hạng" },
+    ideas: { title: "Ý tưởng app", body: "Đọc tín hiệu nhu cầu, mức cạnh tranh và danh sách đối thủ của từng ngách.", link: "Xem ý tưởng" },
+    opportunities: { title: "Cơ hội cải thiện", body: "Xem người dùng đang phàn nàn điều gì trong từng danh mục.", link: "Xem chủ đề" },
+  },
   mockup: {
+    appLine: "Theo dõi từ khóa · App Store",
     address: 'app của bạn · từ khóa',
     avgRank: 'Thứ hạng TB',
     inTop10: 'Trong top 10',
@@ -136,6 +146,10 @@ export const home: Messages['home'] = {
     },
   },
   rising: {
+    homeTitle: "App đang lên",
+    homeLead: "Các app tăng trưởng mạnh nhất trong bảng xếp hạng hôm nay.",
+    storeLabel: "Cửa hàng",
+    noteBoth: "Lượt cài Google Play là số ước tính của cửa hàng. App Store không công bố lượt cài nên dùng số lượt đánh giá mỗi ngày làm tín hiệu tăng trưởng.",
     eyebrow: "Radar Google Play",
     title: "App mới và đang lên trên Google Play",
     lead: "App trong bảng xếp hạng Android hôm nay, theo ngày phát hành và tốc độ tăng trưởng ước tính.",

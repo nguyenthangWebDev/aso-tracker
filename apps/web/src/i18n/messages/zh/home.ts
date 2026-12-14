@@ -25,6 +25,9 @@ export const home: Messages['home'] = {
     cta: '免费追踪你的 App 关键词',
     browseCharts: '浏览排行榜',
     note: '无需绑卡 · 无需 SDK · 无需商店账号',
+    ctaCheck: "查询排名",
+    ctaRising: "查看上升应用",
+    noteCheck: "免费查询 App Store 排名，无需登录。",
   },
   stats: {
     label: '覆盖范围',
@@ -62,7 +65,14 @@ export const home: Messages['home'] = {
       { title: '查看趋势', body: '每天检查排名。图表逐日完善，重大变动直接发到你的邮箱。' },
     ],
   },
+  explore: {
+    title: "探索市场",
+    charts: { title: "热门榜单", body: "按商店、国家和类别查看领先应用。", link: "打开榜单" },
+    ideas: { title: "应用创意", body: "查看每个细分市场的需求、竞争程度和竞品列表。", link: "浏览创意" },
+    opportunities: { title: "改进机会", body: "查看各类别用户最常抱怨的问题。", link: "查看主题" },
+  },
   mockup: {
+    appLine: "关键词追踪 · App Store",
     address: '你的 App · 关键词',
     avgRank: '平均排名',
     inTop10: '前 10 名',
@@ -135,6 +145,10 @@ export const home: Messages['home'] = {
     },
   },
   rising: {
+    homeTitle: "上升应用",
+    homeLead: "今日商店榜单中增长最快的应用。",
+    storeLabel: "商店",
+    noteBoth: "Google Play 安装量为商店估算值。App Store 不公布安装量，因此以每日评分数作为增长信号。",
     eyebrow: "Google Play 雷达",
     title: "Google Play 新晋与飙升应用",
     lead: "来自今日 Android 榜单的应用，按发布日期和估算增速排列。",

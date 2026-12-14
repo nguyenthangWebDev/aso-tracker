@@ -21,15 +21,20 @@ export function useSignedIn(): boolean {
 
 export function AuthNav({ labels }: { labels: { signIn: string; startFree: string; dashboard: string } }) {
   const signedIn = useSignedIn();
+  if (signedIn) {
+    return (
+      <Link href="/dashboard" className="btn-primary min-h-10 px-3 sm:px-4">
+        {labels.dashboard}
+      </Link>
+    );
+  }
   return (
     <>
-      {!signedIn && (
-        <Link href="/login" className="hidden px-2 text-muted hover:text-text min-[480px]:inline sm:px-3">
-          {labels.signIn}
-        </Link>
-      )}
-      <Link href={signedIn ? '/dashboard' : '/login'} className="btn-primary px-3 py-1.5 sm:px-4">
-        {signedIn ? labels.dashboard : labels.startFree}
+      <Link href="/login" className="btn-ghost hidden min-h-10 px-3 whitespace-nowrap min-[360px]:inline-flex">
+        {labels.signIn}
+      </Link>
+      <Link href="/login" className="btn-primary hidden min-h-10 px-4 whitespace-nowrap xl:inline-flex">
+        {labels.startFree}
       </Link>
     </>
   );

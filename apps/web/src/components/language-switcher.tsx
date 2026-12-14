@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, isLocalizedPath, lp, splitLocale, type Locale } from '@/i18n/config';
-import { IconGlobe } from './icons';
+import { IconChevronDown, IconGlobe } from './icons';
 
 function remember(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
@@ -19,11 +19,12 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
   return (
     <details className="relative">
       <summary
-        className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-muted hover:text-text [&::-webkit-details-marker]:hidden"
+        className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-border-strong px-2.5 text-sm font-semibold text-text hover:bg-surface-2 [&::-webkit-details-marker]:hidden"
         aria-label={`${label}: ${LOCALE_NAMES[current]}`}
       >
-        <IconGlobe />
-        <span className="hidden text-xs uppercase lg:inline">{current}</span>
+        <IconGlobe className="hidden text-muted sm:block" />
+        <span className="uppercase">{current}</span>
+        <IconChevronDown className="text-muted" />
       </summary>
       <ul className="absolute right-0 z-40 mt-2 min-w-40 rounded-lg border border-border bg-surface p-1 shadow-xl shadow-black/40" role="list">
         {LOCALES.map((l) => (

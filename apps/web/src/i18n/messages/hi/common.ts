@@ -19,6 +19,8 @@ export const common: Messages['common'] = {
     dashboard: 'डैशबोर्ड',
     language: 'भाषा',
     primary: 'मुख्य',
+    menu: 'मेनू',
+    close: 'बंद करें',
   },
   footer: {
     help: 'मदद',

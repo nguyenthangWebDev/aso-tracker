@@ -19,6 +19,8 @@ export const common: Messages['common'] = {
     dashboard: 'Bảng điều khiển',
     language: 'Ngôn ngữ',
     primary: 'Chính',
+    menu: 'Menu',
+    close: 'Đóng',
   },
   footer: {
     help: 'Hướng dẫn',

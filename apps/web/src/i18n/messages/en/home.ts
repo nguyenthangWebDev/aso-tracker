@@ -24,6 +24,9 @@ export const home = {
     cta: "Track your app's keywords — free",
     browseCharts: 'Browse top charts',
     note: 'No card · No SDK · No store credentials',
+    ctaCheck: "Check your rank",
+    ctaRising: "See rising apps",
+    noteCheck: "Free App Store rank lookup, no sign-in needed.",
   },
   stats: {
     label: 'Coverage',
@@ -61,7 +64,14 @@ export const home = {
       { title: 'Watch the trend', body: 'Ranks are checked every day. Charts fill in, and big moves land in your inbox.' },
     ],
   },
+  explore: {
+    title: "Explore the market",
+    charts: { title: "Top charts", body: "See the leading apps by store, country and category.", link: "Open the charts" },
+    ideas: { title: "App ideas", body: "Read demand, competition and the competitor list for each niche.", link: "Browse ideas" },
+    opportunities: { title: "Improvement opportunities", body: "See what users complain about in each category.", link: "See the topics" },
+  },
   mockup: {
+    appLine: "Keyword tracking · App Store",
     address: 'your app · keywords',
     avgRank: 'Average rank',
     inTop10: 'In top 10',
@@ -134,6 +144,10 @@ export const home = {
     },
   },
   rising: {
+    homeTitle: "Rising apps",
+    homeLead: "Apps with the strongest growth in today's store charts.",
+    storeLabel: "Store",
+    noteBoth: "Google Play installs are store estimates. The App Store has no install counts, so ratings per day are the growth signal.",
     eyebrow: "Google Play radar",
     title: "New and rising on Google Play",
     lead: "Apps from today's Android charts by release date and estimated growth.",

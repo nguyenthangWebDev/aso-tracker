@@ -25,6 +25,9 @@ export const home: Messages['home'] = {
     cta: 'アプリのキーワードを追跡 — 無料',
     browseCharts: 'ランキングを見る',
     note: 'カード不要 · SDK 不要 · ストアの認証情報不要',
+    ctaCheck: "順位をチェック",
+    ctaRising: "急上昇アプリを見る",
+    noteCheck: "App Store の順位を無料で検索。ログイン不要です。",
   },
   stats: {
     label: '対応範囲',
@@ -62,7 +65,14 @@ export const home: Messages['home'] = {
       { title: '推移をチェック', body: '順位は毎日チェックされます。グラフが埋まっていき、大きな変動はメールで届きます。' },
     ],
   },
+  explore: {
+    title: "市場を探す",
+    charts: { title: "トップチャート", body: "ストア・国・カテゴリ別に上位アプリを確認。", link: "チャートを開く" },
+    ideas: { title: "アプリのアイデア", body: "ニッチごとの需要、競争度、競合リストを確認。", link: "アイデアを見る" },
+    opportunities: { title: "改善のチャンス", body: "カテゴリごとにユーザーの不満を確認。", link: "トピックを見る" },
+  },
   mockup: {
+    appLine: "キーワード追跡 · App Store",
     address: 'あなたのアプリ · キーワード',
     avgRank: '平均順位',
     inTop10: 'トップ10入り',
@@ -135,6 +145,10 @@ export const home: Messages['home'] = {
     },
   },
   rising: {
+    homeTitle: "急上昇アプリ",
+    homeLead: "今日のストアランキングで最も伸びているアプリ。",
+    storeLabel: "ストア",
+    noteBoth: "Google Play のインストール数はストアの推定値です。App Store はインストール数を公開していないため、1日あたりの評価数を成長の指標にしています。",
     eyebrow: "Google Play レーダー",
     title: "Google Play の新着・急上昇アプリ",
     lead: "本日の Android ランキングに入ったアプリを、公開日と推定成長率で表示します。",

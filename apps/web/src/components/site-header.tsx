@@ -3,48 +3,51 @@ import { lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { AuthNav } from './auth-nav';
 import { LanguageSwitcher } from './language-switcher';
+import { MobileMenu } from './mobile-menu';
 import { Wordmark } from './wordmark';
 
-/** Public header: sticky, frosted, same on every public page. */
-export function SiteHeader({ active, lang = 'en' }: { active?: 'ideas' | 'home' | 'charts' | 'pricing' | 'rankChecker' | 'rising'; lang?: Locale }) {
+type Active = 'ideas' | 'home' | 'charts' | 'pricing' | 'rankChecker' | 'rising';
+
+/**
+ * Public header: sticky, frosted, same on every public page.
+ * Desktop (xl+): logo · 5 links · language · Sign in · Start free.
+ * Smaller: logo · language · Sign in · Menu (links + Start free inside).
+ */
+export function SiteHeader({ active, lang = 'en' }: { active?: Active; lang?: Locale }) {
   const t = getMessages(lang).common.nav;
-  const link = (href: string, label: string, isActive = false) => (
-    <Link
-      href={lp(lang, href)}
-      aria-current={isActive ? 'page' : undefined}
-      className={`hidden md:inline ${isActive ? 'text-text' : 'text-muted hover:text-text'}`}
-    >
-      {label}
-    </Link>
-  );
+  const links: { key: Active; href: string; label: string }[] = [
+    { key: 'rising', href: lp(lang, '/rising-apps'), label: t.rising },
+    { key: 'ideas', href: lp(lang, '/ideas'), label: t.ideas },
+    { key: 'charts', href: lp(lang, '/top-charts'), label: t.topCharts },
+    { key: 'rankChecker', href: lp(lang, '/keyword-rank-checker'), label: t.rankChecker },
+    { key: 'pricing', href: lp(lang, '/pricing'), label: t.pricing },
+  ];
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/75 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-6 py-3">
-        <Link href={lp(lang, '/')} className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
-          <Wordmark logoClassName="h-7 w-7" />
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/85 backdrop-blur-md">
+      <div className="relative mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href={lp(lang, '/')} className="flex shrink-0 items-center gap-2 text-lg whitespace-nowrap">
+          <Wordmark logoClassName="h-8 w-8" showTracker={false} />
         </Link>
-        <nav aria-label={t.primary} className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-4">
-          <Link
-            href={lp(lang, '/rising-apps')}
-            aria-current={active === 'rising' ? 'page' : undefined}
-            className={`hidden items-center gap-1.5 md:inline-flex ${active === 'rising' ? 'text-text' : 'text-muted hover:text-text'}`}
-          >
-            {t.rising}
-            <span className="rounded bg-primary/25 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent-text uppercase">{t.badgeNew}</span>
-          </Link>
-          {link('/ideas', t.ideas, active === 'ideas')}
-          {link('/top-charts', t.topCharts, active === 'charts')}
-          {link('/keyword-rank-checker', t.rankChecker, active === 'rankChecker')}
-          {link('/pricing', t.pricing, active === 'pricing')}
-          <Link href={lp(lang, '/rising-apps')} className={`hidden px-2 min-[360px]:inline md:hidden ${active === 'rising' ? 'text-text' : 'text-accent-text'}`}>
-            {t.risingShort}
-          </Link>
-          <Link href={lp(lang, '/ideas')} className={`hidden px-2 min-[440px]:inline md:hidden ${active === 'ideas' ? 'text-text' : 'text-muted'}`}>
-            {t.ideasShort}
-          </Link>
+        <nav aria-label={t.primary} className="hidden items-center gap-6 text-sm font-semibold whitespace-nowrap xl:flex">
+          {links.map((l) => (
+            <Link
+              key={l.key}
+              href={l.href}
+              aria-current={active === l.key ? 'page' : undefined}
+              className={`py-2 ${active === l.key ? 'text-accent-text' : 'text-muted hover:text-text'}`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
           <LanguageSwitcher current={lang} label={t.language} />
           <AuthNav labels={{ signIn: t.signIn, startFree: t.startFree, dashboard: t.dashboard }} />
-        </nav>
+          <MobileMenu
+            links={links.map((l) => ({ href: l.href, label: l.label, current: active === l.key }))}
+            labels={{ menu: t.menu, close: t.close, startFree: t.startFree, dashboard: t.dashboard, primary: t.primary }}
+          />
+        </div>
       </div>
     </header>
   );

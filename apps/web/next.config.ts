@@ -1,3 +1,4 @@
+import { release } from 'node:os';
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
@@ -27,4 +28,8 @@ export default nextConfig;
 
 // Lets `next dev` read Cloudflare bindings / .dev.vars like production. Not during
 // `next build`: parallel build workers would race on the local KV/SQLite state.
-if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev();
+// The Workers runtime (workerd) needs macOS 13.5+ (Darwin 22.6). On older Macs, or with SKIP_CF_DEV=1, skip it:
+// the app code never reads Cloudflare bindings in `next dev`, so the pages still work (only `npm run preview` needs workerd).
+const [darwinMajor = 0, darwinMinor = 0] = release().split('.').map(Number);
+const workerdUnsupported = process.platform === 'darwin' && (darwinMajor < 22 || (darwinMajor === 22 && darwinMinor < 6));
+if (process.env.NODE_ENV === 'development' && !workerdUnsupported && process.env.SKIP_CF_DEV !== '1') initOpenNextCloudflareForDev();

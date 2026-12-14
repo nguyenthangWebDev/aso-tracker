@@ -13,7 +13,7 @@ export const ideas: Messages['ideas'] = {
     /** 详情页。{name} = 关键词标题，{keyword} = 商店搜索词，{store} = 商店名称。 */
     ideaTitle: '{name} App 创意：需求与竞品（{store}）',
     ideaDescription:
-      '{keyword} App 值得做吗？基于 {store} 实时数据，分析需求、前 5 名竞品、评分和新入局者，按 0–100 打分，每周更新。',
+      '{keyword} App 值得做吗？基于 {store} 实时数据，分析需求、前 10 名竞品、评分和新入局者，按 0–100 打分，每周更新。',
     ideaFallbackTitle: 'App 创意',
   },
   index: {

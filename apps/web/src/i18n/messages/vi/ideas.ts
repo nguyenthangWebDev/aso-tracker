@@ -13,7 +13,7 @@ export const ideas: Messages['ideas'] = {
     /** Detail page. {name} = keyword title, {keyword} = store search term, {store} = store name. */
     ideaTitle: 'Ý tưởng app {name}: nhu cầu & đối thủ ({store})',
     ideaDescription:
-      'Có nên làm app {keyword}? Dữ liệu {store} thực tế về nhu cầu, top 5 đối thủ, đánh giá và app mới, chấm điểm 0–100 và cập nhật hằng tuần.',
+      'Có nên làm app {keyword}? Dữ liệu {store} thực tế về nhu cầu, top 10 đối thủ, đánh giá và app mới, chấm điểm 0–100 và cập nhật hằng tuần.',
     ideaFallbackTitle: 'Ý tưởng app',
   },
   index: {

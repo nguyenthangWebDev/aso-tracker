@@ -13,7 +13,7 @@ export const ideas: Messages['ideas'] = {
     /** 詳細ページ。{name} = キーワードのタイトル, {keyword} = ストアの検索語, {store} = ストア名。 */
     ideaTitle: '{name}アプリのアイデア：需要と競合（{store}）',
     ideaDescription:
-      '{keyword}アプリは作る価値がある？ {store}の最新データで需要、上位5件の競合アプリ、評価、新規参入を分析し、0〜100でスコア化。毎週更新。',
+      '{keyword}アプリは作る価値がある？ {store}の最新データで需要、上位10件の競合アプリ、評価、新規参入を分析し、0〜100でスコア化。毎週更新。',
     ideaFallbackTitle: 'アプリのアイデア',
   },
   index: {

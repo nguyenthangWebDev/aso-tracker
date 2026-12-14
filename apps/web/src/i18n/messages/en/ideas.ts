@@ -13,7 +13,7 @@ export const ideas = {
     /** Detail page. {name} = keyword title, {keyword} = store search term, {store} = store name. */
     ideaTitle: '{name} app idea: demand & competitors ({store})',
     ideaDescription:
-      'Is a {keyword} app worth building? Live {store} data on demand, the top 5 competitors, ratings and newcomers, scored 0–100 and updated weekly.',
+      'Is a {keyword} app worth building? Live {store} data on demand, the top 10 competitors, ratings and newcomers, scored 0–100 and updated weekly.',
     ideaFallbackTitle: 'App idea',
   },
   index: {

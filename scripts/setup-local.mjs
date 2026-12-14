@@ -2,11 +2,12 @@
 // tells you which values are still missing. Safe to re-run — never overwrites an existing file.
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 
-const major = Number(process.versions.node.split('.')[0]);
-if (major < 22) {
-  console.error(`Node.js 22+ is required (you have ${process.versions.node}).`);
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 20 || (major === 20 && minor < 19)) {
+  console.error(`Node.js 20.19+ is required (you have ${process.versions.node}); Node 22 is recommended.`);
   process.exit(1);
 }
+if (major < 22) console.warn(`Node ${process.versions.node}: \`npm run dev\` and the worker jobs work, but tests (vitest) and \`npm run preview\` (wrangler) need Node 22.\n`);
 
 const files = [
   { example: 'apps/web/.env.example', target: 'apps/web/.env.local', required: ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SITE_URL'] },

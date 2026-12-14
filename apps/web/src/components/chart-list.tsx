@@ -59,6 +59,8 @@ export function ChartList({
             </div>
             <Link
               href={`/dashboard?add=${encodeURIComponent(link)}`}
+              rel="nofollow"
+              prefetch={false}
               className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-accent-text hover:bg-primary/15"
               title={fmt(t.trackTitle, { name: app.name })}
             >

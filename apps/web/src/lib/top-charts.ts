@@ -12,6 +12,7 @@ import {
 } from '@aso/shared';
 import { lp, type Locale } from '@/i18n/config';
 import { createPublicClient } from './supabase/public';
+import { MIN_INDEXED_CHART_ITEMS } from './seo-index';
 
 export interface ChartSelection {
   platform: PlatformValue;
@@ -119,7 +120,9 @@ export async function getCountryCharts(platform: PlatformValue, country: string)
 }
 
 /** Every (platform, country, category, chart) stored on the latest day — for the sitemap. */
-export async function getAvailableCharts(): Promise<Array<{ platform: PlatformValue; country: string; category: string; chart: ChartType; checked_on: string }>> {
+export async function getAvailableCharts(): Promise<
+  Array<{ platform: PlatformValue; country: string; category: string; chart: ChartType; checked_on: string; items: number }>
+> {
   try {
     const db = createPublicClient();
     const { data: latest } = await db.from('top_charts').select('checked_on').order('checked_on', { ascending: false }).limit(1);
@@ -127,11 +130,13 @@ export async function getAvailableCharts(): Promise<Array<{ platform: PlatformVa
     if (!day) return [];
     const { data } = await db
       .from('top_charts')
-      .select('platform, country, category, chart, checked_on')
+      .select('platform, country, category, chart, checked_on, i9:items->9')
       .eq('checked_on', day)
       .order('id')
       .limit(1000);
-    return data ?? [];
+    type Row = { platform: PlatformValue; country: string; category: string; chart: ChartType; checked_on: string; i9: unknown };
+    // Only "has at least 10 apps" matters (seo-index MIN_INDEXED_CHART_ITEMS), so the 10th entry is enough.
+    return ((data ?? []) as unknown as Row[]).map(({ i9, ...r }) => ({ ...r, items: i9 ? MIN_INDEXED_CHART_ITEMS : 0 }));
   } catch {
     return [];
   }

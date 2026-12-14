@@ -23,7 +23,8 @@ import { Delta } from '@/components/icons';
 import { getChart } from '@/lib/top-charts';
 import { chartInsights, type ChartInsights } from '@/lib/chart-insights';
 import { siteUrl } from '@/lib/site';
-import { INTL_LOCALE, fmt, languageAlternates, localDate, lp, type Locale } from '@/i18n/config';
+import { NOINDEX_FOLLOW, chartIndexable, indexedAlternates } from '@/lib/seo-index';
+import { INTL_LOCALE, fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages, type Messages } from '@/i18n/messages';
 import { categoryLabel, countryLabel } from './charts-i18n';
 
@@ -83,7 +84,8 @@ export async function chartPageMetadata(lang: Locale, p: ChartPageParams): Promi
   // Charts the store doesn't publish (e.g. some Google Play Top Paid) stay out of the index.
   const data = await getChart({ platform: sel.platform, country: sel.country, category: sel.category, chart: sel.chart, all: true });
   return {
-    ...(data.items.length === 0 ? { robots: { index: false, follow: true } } : {}),
+    // Thin, rare or duplicate-language charts stay out of the index (see lib/seo-index.ts).
+    ...(chartIndexable(lang, sel.country, sel.category.id, sel.chart, data.items.length) ? {} : { robots: NOINDEX_FOLLOW }),
     title,
     description: fmt(t.metaDescription, {
       chart: lower(m.common.charts[sel.chart]),
@@ -91,7 +93,10 @@ export async function chartPageMetadata(lang: Locale, p: ChartPageParams): Promi
       store: m.common.stores[sel.platform],
       country: countryLabel(lang, sel.country),
     }),
-    alternates: { canonical: lp(lang, path), languages: languageAlternates(path) },
+    alternates: {
+      canonical: lp(lang, path),
+      languages: indexedAlternates(path, (l) => chartIndexable(l, sel.country, sel.category.id, sel.chart, data.items.length)),
+    },
     ...socialMetadata(lang, lp(lang, path), title),
   };
 }

@@ -185,6 +185,8 @@ export function RankChecker({
                         <td className="px-3 py-2.5 text-right">
                           <Link
                             href={`/dashboard?add=${encodeURIComponent(storeUrl('ios', it.id, result.country))}`}
+                            rel="nofollow"
+                            prefetch={false}
                             className="btn-ghost min-h-9 px-2.5 py-1.5 text-xs"
                             aria-label={fmt(t.result.trackLabel, { name: it.name })}
                           >

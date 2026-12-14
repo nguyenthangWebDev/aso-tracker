@@ -637,3 +637,11 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 ### 12q. Đẩy mạnh Rising apps (14/12/2026)
 - Trang chủ (`views/landing.tsx`): `<RisingTeaser first />` là section ĐẦU TIÊN trong `<main>`, trên hero (hero giảm padding-top). Card có `min-w-0` (tránh tràn trên mobile); danh sách "mới" 6 app, "tăng nhanh" 5 app.
 - Điều hướng: `site-header.tsx` có link "Rising apps" + badge NEW (`nav.rising`, `nav.badgeNew`; mobile dùng `nav.risingShort`), prop `active='rising'` do 3 view rising truyền; sidebar `app-shell.tsx` có link "Rising apps" (`app.shell.rising`).
+
+### 12r. Giới hạn index trang tự sinh (14/12/2026)
+- Search Console: ~2.000 URL "Discovered – not indexed" và ~400 URL "Crawled – not indexed", chủ yếu là các tổ hợp top-charts và ideas dịch sang 5 ngôn ngữ (nội dung trùng). Quy tắc nằm ở `apps/web/src/lib/seo-index.ts`:
+  - Chart pages: bản en index mọi quốc gia. Bản vi/ja/hi chỉ index quốc gia tương ứng (vn/jp/in); zh không index chart nào.
+  - Index mọi bảng của "All apps" và Top Free / Top Grossing của từng danh mục. Không index Top Paid theo danh mục và bảng có dưới 10 app.
+  - Trang idea chi tiết chỉ index bản en.
+  - Trang không index dùng `noindex, follow`, bị loại khỏi sitemap, và hreflang chỉ liệt kê các bản được index (`indexedAlternates`).
+- Link "Track/Add to dashboard" (`/dashboard?add=…`) có `rel="nofollow"` và `prefetch={false}`.

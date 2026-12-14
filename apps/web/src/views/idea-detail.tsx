@@ -25,6 +25,7 @@ import { siteUrl } from '@/lib/site';
 import { HTML_LANG, INTL_LOCALE, fmt, localDate, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageMetadata } from './page-metadata';
+import { NOINDEX_FOLLOW, ideaIndexable, indexedAlternates } from '@/lib/seo-index';
 
 export type IdeaParams = { store: string; slug: string };
 
@@ -71,7 +72,13 @@ export function ideaMetadata(lang: Locale, params: IdeaParams): Metadata {
   const store = t.common.stores[r.platform];
   const title = fmt(t.ideas.meta.ideaTitle, { name: keywordTitle(r.seed.keyword), store });
   const description = fmt(t.ideas.meta.ideaDescription, { keyword: r.seed.keyword, store });
-  return pageMetadata(lang, ideaPath(r.platform, r.seed.keyword), title, description);
+  const path = ideaPath(r.platform, r.seed.keyword);
+  const meta = pageMetadata(lang, path, title, description);
+  return {
+    ...meta,
+    ...(ideaIndexable(lang) ? {} : { robots: NOINDEX_FOLLOW }),
+    alternates: { ...meta.alternates, languages: indexedAlternates(path, ideaIndexable) },
+  };
 }
 
 export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaParams }) {

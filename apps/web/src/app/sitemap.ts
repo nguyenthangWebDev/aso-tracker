@@ -3,7 +3,8 @@ import { CHART_COUNTRIES, chartPath, ideaPath, type PlatformValue } from '@aso/s
 import { siteUrl } from '@/lib/site';
 import { getAvailableCharts } from '@/lib/top-charts';
 import { createPublicClient } from '@/lib/supabase/public';
-import { LOCALES, languageAlternates, lp } from '@/i18n/config';
+import { LOCALES, languageAlternates, lp, type Locale } from '@/i18n/config';
+import { chartCountryIndexable, chartIndexable, ideaIndexable, indexedAlternates } from '@/lib/seo-index';
 import { GUIDES } from '@/content/guides';
 import { COMPETITORS } from '@/content/compare';
 
@@ -29,6 +30,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const languages = abs(languageAlternates(path));
     for (const l of LOCALES) entries.push({ url: `${base}${lp(l, path)}`, ...e, alternates: { languages } });
   };
+  /** Like localized(), but only the languages where the page is indexable. */
+  const only = (path: string, indexable: (l: Locale) => boolean, e: Omit<MetadataRoute.Sitemap[number], 'url'>) => {
+    const languages = abs(indexedAlternates(path, indexable));
+    for (const l of LOCALES) if (indexable(l)) entries.push({ url: `${base}${lp(l, path)}`, ...e, alternates: { languages } });
+  };
 
   localized('/', { lastModified: now, changeFrequency: 'daily', priority: 1 });
   localized('/top-charts', { lastModified: now, changeFrequency: 'daily', priority: 0.9 });
@@ -49,15 +55,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },
   );
+  // Programmatic pages: only the subset we want indexed (lib/seo-index.ts), so Google spends its crawl budget on them.
   for (const platform of ['ios', 'android'] as const)
-    for (const c of CHART_COUNTRIES) localized(chartPath(platform, c), { lastModified: now, changeFrequency: 'daily', priority: 0.7 });
+    for (const c of CHART_COUNTRIES)
+      only(chartPath(platform, c), (l) => chartCountryIndexable(l, c), { lastModified: now, changeFrequency: 'daily', priority: 0.7 });
   for (const c of charts)
-    localized(chartPath(c.platform, c.country, c.category, c.chart), {
+    only(chartPath(c.platform, c.country, c.category, c.chart), (l) => chartIndexable(l, c.country, c.category, c.chart, c.items), {
       lastModified: new Date(`${c.checked_on}T02:30:00Z`),
       changeFrequency: 'daily',
-      priority: 0.6,
+      priority: c.category === 'all' ? 0.7 : 0.6,
     });
   for (const i of ideas)
-    localized(ideaPath(i.platform, i.keyword), { lastModified: new Date(`${i.checked_on}T04:00:00Z`), changeFrequency: 'weekly', priority: 0.7 });
+    only(ideaPath(i.platform, i.keyword), ideaIndexable, { lastModified: new Date(`${i.checked_on}T04:00:00Z`), changeFrequency: 'weekly', priority: 0.7 });
   return entries;
 }

@@ -9,7 +9,8 @@ import { SignupCta } from '@/components/signup-cta';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { AppIcon } from '@/components/app-icon';
 import { getCountryCharts } from '@/lib/top-charts';
-import { fmt, languageAlternates, lp, type Locale } from '@/i18n/config';
+import { NOINDEX_FOLLOW, chartCountryIndexable, indexedAlternates } from '@/lib/seo-index';
+import { fmt, lp, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { categoryLabel, countryLabel } from './charts-i18n';
 
@@ -33,7 +34,8 @@ export function countryChartsMetadata(lang: Locale, p: CountryChartsParams): Met
   return {
     title,
     description: fmt(m.charts.country.metaDescription, vars),
-    alternates: { canonical: lp(lang, path), languages: languageAlternates(path) },
+    ...(chartCountryIndexable(lang, country) ? {} : { robots: NOINDEX_FOLLOW }),
+    alternates: { canonical: lp(lang, path), languages: indexedAlternates(path, (l) => chartCountryIndexable(l, country)) },
     ...socialMetadata(lang, lp(lang, path), title),
   };
 }

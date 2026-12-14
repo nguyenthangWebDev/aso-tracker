@@ -2,16 +2,11 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
-  skipToContent: '跳到正文',
   nav: {
     rankChecker: '排名查询',
     pricing: '价格',
-    features: '功能',
     rising: "飙升应用",
-    risingShort: "飙升",
-    badgeNew: "新",
     ideas: 'App 创意',
-    ideasShort: '创意',
     topCharts: '排行榜',
     faq: '常见问题',
     signIn: '登录',
@@ -31,7 +26,6 @@ export const common: Messages['common'] = {
     label: '页脚',
     ideas: 'App 创意',
     topCharts: '排行榜',
-    freeBeta: '免费公测',
     popularCharts: '免费榜',
     pricing: '价格',
     privacy: '隐私政策',
@@ -77,10 +71,5 @@ export const common: Messages['common'] = {
     roomToImprove: '仍有改进空间：平均评分 {r}★',
     wellRated: '竞品评分较高（{r}★）',
     stale: '{k}/{n} 款头部 App 已超过一年未更新',
-  },
-  notFound: {
-    title: '页面不存在',
-    body: '该页面不存在，或你没有访问权限。',
-    home: '返回首页',
   },
 };

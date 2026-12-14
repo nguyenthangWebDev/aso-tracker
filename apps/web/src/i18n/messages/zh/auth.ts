@@ -16,7 +16,6 @@ export const auth: Messages['auth'] = {
   resetSent: '如果 {email} 已注册，我们已发送设置新密码的链接。',
   backToSignIn: '返回登录',
   account: {
-    nav: '密码',
     metaTitle: '密码',
     title: '密码',
     intro: '设置密码后，下次可直接用邮箱和密码登录，无需等待邮件链接。',

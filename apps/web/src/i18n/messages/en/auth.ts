@@ -15,7 +15,6 @@ export const auth = {
   resetSent: "If an account exists for {email}, we've sent a link to set a new password.",
   backToSignIn: 'Back to sign in',
   account: {
-    nav: 'Password',
     metaTitle: 'Password',
     title: 'Password',
     intro: 'Set a password so you can sign in with your email and password next time — no email link needed.',

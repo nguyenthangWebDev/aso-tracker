@@ -2,16 +2,11 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
-  skipToContent: 'メインコンテンツへスキップ',
   nav: {
     rankChecker: '順位チェック',
     pricing: '料金',
-    features: '機能',
     rising: "急上昇アプリ",
-    risingShort: "急上昇",
-    badgeNew: "新",
     ideas: 'アプリのアイデア',
-    ideasShort: 'アイデア',
     topCharts: 'ランキング',
     faq: 'よくある質問',
     signIn: 'ログイン',
@@ -31,7 +26,6 @@ export const common: Messages['common'] = {
     label: 'フッター',
     ideas: 'アプリのアイデア',
     topCharts: 'ランキング',
-    freeBeta: '無料ベータ',
     popularCharts: '無料ランキング',
     pricing: '料金',
     privacy: 'プライバシー',
@@ -77,10 +71,5 @@ export const common: Messages['common'] = {
     roomToImprove: '改善の余地あり：平均評価 {r}★',
     wellRated: '競合アプリの評価は高め（{r}★）',
     stale: '上位{n}アプリ中{k}件が1年以上更新されていません',
-  },
-  notFound: {
-    title: 'ページが見つかりません',
-    body: 'このページは存在しないか、アクセス権がありません。',
-    home: 'ホームページへ戻る',
   },
 };

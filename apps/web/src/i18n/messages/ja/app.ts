@@ -107,7 +107,6 @@ export const app: Messages['app'] = {
     welcome: 'おかえりなさい',
     welcomeName: 'おかえりなさい、{name}さん',
     title: '概要',
-    refreshNote: '順位は毎日 01:00 UTC 頃に更新されます',
     keyNumbers: '主要な数値',
     trackedKeywords: '追跡中のキーワード',
     appsHint: { one: 'アプリ{n}件', other: 'アプリ{n}件' },

@@ -104,7 +104,6 @@ export const app: Messages['app'] = {
     welcome: '欢迎回来',
     welcomeName: '欢迎回来，{name}',
     title: '概览',
-    refreshNote: '排名每天约 UTC 01:00 更新',
     keyNumbers: '关键数据',
     trackedKeywords: '追踪的关键词',
     appsHint: { one: '{n} 个 App', other: '{n} 个 App' },

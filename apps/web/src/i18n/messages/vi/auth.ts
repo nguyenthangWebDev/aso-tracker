@@ -16,7 +16,6 @@ export const auth: Messages['auth'] = {
   resetSent: 'Nếu {email} có tài khoản, chúng tôi đã gửi link để đặt mật khẩu mới.',
   backToSignIn: 'Quay lại đăng nhập',
   account: {
-    nav: 'Mật khẩu',
     metaTitle: 'Mật khẩu',
     title: 'Mật khẩu',
     intro: 'Đặt mật khẩu để lần sau đăng nhập bằng email và mật khẩu — không cần chờ link qua email.',

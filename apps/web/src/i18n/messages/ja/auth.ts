@@ -16,7 +16,6 @@ export const auth: Messages['auth'] = {
   resetSent: '{email} のアカウントが存在する場合、新しいパスワードを設定するリンクを送信しました。',
   backToSignIn: 'ログインに戻る',
   account: {
-    nav: 'パスワード',
     metaTitle: 'パスワード',
     title: 'パスワード',
     intro: 'パスワードを設定すると、次回からメールリンクを待たずにメールアドレスとパスワードでログインできます。',

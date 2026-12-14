@@ -2,16 +2,11 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
-  skipToContent: 'सीधे कंटेंट पर जाएँ',
   nav: {
     rankChecker: 'रैंक चेकर',
     pricing: 'प्राइसिंग',
-    features: 'फ़ीचर्स',
     rising: "बढ़ते ऐप",
-    risingShort: "बढ़ते",
-    badgeNew: "नया",
     ideas: 'ऐप आइडियाज़',
-    ideasShort: 'आइडियाज़',
     topCharts: 'टॉप चार्ट्स',
     faq: 'सवाल-जवाब',
     signIn: 'साइन इन',
@@ -31,7 +26,6 @@ export const common: Messages['common'] = {
     label: 'फ़ुटर',
     ideas: 'ऐप आइडियाज़',
     topCharts: 'टॉप चार्ट्स',
-    freeBeta: 'मुफ़्त बीटा',
     popularCharts: 'टॉप फ़्री चार्ट',
     pricing: 'कीमत',
     privacy: 'प्राइवेसी',
@@ -77,10 +71,5 @@ export const common: Messages['common'] = {
     roomToImprove: 'बेहतर करने की गुंजाइश: औसत रेटिंग {r}★',
     wellRated: 'कॉम्पिटिटर्स की रेटिंग अच्छी है ({r}★)',
     stale: '{n} में से {k} टॉप ऐप्स एक साल से अपडेट नहीं हुए',
-  },
-  notFound: {
-    title: 'पेज नहीं मिला',
-    body: 'यह पेज मौजूद नहीं है, या आपके पास इसका एक्सेस नहीं है।',
-    home: 'होमपेज पर जाएँ',
   },
 };

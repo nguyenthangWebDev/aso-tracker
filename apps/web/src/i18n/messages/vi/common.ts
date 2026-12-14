@@ -2,16 +2,11 @@
 import type { Messages } from '../types';
 
 export const common: Messages['common'] = {
-  skipToContent: 'Chuyển đến nội dung',
   nav: {
     rankChecker: 'Kiểm tra thứ hạng',
     pricing: 'Bảng giá',
-    features: 'Tính năng',
     rising: "App đang lên",
-    risingShort: "Đang lên",
-    badgeNew: "Mới",
     ideas: 'Ý tưởng app',
-    ideasShort: 'Ý tưởng',
     topCharts: 'Bảng xếp hạng',
     faq: 'Hỏi đáp',
     signIn: 'Đăng nhập',
@@ -31,7 +26,6 @@ export const common: Messages['common'] = {
     label: 'Chân trang',
     ideas: 'Ý tưởng app',
     topCharts: 'Bảng xếp hạng',
-    freeBeta: 'Beta miễn phí',
     popularCharts: 'Bảng xếp hạng Top Free',
     pricing: 'Bảng giá',
     privacy: 'Quyền riêng tư',
@@ -77,10 +71,5 @@ export const common: Messages['common'] = {
     roomToImprove: 'Còn chỗ để làm tốt hơn: điểm trung bình {r}★',
     wellRated: 'Đối thủ được đánh giá tốt ({r}★)',
     stale: '{k}/{n} app top không được cập nhật trong một năm',
-  },
-  notFound: {
-    title: 'Không tìm thấy trang',
-    body: 'Trang này không tồn tại hoặc bạn không có quyền truy cập.',
-    home: 'Về trang chủ',
   },
 };

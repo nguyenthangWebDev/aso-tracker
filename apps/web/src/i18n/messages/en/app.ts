@@ -102,7 +102,6 @@ export const app = {
     welcome: 'Welcome back',
     welcomeName: 'Welcome back, {name}',
     title: 'Overview',
-    refreshNote: 'Ranks refresh daily around 01:00 UTC',
     keyNumbers: 'Key numbers',
     trackedKeywords: 'Tracked keywords',
     appsHint: { one: '{n} app', other: '{n} apps' },

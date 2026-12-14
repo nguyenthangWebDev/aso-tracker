@@ -640,7 +640,7 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Trang chủ (`views/landing.tsx`): hero 2 cột (H1, nút chính → Rank Checker, nút phụ → Rising apps; bên phải bảng từ khóa mẫu ghi "sample data")
   → khối App đang lên (`components/rising-teaser.tsx`: 3 app tăng nhanh nhất mỗi store sau tab `components/store-tabs.tsx`; cả 2 tab đều render sẵn ở server; store thiếu dữ liệu tăng trưởng dùng app phát hành 7 ngày; trống cả hai → ẩn)
   → 3 thẻ Khám phá thị trường (Top Charts, Ý tưởng, Cơ hội cải thiện) → Cách hoạt động → Top charts → thẻ beta → FAQ. Đã bỏ dải số liệu và lưới Bento.
-- Chuỗi mới: `home.hero.ctaCheck/ctaRising/noteCheck`, `home.mockup.appLine`, `home.rising.homeTitle/homeLead/storeLabel/noteBoth`, `home.explore`, `common.nav.menu/close`. Các khóa cũ `home.stats`, phần lớn `home.features`, `home.rising.eyebrow/title/...` không còn dùng.
+- Chuỗi mới: `home.hero.ctaCheck/ctaRising/noteCheck`, `home.mockup.appLine`, `home.rising.homeTitle/homeLead/storeLabel/noteBoth`, `home.explore`, `common.nav.menu/close`. Đã xóa các khóa không còn dùng (14/12/2026). Kiểm tra lại: script quét khóa trong `en` rồi tìm trong code — chú ý khóa dùng động (`chartCategories`, `ideaCategories`, `pitches`, `topics`, `ideaLabels`, `analysis.tips`, mã lỗi, `.one/.other`).
 - Bản thiết kế gốc: handoff "AppRank UI/UX" (ChatGPT). Thứ tự làm tiếp: Rank Checker, Top Charts/Rising, Dashboard/app, Giá + trang phụ.
 
 ### 12t. Redesign các trang công khai (14/12/2026)

@@ -107,7 +107,6 @@ export const app: Messages['app'] = {
     welcome: 'Chào mừng bạn trở lại',
     welcomeName: 'Chào mừng trở lại, {name}',
     title: 'Tổng quan',
-    refreshNote: 'Thứ hạng cập nhật mỗi ngày vào khoảng 01:00 UTC',
     keyNumbers: 'Chỉ số chính',
     trackedKeywords: 'Từ khóa theo dõi',
     appsHint: { one: '{n} app', other: '{n} app' },

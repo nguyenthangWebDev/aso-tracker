@@ -107,7 +107,6 @@ export const app: Messages['app'] = {
     welcome: 'फिर से स्वागत है',
     welcomeName: 'फिर से स्वागत है, {name}',
     title: 'ओवरव्यू',
-    refreshNote: 'रैंक रोज़ लगभग 01:00 UTC पर रिफ़्रेश होती है',
     keyNumbers: 'मुख्य आँकड़े',
     trackedKeywords: 'ट्रैक किए गए कीवर्ड्स',
     appsHint: { one: '{n} ऐप', other: '{n} ऐप्स' },

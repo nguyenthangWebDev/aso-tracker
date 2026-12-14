@@ -645,3 +645,10 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   - Trang idea chi tiết chỉ index bản en.
   - Trang không index dùng `noindex, follow`, bị loại khỏi sitemap, và hreflang chỉ liệt kê các bản được index (`indexedAlternates`).
 - Link "Track/Add to dashboard" (`/dashboard?add=…`) có `rel="nofollow"` và `prefetch={false}`.
+
+### 12s. Phân tích thị trường trên trang /ideas/ (14/12/2026)
+- `packages/shared/src/idea-analysis.ts` có hàm thuần `analyzeIdea(top_apps, keyword, now)`. Hàm tính:
+  - Tổng và trung vị số đánh giá, app dẫn đầu cùng % đánh giá nó chiếm, mức tập trung (dominated ≥50%, moderate ≥25%, fragmented).
+  - Năm ra mắt trung vị và cũ nhất; số app mới (≤18 tháng), số app cập nhật trong 3 tháng, số app bỏ bê (≥12 tháng).
+  - Số app dưới 4,5★, tổng lượt cài (Play), các từ có trong tên của ≥2 đối thủ (`sharedNameWords`), và danh sách gợi ý chiến lược (`tips`).
+- `views/idea-detail.tsx` hiển thị phần "Market analysis" dưới bảng đối thủ. Chữ nằm ở `ideas.analysis` (5 ngôn ngữ). Tuổi app tính theo ngày `checked_on`, nên trang cache vẫn khớp dữ liệu.

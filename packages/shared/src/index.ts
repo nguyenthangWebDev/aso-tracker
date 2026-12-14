@@ -9,3 +9,4 @@ export * from './ideas';
 export * from './slugs';
 export * from './database.types';
 export * from './play';
+export * from './idea-analysis';

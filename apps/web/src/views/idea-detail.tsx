@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
+  analyzeIdea,
+  type IdeaAnalysis,
   IDEA_SEEDS,
   ideaLabel,
   ideaPath,
@@ -81,6 +83,70 @@ export function ideaMetadata(lang: Locale, params: IdeaParams): Metadata {
   };
 }
 
+/** "Market analysis" section: plain sentences built from the competitors' store data. */
+function Analysis({ a, lang, keyword, storeName, date }: { a: IdeaAnalysis; lang: Locale; keyword: string; storeName: string; date: string }) {
+  const t = getMessages(lang).ideas.analysis;
+  const n = (x: number) => compact(lang, x);
+  return (
+    <section className="card mt-6 p-6" aria-labelledby="analysis">
+      <h2 id="analysis" className="text-xl font-semibold tracking-tight">{fmt(t.title, { keyword, store: storeName })}</h2>
+      <p className="mt-1 text-sm text-faint">{fmt(t.lead, { n: a.sample, keyword, store: storeName, date })}</p>
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <div>
+          <h3 className="font-semibold">{t.marketTitle}</h3>
+          <p className="mt-1.5 text-sm text-secondary">
+            {fmt(t.market, { n: a.sample, total: n(a.totalRatings), median: n(a.medianRatings) })}
+            {a.totalInstalls ? ` ${fmt(t.installs, { installs: `${n(a.totalInstalls)}+` })}` : ''}
+            {a.leader ? ` ${fmt(t.leader, { name: a.leader.name, count: n(a.leader.ratingCount), share: a.leader.share, n: a.sample })}` : ''}
+          </p>
+        </div>
+        <div>
+          <h3 className="font-semibold">{t.compTitle}</h3>
+          <p className="mt-1.5 text-sm text-secondary">
+            {t[a.concentration]} {fmt(t.top3, { share: a.top3Share })}
+          </p>
+        </div>
+        <div>
+          <h3 className="font-semibold">{t.ageTitle}</h3>
+          <p className="mt-1.5 text-sm text-secondary">
+            {a.medianLaunchYear && a.oldestYear ? `${fmt(t.age, { year: a.medianLaunchYear, oldest: a.oldestYear })} ` : ''}
+            {a.newEntrants > 0 ? fmt(t.newcomers, { n: a.newEntrants, total: a.sample }) : t.newcomersNone}{' '}
+            {fmt(t.upkeep, { fresh: a.recentlyUpdated, stale: a.stale, total: a.sample })}
+          </p>
+        </div>
+        <div>
+          <h3 className="font-semibold">{t.qualityTitle}</h3>
+          <p className="mt-1.5 text-sm text-secondary">{a.rated > 0 ? fmt(t.quality, { below: a.below45, rated: a.rated }) : t.qualityNone}</p>
+        </div>
+      </div>
+      {a.nameWords.length > 0 && (
+        <div className="mt-6">
+          <h3 className="font-semibold">{t.wordsTitle}</h3>
+          <p className="mt-1.5 text-sm text-secondary">{fmt(t.wordsLead, { keyword })}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {a.nameWords.map((w) => (
+              <li key={w} lang="en" className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-sm">
+                {w}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="mt-6">
+        <h3 className="font-semibold">{t.tipsTitle}</h3>
+        <ul className="mt-2 space-y-2 text-sm text-secondary">
+          {a.tips.map((tip) => (
+            <li key={tip} className="flex gap-2">
+              <IconCheck className="mt-0.5 shrink-0 text-accent-text" />
+              {t.tips[tip]}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaParams }) {
   const r = resolve(params);
   if (!r) notFound();
@@ -95,6 +161,8 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
   const path = ideaPath(platform, seed.keyword);
   const label = idea ? ideaLabel(idea.score) : null;
   const parts = idea ? scoreParts(idea.metrics) : [];
+  // Ages are measured from the check date, so the cached text stays consistent with the data.
+  const analysis = idea && idea.top_apps.length > 0 ? analyzeIdea(idea.top_apps, seed.keyword, new Date(`${idea.checked_on}T00:00:00Z`)) : null;
   const article = idea && {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -226,6 +294,7 @@ export async function IdeaDetail({ lang, params }: { lang: Locale; params: IdeaP
                 </table>
               </div>
             </section>
+            {analysis && <Analysis a={analysis} lang={lang} keyword={seed.keyword} storeName={storeName} date={localDate(lang, idea.checked_on)} />}
           </>
         )}
 

@@ -4,7 +4,7 @@ import { BETA } from '@aso/shared';
 import { signOut } from '@/app/login/actions';
 import type { ServerClient } from '@/lib/supabase/server';
 import { AppIcon } from './app-icon';
-import { IconBarChart, IconBulb, IconHelp, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrophy } from './icons';
+import { IconBarChart, IconBulb, IconHelp, IconKey, IconLayout, IconLogOut, IconMenu, IconPlus, IconTrend, IconTrophy } from './icons';
 import { Wordmark } from './wordmark';
 import { LanguageSwitcher } from './language-switcher';
 import { SetHtmlLang } from './set-html-lang';
@@ -39,12 +39,15 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
   );
 }
 
-function NavContent({ apps, active, planName, email, t, helpHref }: { apps: NavApp[]; active: string; planName: string; email: string; t: ShellText; helpHref: string }) {
+function NavContent({ apps, active, planName, email, t, helpHref, risingHref }: { apps: NavApp[]; active: string; planName: string; email: string; t: ShellText; helpHref: string; risingHref: string }) {
   return (
     <>
       <nav className="space-y-1" aria-label={t.main}>
         <NavLink href="/dashboard" active={active === 'overview'}>
           <IconLayout /> {t.overview}
+        </NavLink>
+        <NavLink href={risingHref}>
+          <IconTrend /> {t.rising}
         </NavLink>
         <NavLink href="/ideas">
           <IconBulb /> {t.ideas}
@@ -123,7 +126,7 @@ export async function AppShell({
 }) {
   const [apps, locale] = await Promise.all([loadApps(supabase), cookieLocale()]);
   const t = getMessages(locale).app.shell;
-  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} t={t} helpHref={lp(locale, '/help')} />;
+  const nav = <NavContent apps={apps} active={active} planName={planName} email={email} t={t} helpHref={lp(locale, '/help')} risingHref={lp(locale, '/rising-apps')} />;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
       <SetHtmlLang lang={HTML_LANG[locale]} />

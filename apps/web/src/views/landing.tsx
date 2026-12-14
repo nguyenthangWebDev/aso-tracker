@@ -97,6 +97,9 @@ export async function Landing({ lang }: { lang: Locale }) {
       />
 
       <main id="main" tabIndex={-1}>
+        {/* NEW & RISING APPS — first thing on the page */}
+        <RisingTeaser data={rising} ios={risingIos} t={t.rising} lang={lang} first />
+
         {/* HERO */}
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -105,7 +108,7 @@ export async function Landing({ lang }: { lang: Locale }) {
             <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
           </div>
 
-          <div className="relative mx-auto max-w-6xl px-6 pt-20 pb-16 text-center lg:pt-28">
+          <div className="relative mx-auto max-w-6xl px-6 pt-14 pb-16 text-center lg:pt-20">
             <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/60 px-3 py-1 text-xs text-muted backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-up" aria-hidden="true" />
               {BETA ? t.hero.badgeBeta : t.hero.badgeNew} · {t.hero.badgeStores}
@@ -243,7 +246,6 @@ export async function Landing({ lang }: { lang: Locale }) {
         </section>
 
         <TopCharts sel={sel} lang={lang} />
-        <RisingTeaser data={rising} ios={risingIos} t={t.rising} lang={lang} />
 
         {/* PRICING / BETA */}
         <section id="pricing" className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">

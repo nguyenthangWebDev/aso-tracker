@@ -50,7 +50,7 @@ export async function RisingPage({ lang = 'en', store = 'android' }: { lang?: Lo
   const fresh = data.publishedToday.length > 0 ? data.publishedToday : data.recent;
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader active="rising" lang={lang} />
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
         <Breadcrumbs
           items={[

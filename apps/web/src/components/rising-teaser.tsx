@@ -8,14 +8,14 @@ import { risingAppPath } from '@/views/rising-detail';
 import type { PlatformValue } from '@aso/shared';
 
 /** Home block: Google Play apps published today (else this week) + the fastest growing. Hidden when there is no data. */
-export function RisingTeaser({ data, ios, t, lang }: { data: RisingData; ios: RisingData; t: Messages['home']['rising']; lang: Locale }) {
+export function RisingTeaser({ data, ios, t, lang, first = false }: { data: RisingData; ios: RisingData; t: Messages['home']['rising']; lang: Locale; first?: boolean }) {
   if (data.recent.length === 0 && data.fastest.length === 0 && ios.recent.length === 0 && ios.fastest.length === 0) return null;
   return (
-    <section id="rising" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-12" aria-labelledby="rising-heading">
+    <section id="rising" className={`mx-auto max-w-6xl scroll-mt-20 px-6 ${first ? 'pt-10 pb-4' : 'py-12'}`} aria-labelledby="rising-heading">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-accent-text">{t.eyebrow}</p>
-          <h2 id="rising-heading" className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h2>
+          <h2 id="rising-heading" className={`mt-2 font-semibold tracking-tight ${first ? 'text-3xl sm:text-4xl' : 'text-3xl'}`}>{t.title}</h2>
           <p className="mt-1 text-sm text-muted">{t.lead}</p>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">

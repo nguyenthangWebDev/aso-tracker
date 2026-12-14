@@ -11,6 +11,7 @@ export const app: Messages['app'] = {
     upgradeToPro: 'Nâng cấp lên Pro',
   },
   shell: {
+    rising: "App đang lên",
     help: 'Hướng dẫn',
     main: 'Chính',
     sidebar: 'Thanh bên',

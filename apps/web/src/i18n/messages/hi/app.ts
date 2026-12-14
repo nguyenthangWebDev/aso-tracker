@@ -11,6 +11,7 @@ export const app: Messages['app'] = {
     upgradeToPro: 'Pro में अपग्रेड करें',
   },
   shell: {
+    rising: "बढ़ते ऐप",
     help: 'कैसे इस्तेमाल करें',
     main: 'मुख्य',
     sidebar: 'साइडबार',

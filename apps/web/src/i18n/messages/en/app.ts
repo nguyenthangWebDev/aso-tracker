@@ -9,6 +9,7 @@ export const app = {
     upgradeToPro: 'Upgrade to Pro',
   },
   shell: {
+    rising: "Rising apps",
     help: 'How to use',
     main: 'Main',
     sidebar: 'Sidebar',

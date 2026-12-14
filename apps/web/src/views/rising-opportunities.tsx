@@ -105,7 +105,7 @@ export async function OpportunitiesPage({ lang = 'en' }: { lang?: Locale }) {
   const [play, ios] = await Promise.all([getOpportunities('android'), getOpportunities('ios')]);
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader active="rising" lang={lang} />
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
         <Breadcrumbs
           items={[

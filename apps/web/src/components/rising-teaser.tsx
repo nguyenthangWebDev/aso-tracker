@@ -38,9 +38,9 @@ const STORE_NAME = { android: 'Google Play', ios: 'App Store' } as const;
 
 function FreshCard({ data, store, title, todayTitle, none, installsLabel, lang }: { data: RisingData; store: PlatformValue; title: string; todayTitle: string; none: string; installsLabel: string; lang: Locale }) {
   const today = data.publishedToday.length > 0;
-  const list = (today ? data.publishedToday : data.recent).slice(0, 8);
+  const list = (today ? data.publishedToday : data.recent).slice(0, 6);
   return (
-    <div className="card p-5">
+    <div className="card min-w-0 p-5">
       <h3 className="font-semibold">{today ? todayTitle : fmt(title, { n: 7 })} · {STORE_NAME[store]}</h3>
       {list.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{none}</p>
@@ -67,10 +67,10 @@ function FreshCard({ data, store, title, todayTitle, none, installsLabel, lang }
 function FastCard({ apps, store, title, metric, age, lang }: { apps: RisingApp[]; store: PlatformValue; title: string; metric: string; age: string; lang: Locale }) {
   if (apps.length === 0) return null;
   return (
-    <div className="card p-5">
+    <div className="card min-w-0 p-5">
       <h3 className="font-semibold">{title}</h3>
       <ul className="mt-3 divide-y divide-border">
-        {apps.slice(0, 6).map((a) => (
+        {apps.slice(0, 5).map((a) => (
           <li key={a.id}>
             <Link href={lp(lang, risingAppPath(store, a.id))} className="flex items-center gap-3 py-2.5 hover:bg-surface-2/40">
               <AppIcon src={a.icon} name={a.name} size={36} />

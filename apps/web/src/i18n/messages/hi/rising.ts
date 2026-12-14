@@ -101,6 +101,7 @@ export const rising: Messages['rising'] = {
     growthRatings: 'ग्रोथ (रेटिंग/दिन)',
     age: 'उम्र',
     days: '{n} दिन',
+    iapTable: { title: "इन-ऐप खरीदारी", item: "आइटम", price: "कीमत", note: "कीमतें US App Store पेज के अनुसार; एक जैसी पंक्तियाँ जोड़ दी गई हैं।" },
     years: '{n} वर्ष',
     months: '{n} महीने',
     metaTitleOld: '{name} – {store} – रैंकिंग, रेटिंग और यूज़र फ़ीडबैक',

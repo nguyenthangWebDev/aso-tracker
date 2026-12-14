@@ -106,6 +106,7 @@ export const rising: Messages['rising'] = {
     growthRatings: 'Tăng trưởng (đánh giá/ngày)',
     age: 'Tuổi',
     days: '{n} ngày',
+    iapTable: { title: "Mua trong ứng dụng", item: "Mục", price: "Giá", note: "Giá theo trang App Store Mỹ; các dòng giống nhau được gộp lại." },
     years: '{n} năm',
     months: '{n} tháng',
     metaTitleOld: '{name} – {store} – xếp hạng, đánh giá và phản hồi người dùng',

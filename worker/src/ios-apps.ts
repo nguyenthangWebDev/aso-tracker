@@ -4,7 +4,7 @@ import { iosDetails, parseIosReleased, type IosAppRow } from '@aso/shared';
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
 
 /** iTunes lookup result → row. Null when it is not an app with a name. */
-export function toIosRow(raw: unknown, today: string): Omit<IosAppRow, 'first_seen' | 'pain' | 'pain_checked_on'> | null {
+export function toIosRow(raw: unknown, today: string): Omit<IosAppRow, 'first_seen' | 'pain' | 'pain_checked_on' | 'iap'> | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   const id = typeof r.trackId === 'number' || typeof r.trackId === 'string' ? String(r.trackId) : null;

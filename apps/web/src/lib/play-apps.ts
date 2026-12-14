@@ -155,6 +155,8 @@ export interface AppDetailData {
   ranks: ChartRank[];
   /** Daily positions for the last 30 days (oldest first), from app_rank_history. */
   history: RankHistoryRow[];
+  /** App Store in-app purchases (merged duplicates); null = not looked up yet. */
+  iapItems: { title: string; price: string }[] | null;
 }
 
 export type RankHistoryRow = { country: string; chart: 'free' | 'grossing'; checked_on: string; rank: number };
@@ -243,7 +245,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
     if (!app) return null;
-    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today) };
+    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: data.iap ? data.iap.items.map(({ title, price }) => ({ title, price })).sort((a, b) => (parseFloat(a.price.replace(/[^\d.]/g, '')) || 0) - (parseFloat(b.price.replace(/[^\d.]/g, '')) || 0)) : null };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
@@ -251,7 +253,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   if (!data) return null;
   const app = toApp(data, today);
   if (!app) return null;
-  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today) };
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: null };
 }
 
 export interface OpportunityApp {

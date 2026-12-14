@@ -85,3 +85,25 @@ describe('details builders', () => {
     expect(classifyReview('boring and repetitive')).toContain('content');
   });
 });
+
+import { parseAppStoreIap } from '../src/play';
+
+describe('parseAppStoreIap', () => {
+  const page = (items: unknown[]) => `<script>{"x":1,"title":"In-App Purchases","summary":"Yes","items":${JSON.stringify(items)},"y":[1]}</script>`;
+  it('merges duplicate rows and counts them', () => {
+    const rows = [
+      { $kind: 'textPair', leadingText: 'Badge', trailingText: '$4.99' },
+      { $kind: 'textPair', leadingText: 'Verified', trailingText: '$14.99' },
+      { $kind: 'textPair', leadingText: 'Verified', trailingText: '$14.99' },
+    ];
+    expect(parseAppStoreIap(page(rows))).toEqual([
+      { title: 'Badge', price: '$4.99', n: 1 },
+      { title: 'Verified', price: '$14.99', n: 2 },
+    ]);
+  });
+  it('handles brackets inside titles and missing sections', () => {
+    expect(parseAppStoreIap(page([{ leadingText: 'Pack [10]', trailingText: '$1' }]))[0]?.title).toBe('Pack [10]');
+    expect(parseAppStoreIap('<html>nothing</html>')).toEqual([]);
+    expect(parseAppStoreIap('"title":"In-App Purchases","items":[oops')).toEqual([]);
+  });
+});

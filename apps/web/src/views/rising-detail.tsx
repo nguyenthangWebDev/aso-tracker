@@ -126,6 +126,28 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           </section>
         )}
 
+        {d.iapItems && d.iapItems.length > 0 && (
+          <section className="mt-10" aria-labelledby="iap-h">
+            <h2 id="iap-h" className="text-xl font-semibold">{x.iapTable.title}</h2>
+            <div className="card mt-3 overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-surface-2 text-left text-xs text-muted">
+                  <tr><th scope="col" className="px-4 py-2 font-medium">{x.iapTable.item}</th><th scope="col" className="px-4 py-2 text-right font-medium">{x.iapTable.price}</th></tr>
+                </thead>
+                <tbody>
+                  {d.iapItems.map((r) => (
+                    <tr key={`${r.title}-${r.price}`} className="border-t border-border">
+                      <td className="px-4 py-2">{r.title}</td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted">{r.price}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-faint">{x.iapTable.note}</p>
+          </section>
+        )}
+
         {hist && histTotal > 0 && (
           <section className="mt-10" aria-labelledby="hist-h">
             <h2 id="hist-h" className="text-xl font-semibold">{x.distribution}</h2>

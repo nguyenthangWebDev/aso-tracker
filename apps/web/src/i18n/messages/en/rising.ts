@@ -105,6 +105,7 @@ export const rising = {
     growthRatings: 'Growth (ratings/day)',
     age: 'Age',
     days: '{n} days',
+    iapTable: { title: "In-app purchases", item: "Item", price: "Price", note: "Prices as listed on the US App Store page; identical rows are merged." },
     years: '{n} yr',
     months: '{n} mo',
     metaTitleOld: '{name} – {store} – rankings, ratings and user feedback',

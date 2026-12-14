@@ -101,6 +101,7 @@ export const rising: Messages['rising'] = {
     growthRatings: '成長（評価/日）',
     age: '経過日数',
     days: '{n} 日',
+    iapTable: { title: "アプリ内課金", item: "項目", price: "価格", note: "米国 App Store ページの掲載価格。同じ行はまとめています。" },
     years: '{n} 年',
     months: '{n} か月',
     metaTitleOld: '{name} – {store} – ランキング、評価、ユーザーの声',

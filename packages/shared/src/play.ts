@@ -190,3 +190,52 @@ export function iosDetails(raw: Record<string, unknown>): AppDetails {
     updated: parseIosReleased(raw.currentVersionReleaseDate),
   };
 }
+
+/** In-app purchases listed on an App Store page, duplicates merged (the store repeats the same row per storefront variant). */
+export interface IapInfo {
+  checked_on: string;
+  items: { title: string; price: string; n: number }[];
+}
+
+/** Pull the "In-App Purchases" rows (title + price) out of an apps.apple.com page. Empty when the app lists none. */
+export function parseAppStoreIap(html: string): IapInfo['items'] {
+  const marker = html.indexOf('"title":"In-App Purchases"');
+  if (marker < 0) return [];
+  const key = html.indexOf('"items":[', marker);
+  if (key < 0 || key - marker > 200) return [];
+  const start = key + '"items":'.length;
+  let depth = 0;
+  let inStr = false;
+  let end = -1;
+  for (let i = start; i < html.length && i < start + 200_000; i++) {
+    const c = html[i];
+    if (inStr) {
+      if (c === '\\') i++;
+      else if (c === '"') inStr = false;
+    } else if (c === '"') inStr = true;
+    else if (c === '[') depth++;
+    else if (c === ']' && --depth === 0) {
+      end = i + 1;
+      break;
+    }
+  }
+  if (end < 0) return [];
+  let raw: unknown;
+  try {
+    raw = JSON.parse(html.slice(start, end));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(raw)) return [];
+  const merged = new Map<string, { title: string; price: string; n: number }>();
+  for (const r of raw as Record<string, unknown>[]) {
+    const title = typeof r?.leadingText === 'string' ? r.leadingText.trim().slice(0, 100) : '';
+    const price = typeof r?.trailingText === 'string' ? r.trailingText.trim().slice(0, 30) : '';
+    if (!title || !price) continue;
+    const k = `${title}\u0000${price}`;
+    const cur = merged.get(k);
+    if (cur) cur.n++;
+    else merged.set(k, { title, price, n: 1 });
+  }
+  return [...merged.values()].slice(0, 40);
+}

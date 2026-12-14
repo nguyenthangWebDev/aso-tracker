@@ -54,6 +54,7 @@ export type IosAppRow = {
   pain: { n: number; counts: Record<string, number> } | null;
   pain_checked_on: string | null;
   details: import('./play').AppDetails | null;
+  iap: import('./play').IapInfo | null;
 }
 
 export type AppRow = {

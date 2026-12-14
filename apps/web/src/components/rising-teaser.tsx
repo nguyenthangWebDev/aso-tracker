@@ -18,9 +18,10 @@ export function RisingTeaser({ data, ios, t, lang }: { data: RisingData; ios: Ri
           <h2 id="rising-heading" className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h2>
           <p className="mt-1 text-sm text-muted">{t.lead}</p>
         </div>
-        <Link href="/rising-apps" hrefLang="en" className="text-sm text-accent-text hover:underline">
-          {t.seeAll} →
-        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <Link href="/rising-apps" hrefLang="en" className="text-accent-text hover:underline">{t.seeAll} →</Link>
+          <Link href="/rising-apps/opportunities" hrefLang="en" className="text-accent-text hover:underline">{t.opportunities} →</Link>
+        </div>
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <FreshCard data={data} store="android" title={t.recent} todayTitle={t.today} none={t.none} installsLabel={t.installs} lang={lang} />

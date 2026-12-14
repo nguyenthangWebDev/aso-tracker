@@ -627,3 +627,4 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Cột `details` jsonb (migration `0009_app_details.sql`, kiểu `AppDetails` trong `packages/shared/src/play.ts`: `playDetails`/`iosDetails`) do worker ghi khi lấy chi tiết; app cũ chưa có `details` được làm mới dần (job refresh cả app ≤365 ngày thiếu `details`).
 - 11 chủ đề phàn nàn (`PAIN_TOPICS`: thêm performance, ux, features, content). Đổi luật/chủ đề → đặt `pain_checked_on = null` ở `play_apps`/`ios_apps` để job tính lại.
 - Trang chủ: 4 thẻ (mới 7 ngày Play / App Store, tăng nhanh Play / App Store), mỗi dòng link tới trang chi tiết.
+- `/rising-apps/opportunities` (`views/rising-opportunities.tsx`, `getOpportunities` trong `lib/play-apps.ts`, ISR 6h, route tĩnh nằm cạnh `[store]`): theo từng store, "Biggest gaps" (cặp danh mục × chủ đề phàn nàn có tỷ lệ cao nhất, kèm app ví dụ) + bảng nhiệt danh mục × 11 chủ đề; chỉ danh mục đủ review (`GENRE_MIN_REVIEWS`).

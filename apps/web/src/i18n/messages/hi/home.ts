@@ -146,6 +146,7 @@ export const home: Messages['home'] = {
     fastestIos: "App Store पर सबसे तेज़ बढ़ने वाले",
     ratingsPerDay: "{n} रेटिंग/दिन",
     ratings: "{n} रेटिंग",
+    opportunities: "सुधार के अवसर",
     seeAll: "सभी तेज़ी से बढ़ते ऐप",
     note: "डेटा Google Play से है। इंस्टॉल संख्या Play का अनुमान है, सटीक आँकड़ा नहीं।",
   },

@@ -147,6 +147,7 @@ export const home = {
     fastestIos: "Fastest growing on the App Store",
     ratingsPerDay: "{n} ratings/day",
     ratings: "{n} ratings",
+    opportunities: "Improvement opportunities",
     seeAll: "All rising apps",
     note: "Data from Google Play. Install counts are Play estimates, not exact figures.",
   },

@@ -80,6 +80,7 @@ export async function RisingPage({ store = 'android' }: { store?: PlatformValue 
               </Link>
             ))}
           </nav>
+          <p className="mt-4"><Link href="/rising-apps/opportunities" className="text-sm text-accent-text underline underline-offset-2">See improvement opportunities by category →</Link></p>
           <p className="mt-4 text-lg text-muted">
             {c.intro}
             {' '}Updated daily — last data {dateLabel(data.today)}.

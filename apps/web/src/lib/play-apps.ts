@@ -170,3 +170,75 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   const app = toApp(data, today);
   return app ? { store, app, details: data.details, pain: data.pain, today, free: data.free } : null;
 }
+
+export interface OpportunityApp {
+  id: string;
+  name: string;
+  icon: string | null;
+  pct: number;
+}
+
+export interface Opportunity {
+  genre: string;
+  topic: PainTopic;
+  /** share of 1–2 star reviews in the category that mention the topic */
+  pct: number;
+  /** low-star reviews analysed in the category */
+  n: number;
+  apps: number;
+  /** rising apps with the highest share on this topic */
+  examples: OpportunityApp[];
+}
+
+export interface OpportunityData {
+  store: PlatformValue;
+  /** genre → topic → pct, for the heat table */
+  matrix: { genre: string; n: number; apps: number; pct: Record<PainTopic, number> }[];
+  top: Opportunity[];
+}
+
+/** Where users of fast-growing new apps are unhappy, by category — the "what to build better" view. */
+export async function getOpportunities(store: PlatformValue): Promise<OpportunityData> {
+  const today = utcToday();
+  const db = createPublicClient();
+  const since = addDays(today, -RISING_MAX_AGE_DAYS);
+  type Row = { app_id: string; name: string | null; icon: string | null; genre: string | null; released: string | null; value: number; pain: PainSummary | null };
+  let rows: Row[];
+  if (store === 'ios') {
+    const { data, error } = await db.from('ios_apps').select('app_id,name,icon,genre,released,ratings,pain').gte('released', since).order('ratings', { ascending: false }).limit(1000);
+    if (error) throw new Error(`ios_apps: ${error.message}`);
+    rows = (data ?? []).map((r) => ({ ...r, value: r.ratings }));
+  } else {
+    const { data, error } = await db.from('play_apps').select('app_id,name,icon,genre,released,max_installs,pain').gte('released', since).order('max_installs', { ascending: false }).limit(1000);
+    if (error) throw new Error(`play_apps: ${error.message}`);
+    rows = (data ?? []).map((r) => ({ ...r, value: r.max_installs }));
+  }
+  const minValue = store === 'ios' ? IOS_RISING_MIN_RATINGS : RISING_MIN_INSTALLS;
+  const minN = GENRE_MIN_REVIEWS[store];
+  const byGenre = new Map<string, Row[]>();
+  for (const r of rows) {
+    if (!r.pain || !r.genre || !r.name || !isRising({ released: r.released, max_installs: r.value }, today, minValue)) continue;
+    byGenre.set(r.genre, [...(byGenre.get(r.genre) ?? []), r]);
+  }
+  const matrix: OpportunityData['matrix'] = [];
+  const top: Opportunity[] = [];
+  for (const [genre, list] of byGenre) {
+    const merged = mergePain(list.map((r) => r.pain));
+    if (merged.n < minN) continue;
+    const pct = {} as Record<PainTopic, number>;
+    for (const t of PAIN_TOPICS) pct[t] = painShare(merged, t, minN) ?? 0;
+    matrix.push({ genre, n: merged.n, apps: list.length, pct });
+    for (const t of PAIN_TOPICS) {
+      if (pct[t] < 8) continue;
+      const examples = list
+        .map((r) => ({ id: r.app_id, name: r.name as string, icon: r.icon, pct: painShare(r.pain as PainSummary, t, 15) ?? 0 }))
+        .filter((e) => e.pct >= 8)
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 3);
+      top.push({ genre, topic: t, pct: pct[t], n: merged.n, apps: list.length, examples });
+    }
+  }
+  matrix.sort((a, b) => b.n - a.n);
+  top.sort((a, b) => b.pct - a.pct || b.n - a.n);
+  return { store, matrix: matrix.slice(0, 20), top: top.slice(0, 18) };
+}

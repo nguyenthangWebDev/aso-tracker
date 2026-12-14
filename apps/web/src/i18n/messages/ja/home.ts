@@ -148,6 +148,7 @@ export const home: Messages['home'] = {
     fastestIos: "App Store で成長が最も速い",
     ratingsPerDay: "1 日あたり {n} 件の評価",
     ratings: "{n} 件の評価",
+    opportunities: "改善の機会",
     seeAll: "急上昇アプリをすべて見る",
     note: "データは Google Play によるものです。インストール数は Play の推定値で、正確な数字ではありません。",
   },

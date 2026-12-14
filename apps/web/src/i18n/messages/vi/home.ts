@@ -149,6 +149,7 @@ export const home: Messages['home'] = {
     fastestIos: "Tăng nhanh nhất trên App Store",
     ratingsPerDay: "{n} đánh giá/ngày",
     ratings: "{n} đánh giá",
+    opportunities: "Cơ hội cải thiện",
     seeAll: "Tất cả app đang lên",
     note: "Dữ liệu từ Google Play. Số lượt cài là ước tính của Play, không phải số chính xác.",
   },

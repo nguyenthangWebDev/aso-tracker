@@ -42,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const g of GUIDES) entries.push({ url: `${base}/guides/${g.slug}`, lastModified: new Date(`${g.updated}T00:00:00Z`), changeFrequency: 'monthly', priority: 0.8 });
   entries.push({ url: `${base}/rising-apps`, lastModified: now, changeFrequency: 'daily', priority: 0.8 });
   entries.push({ url: `${base}/rising-apps/app-store`, lastModified: now, changeFrequency: 'daily', priority: 0.8 });
+  entries.push({ url: `${base}/rising-apps/opportunities`, lastModified: now, changeFrequency: 'daily', priority: 0.8 });
   entries.push({ url: `${base}/compare`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 });
   for (const c of COMPETITORS) entries.push({ url: `${base}/compare/${c.slug}`, changeFrequency: 'monthly', priority: 0.6 });
   entries.push(

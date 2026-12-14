@@ -10,8 +10,8 @@ import { fmt, localCountryName, localDate, lp, type Locale } from '@/i18n/config
 import { getMessages } from '@/i18n/messages';
 import { appStoreLink, genreLabel, playLink, type AppDetailData } from '@/lib/play-apps';
 import { pageMetadata } from './page-metadata';
-import { RankChart, type ChartPoint, type ChartSeries } from '@/components/rank-chart';
-import { SERIES_COLORS } from '@/lib/format';
+import { AppRankPanel } from '@/components/app-rank-panel';
+import { countryFlag } from '@aso/shared';
 import { improvementPlan, type Improvement } from '@/lib/improvements';
 
 export const storeSlug = (s: PlatformValue) => (s === 'ios' ? 'app-store' : 'google-play');
@@ -43,7 +43,10 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
   const plan = improvementPlan({ pain, genreAvg: d.genreAvg, details, today: d.today });
   const hist = details?.histogram;
   const histTotal = hist ? Object.values(hist).reduce((a, b) => a + b, 0) : 0;
-  const history = buildHistory(d, lang);
+  const countries = [...new Set([...d.ranks.map((r) => r.country), ...d.history.map((r) => r.country)])]
+    .map((code) => ({ code, name: localCountryName(lang, code, code.toUpperCase()), flag: countryFlag(code), best: Math.min(...d.ranks.filter((r) => r.country === code).map((r) => r.rank), 999) }))
+    .sort((a, b) => a.best - b.best)
+    .map(({ code, name, flag }) => ({ code, name, flag }));
   return (
     <>
       <SiteHeader active="rising" lang={lang} />
@@ -77,28 +80,16 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
           <Stat label={x.rating} value={app.score ? `${app.score.toFixed(1)} ★` : '—'} />
         </section>
 
-        {d.ranks.length > 0 && (
-          <section className="mt-8" aria-labelledby="ranks-h">
-            <h2 id="ranks-h" className="text-xl font-semibold">{x.ranks.title}</h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {d.ranks.slice(0, 8).map((r) => (
-                <li key={`${r.country}-${r.chart}`} className="card p-4">
-                  <p className="text-xs text-muted">{fmt(x.ranks.row, { chart: x.ranks[r.chart], country: localCountryName(lang, r.country, r.country.toUpperCase()) })}</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">#{r.rank}</p>
-                  <p className="text-xs text-faint">
-                    {r.prev === undefined ? '' : r.prev === null ? x.ranks.isNew : r.prev === r.rank ? '' : `${r.prev > r.rank ? '▲' : '▼'} ${Math.abs(r.prev - r.rank)} · ${fmt(x.ranks.was, { n: r.prev })}`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            {history && (
-              <div className="card mt-4 p-4 sm:p-5">
-                <h3 className="mb-3 text-sm font-semibold">{x.ranks.history}</h3>
-                <RankChart series={history.series} data={history.data} notRankedLabel={app.name} title={`${app.name} – ${x.ranks.history}`} locale={lang} text={{ ...getMessages(lang).app.chart, you: '', explainer: x.ranks.note }} />
-              </div>
-            )}
-            <p className="mt-2 text-xs text-faint">{x.ranks.note}</p>
-          </section>
+        {countries.length > 0 && (
+          <AppRankPanel
+            countries={countries}
+            ranks={d.ranks}
+            history={d.history}
+            appName={app.name}
+            locale={lang}
+            chartText={getMessages(lang).app.chart}
+            text={{ ...x.ranks, notRanked: getMessages(lang).app.chart.notRanked }}
+          />
         )}
 
         {details && details.screenshots.length > 0 && (
@@ -246,26 +237,6 @@ function ImprovementItem({ item, n, lang, genre }: { item: Improvement; n: numbe
       </div>
     </li>
   );
-}
-
-/** Up to 4 lines: the (country, chart) pairs where the app ranked best. */
-function buildHistory(d: AppDetailData, lang: Locale): { series: ChartSeries[]; data: ChartPoint[] } | null {
-  if (d.history.length === 0) return null;
-  const x = getMessages(lang).rising.detail.ranks;
-  const best = new Map<string, number>();
-  for (const r of d.history) best.set(`${r.country}-${r.chart}`, Math.min(best.get(`${r.country}-${r.chart}`) ?? 999, r.rank));
-  const keys = [...best.entries()].sort((a, b) => a[1] - b[1]).slice(0, 4).map(([k]) => k);
-  const series: ChartSeries[] = keys.map((k, i) => {
-    const [country = '', chart = 'free'] = k.split('-');
-    return { id: k, name: fmt(x.row, { chart: chart === 'free' ? x.free : x.grossing, country: localCountryName(lang, country, country.toUpperCase()) }), color: SERIES_COLORS[i % SERIES_COLORS.length]! };
-  });
-  const days = [...new Set(d.history.map((r) => r.checked_on))];
-  const data: ChartPoint[] = days.map((date) => {
-    const p: ChartPoint = { date };
-    for (const k of keys) p[k] = d.history.find((r) => r.checked_on === date && `${r.country}-${r.chart}` === k)?.rank ?? null;
-    return p;
-  });
-  return { series, data };
 }
 
 function ageText(x: { days: string; months: string; years: string }, days: number) {

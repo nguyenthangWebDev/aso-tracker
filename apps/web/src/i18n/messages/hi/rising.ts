@@ -104,7 +104,7 @@ export const rising: Messages['rising'] = {
     years: '{n} वर्ष',
     months: '{n} महीने',
     metaTitleOld: '{name} – {store} – रैंकिंग, रेटिंग और यूज़र फ़ीडबैक',
-    ranks: { history: 'रैंक इतिहास (पिछले 30 दिन)', title: 'चार्ट रैंकिंग', row: '{chart} · {country}', free: 'टॉप फ़्री', grossing: 'टॉप ग्रॉसिंग', was: 'कल #{n}', isNew: 'चार्ट में नया', note: "आज के “सभी ऐप” चार्ट में स्थान। रोज़ अपडेट।" },
+    ranks: { country: 'देश', history: 'रैंक इतिहास (पिछले 30 दिन)', title: 'चार्ट रैंकिंग', row: '{chart} · {country}', free: 'टॉप फ़्री', grossing: 'टॉप ग्रॉसिंग', was: 'कल #{n}', isNew: 'चार्ट में नया', note: "आज के “सभी ऐप” चार्ट में स्थान। रोज़ अपडेट।" },
     rating: 'रेटिंग स्कोर',
     screenshots: 'स्क्रीनशॉट',
     screenshotAlt: '{name} का स्क्रीनशॉट {i}',

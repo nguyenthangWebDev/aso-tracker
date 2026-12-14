@@ -633,3 +633,7 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
 - Mọi trang `/rising-apps*` (danh sách, `/app-store`, `/opportunities`, chi tiết app) có bản en/vi/zh/ja/hi: chuỗi ở `i18n/messages/<locale>/rising.ts` (common, topics{label,short,advice}, list, detail, opp),
   view nhận `lang` (`views/rising.tsx`, `rising-detail.tsx`, `rising-opportunities.tsx`), route dịch ở `app/[lang]/rising-apps/**`, metadata qua `pageMetadata` (hreflang), sitemap `localized()` (trừ trang chi tiết từng app), `rising-apps` nằm trong `LOCALIZED_SEGMENTS`/`isLocalizedPath`.
 - Tên danh mục store (genre), tên app, nhà phát triển và mô tả app giữ nguyên bản gốc của store (mô tả gắn `lang="en"`).
+
+### 12q. Đẩy mạnh Rising apps (14/12/2026)
+- Trang chủ (`views/landing.tsx`): `<RisingTeaser first />` là section ĐẦU TIÊN trong `<main>`, trên hero (hero giảm padding-top). Card có `min-w-0` (tránh tràn trên mobile); danh sách "mới" 6 app, "tăng nhanh" 5 app.
+- Điều hướng: `site-header.tsx` có link "Rising apps" + badge NEW (`nav.rising`, `nav.badgeNew`; mobile dùng `nav.risingShort`), prop `active='rising'` do 3 view rising truyền; sidebar `app-shell.tsx` có link "Rising apps" (`app.shell.rising`).

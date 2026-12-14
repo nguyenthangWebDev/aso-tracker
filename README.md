@@ -21,14 +21,13 @@ npm install
 ```
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local
+npm run setup
 ```
 
-```bash
-cp worker/.env.example worker/.env
-```
+`npm run setup` kiểm tra Node, tạo `apps/web/.env.local` và `worker/.env` từ file mẫu (không ghi đè file có sẵn) và in ra những giá trị còn thiếu.
+Lấy `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable) và `SUPABASE_SERVICE_ROLE_KEY` (secret) ở Supabase → Project Settings → API Keys. Có thể dùng chung project Supabase thật hoặc tạo project riêng cho dev (chạy các file `supabase/migrations/*.sql` theo thứ tự 0001 → 0009 trong SQL Editor).
 
-Điền giá trị Supabase (mục 2) vào 2 file trên, rồi:
+Sau khi điền đủ giá trị, chạy:
 
 ```bash
 npm run dev
@@ -51,6 +50,22 @@ Chạy worker tra thứ hạng bằng tay (cần `worker/.env`):
 ```bash
 npm run worker
 ```
+
+Chạy tay các job dữ liệu (cần `worker/.env`; trong mạng có proxy thêm `NODE_USE_ENV_PROXY=1`):
+
+```bash
+npm run charts
+```
+
+```bash
+npm run rising
+```
+
+```bash
+npm run rising-ios
+```
+
+Trang `/top-charts` cần `charts` chạy trước; `/rising-apps` cần `charts` rồi tới `rising` / `rising-ios`; `/ideas` cần `ideas`. Không có dữ liệu thì các khối đó tự ẩn hoặc báo trống.
 
 So tay thứ hạng với App Store / Google Play (nên làm với vài từ khóa thật trước khi bán):
 

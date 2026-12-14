@@ -11,6 +11,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node scripts/setup-local.mjs",
     "dev": "npm run dev -w @aso/web",
     "build": "npm run build -w @aso/web",
     "deploy": "npm run deploy -w @aso/web",
@@ -18,6 +19,10 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "cf:build": "npm run cf:build -w @aso/web",
-    "cf:deploy": "npm run cf:deploy -w @aso/web"
+    "cf:deploy": "npm run cf:deploy -w @aso/web",
+    "charts": "npm run charts -w @aso/worker",
+    "rising": "npm run rising -w @aso/worker",
+    "rising-ios": "npm run rising-ios -w @aso/worker",
+    "ideas": "npm run ideas -w @aso/worker"
   }
 }

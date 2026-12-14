@@ -2,7 +2,7 @@
 
 import gplay from 'google-play-scraper';
 import { gplayCall } from './android';
-import type { NicheApp } from '@aso/shared';
+import { IDEA_TOP_APPS, type NicheApp } from '@aso/shared';
 import { fetchWithTimeout, isRetryableStatus, RetryableError } from './rate-limit';
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
@@ -27,14 +27,14 @@ export function parseIosNiche(json: unknown): NicheApp[] {
 }
 
 export async function fetchIosNiche(term: string, country: string): Promise<NicheApp[]> {
-  const p = new URLSearchParams({ term, country, entity: 'software', limit: '10' });
+  const p = new URLSearchParams({ term, country, entity: 'software', limit: String(IDEA_TOP_APPS + 5) });
   const res = await fetchWithTimeout(`https://itunes.apple.com/search?${p}`, 20_000, { headers: { Accept: 'application/json' } });
   if (!res.ok) {
     const msg = `iTunes HTTP ${res.status}`;
     if (isRetryableStatus(res.status)) throw new RetryableError(msg, res.status);
     throw new Error(msg);
   }
-  return parseIosNiche(JSON.parse(await res.text())).slice(0, 5);
+  return parseIosNiche(JSON.parse(await res.text())).slice(0, IDEA_TOP_APPS);
 }
 
 /** google-play-scraper app() → NicheApp (released is "Jan 5, 2020"; updated is ms). */
@@ -57,8 +57,8 @@ export function parseAndroidApp(a: Record<string, unknown>): NicheApp {
 
 export async function searchAndroidIds(term: string, country: string): Promise<string[]> {
   try {
-    const r = (await gplayCall((requestOptions) => gplay.search({ term, num: 10, country, lang: 'en', requestOptions } as never))) as Array<{ appId?: string }>;
-    return r.map((x) => x.appId).filter((x): x is string => Boolean(x)).slice(0, 5);
+    const r = (await gplayCall((requestOptions) => gplay.search({ term, num: IDEA_TOP_APPS + 5, country, lang: 'en', requestOptions } as never))) as Array<{ appId?: string }>;
+    return r.map((x) => x.appId).filter((x): x is string => Boolean(x)).slice(0, IDEA_TOP_APPS);
   } catch (err) {
     throw new RetryableError(`Google Play search: ${err instanceof Error ? err.message : String(err)}`);
   }

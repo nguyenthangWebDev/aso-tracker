@@ -652,3 +652,4 @@ timeout cho google-play-scraper, dừng hàng đợi sau 10 lỗi liên tiếp, 
   - Năm ra mắt trung vị và cũ nhất; số app mới (≤18 tháng), số app cập nhật trong 3 tháng, số app bỏ bê (≥12 tháng).
   - Số app dưới 4,5★, tổng lượt cài (Play), các từ có trong tên của ≥2 đối thủ (`sharedNameWords`), và danh sách gợi ý chiến lược (`tips`).
 - `views/idea-detail.tsx` hiển thị phần "Market analysis" dưới bảng đối thủ. Chữ nằm ở `ideas.analysis` (5 ngôn ngữ). Tuổi app tính theo ngày `checked_on`, nên trang cache vẫn khớp dữ liệu.
+- Job ý tưởng lưu 10 app đầu cho mỗi ngách (`IDEA_TOP_APPS`). Điểm cơ hội chỉ tính trên 5 app đầu (`IDEA_SCORE_APPS`), để điểm không đổi so với trước và vẫn so sánh được theo thời gian.

@@ -22,6 +22,11 @@ export const IDEA_CATEGORIES: readonly IdeaCategory[] = [
 
 export const IDEA_COUNTRIES: readonly string[] = ['us'];
 
+/** Top search results stored per niche (shown on the idea page and used by the market analysis). */
+export const IDEA_TOP_APPS = 10;
+/** The opportunity score only looks at the first few results, so it stays comparable over time. */
+export const IDEA_SCORE_APPS = 5;
+
 export const IDEA_SEEDS: readonly IdeaSeed[] = [
   // Productivity
   { keyword: 'habit tracker', category: 'Productivity', pitch: 'A habit tracker built around streaks and home-screen widgets, no account needed.' },
@@ -133,7 +138,7 @@ const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `
  * Little demand caps the score: median < 300 ratings → 30, < 1,000 → 41.
  */
 export function scoreNiche(apps: readonly NicheApp[], now: Date = new Date()): IdeaScore {
-  const top = apps.slice(0, 5);
+  const top = apps.slice(0, IDEA_SCORE_APPS);
   const t = now.getTime();
   const ratings = top.map((a) => a.ratingCount);
   // Apps without any ratings report 0★ — ignore them for the average.

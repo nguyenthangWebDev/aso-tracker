@@ -21,10 +21,12 @@ và đối thủ trên **App Store** và **Google Play**. Lấy cảm hứng t�
 | free | 10 | 1 | 2 | $0 |
 | pro | 200 | 10 | 5 | ~$9/tháng |
 
+Gói `vip` (migration `0013`, cấp tay bằng `profiles.plan = 'vip'`, không bán, ẩn khỏi trang giá): 1000 từ khóa / 100 app / 5 đối thủ; tài khoản toolsdev4@gmail.com đang dùng gói này. Webhook Lemon Squeezy sẽ ghi đè về pro/free nếu tài khoản đó có subscription.
+
 Giới hạn đặt tập trung trong 1 file config (`packages/shared/src/plans.ts`), không hard-code rải rác.
 
 **Hiện đang mở BETA miễn phí** (`BETA = true` trong `plans.ts`): mọi người ở gói `free` với hạn mức beta
-**50 từ khóa / 3 app / 5 đối thủ mỗi app**; ẩn link Billing, nút Upgrade (`canUpgrade(plan)`), bảng giá thay bằng thẻ
+**50 từ khóa / 15 app / 5 đối thủ mỗi app** (nâng từ 3 lên 15 ngày 15/12/2026); ẩn link Billing, nút Upgrade (`canUpgrade(plan)`), bảng giá thay bằng thẻ
 "Free during the public beta". Bật thu tiền lại: đặt `BETA = false` (gói free quay về 10/1/2).
 Đăng nhập Google: nút hiện khi build có `NEXT_PUBLIC_AUTH_GOOGLE=1` (trong `deploy.yml`) — chỉ bật sau khi đã bật
 provider Google trong Supabase. Email mặc định của Supabase chỉ ~2 email/giờ → cần Google login hoặc Resend + domain.

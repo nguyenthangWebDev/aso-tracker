@@ -11,7 +11,8 @@ export function plural(locale: Locale, forms: PluralForms, n: number, vars: Reco
 }
 
 /** Localized plan name (the PLANS names are English). */
-export function planLabel(plan: Plan, t: { free: string; freeBeta: string; pro: string }): string {
+export function planLabel(plan: Plan, t: { free: string; freeBeta: string; pro: string; vip: string }): string {
+  if (plan.id === 'vip') return t.vip;
   return plan.id === 'pro' ? t.pro : BETA ? t.freeBeta : t.free;
 }
 

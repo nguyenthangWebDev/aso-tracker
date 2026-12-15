@@ -1,7 +1,7 @@
 // Plan limits — the ONLY place limits are defined. Web (server actions) and
 // worker (which tracks at most N oldest items per plan) both read from here.
 
-export type PlanId = 'free' | 'pro';
+export type PlanId = 'free' | 'pro' | 'vip';
 
 /**
  * Public beta: everyone is on the free plan with generous limits and all
@@ -22,7 +22,7 @@ export interface Plan {
   features: string[];
 }
 
-// KEEP IN SYNC with public.plan_limits() in supabase/migrations/0004_plan_limits.sql —
+// KEEP IN SYNC with public.plan_limits() in supabase/migrations/0013_vip_plan.sql —
 // the database enforces these limits too.
 export const PLANS: Record<PlanId, Plan> = {
   free: BETA
@@ -30,12 +30,12 @@ export const PLANS: Record<PlanId, Plan> = {
         id: 'free',
         name: 'Free beta',
         maxKeywords: 50,
-        maxApps: 3,
+        maxApps: 15,
         maxCompetitorsPerApp: 5,
         priceMonthlyUsd: 0,
         features: [
           '50 tracked keywords',
-          '3 apps (App Store or Google Play)',
+          '15 apps (App Store or Google Play)',
           '5 competitors per app',
           'Daily rank checks in 48 countries',
           'Email alerts',
@@ -67,10 +67,20 @@ export const PLANS: Record<PlanId, Plan> = {
       '90-day history charts',
     ],
   },
+  // Granted by hand (profiles.plan = 'vip'), never sold: not shown on the pricing page.
+  vip: {
+    id: 'vip',
+    name: 'VIP',
+    maxKeywords: 1000,
+    maxApps: 100,
+    maxCompetitorsPerApp: 5,
+    priceMonthlyUsd: 0,
+    features: ['1000 tracked keywords', '100 apps', '5 competitors per app', 'Daily rank checks', 'Email alerts', '90-day history charts'],
+  },
 };
 
 export function isPlanId(value: unknown): value is PlanId {
-  return value === 'free' || value === 'pro';
+  return value === 'free' || value === 'pro' || value === 'vip';
 }
 
 /** Unknown / missing plan values fall back to the free plan. */

@@ -3,7 +3,7 @@
 // schema grows; keep this file in sync with migrations.
 
 export type PlatformValue = 'ios' | 'android';
-export type PlanValue = 'free' | 'pro';
+export type PlanValue = 'free' | 'pro' | 'vip';
 
 export type ProfileRow = {
   id: string;

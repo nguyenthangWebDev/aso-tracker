@@ -187,7 +187,7 @@ export async function Landing({ lang }: { lang: Locale }) {
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {Object.values(PLANS).map((p) => (
+              {Object.values(PLANS).filter((p) => p.id !== 'vip').map((p) => (
                 <div key={p.id} className={`card p-8 ${p.id === 'pro' ? 'border-accent' : ''}`}>
                   <h3 className="text-lg font-semibold">{t.pricing.planNames[p.id] ?? p.name}</h3>
                   <p className="mt-4">

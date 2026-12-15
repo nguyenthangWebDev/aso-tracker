@@ -2,7 +2,7 @@
 // Placeholders like {n} are filled with fmt(); { one, other } pairs go through plural() (i18n/app-format.ts).
 // Sentences with links use {placeholders} that rich() (i18n/rich.tsx) replaces with elements.
 export const app = {
-  plans: { free: 'Free', freeBeta: 'Free beta', pro: 'Pro' },
+  plans: { free: 'Free', freeBeta: 'Free beta', pro: 'Pro', vip: 'VIP' },
   loading: 'Loading…',
   forms: {
     saving: 'Saving…',

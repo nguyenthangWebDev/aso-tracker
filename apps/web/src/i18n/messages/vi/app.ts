@@ -4,7 +4,7 @@
 import type { Messages } from '../types';
 
 export const app: Messages['app'] = {
-  plans: { free: 'Miễn phí', freeBeta: 'Beta miễn phí', pro: 'Pro' },
+  plans: { free: 'Miễn phí', freeBeta: 'Beta miễn phí', pro: 'Pro', vip: 'VIP' },
   loading: 'Đang tải…',
   forms: {
     saving: 'Đang lưu…',

@@ -17,6 +17,7 @@ import {
   type PlayAppRow,
 } from '@aso/shared';
 import { createAdminClient } from './supabase';
+import { ideaAppIds } from './idea-apps';
 import { RateLimiter, withRetry } from './rate-limit';
 import { gplayCall, isNotFound } from './android';
 
@@ -75,6 +76,8 @@ async function main() {
       if (typeof it?.id === 'string' && (best.get(it.id) ?? Infinity) > i) best.set(it.id, i);
     });
   }
+  // Competitors shown on the /ideas pages come first (rank -1), so their links lead to an app page.
+  for (const id of await ideaAppIds(db, 'android')) best.set(id, -1);
   const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string; dv: string | null }>((from, to) =>
     db.from('play_apps').select('app_id, released, last_checked, dv:details->>v').order('app_id').range(from, to),
   ).catch((e: Error) => {

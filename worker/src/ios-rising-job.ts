@@ -5,6 +5,7 @@
 import './env';
 import { fetchAllPages, IOS_RISING_MIN_RATINGS, PLAY_RETENTION_DAYS, addDays, installsPerDay, isRising, summarizePain, utcToday, type IosAppRow } from '@aso/shared';
 import { createAdminClient } from './supabase';
+import { ideaAppIds } from './idea-apps';
 import { RateLimiter, RetryableError, fetchWithTimeout, isRetryableStatus, withRetry } from './rate-limit';
 import { lowStarTexts, toIosRow } from './ios-apps';
 
@@ -47,6 +48,8 @@ async function main() {
       if (typeof it?.id === 'string' && /^\d{3,15}$/.test(it.id) && (!cur || i < cur.rank)) best.set(it.id, { rank: i, country: c.country });
     });
   }
+  // Competitors shown on the /ideas pages (US storefront): they get an app page too.
+  for (const id of await ideaAppIds(db, 'ios')) if (/^\d{3,15}$/.test(id) && !best.has(id)) best.set(id, { rank: -1, country: 'us' });
   const known = await fetchAllPages<{ app_id: string; released: string | null; last_checked: string; dv: string | null }>((from, to) =>
     db.from('ios_apps').select('app_id, released, last_checked, dv:details->>v').order('app_id').range(from, to),
   ).catch((e: Error) => {

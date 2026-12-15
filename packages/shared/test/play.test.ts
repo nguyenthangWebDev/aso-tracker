@@ -107,3 +107,8 @@ describe('parseAppStoreIap', () => {
     expect(parseAppStoreIap('"title":"In-App Purchases","items":[oops')).toEqual([]);
   });
 });
+
+it('strips NUL and lone surrogates from details strings', () => {
+  const d = playDetails({ description: 'a\u0000b\ud800c', summary: 'ok' });
+  expect(d.description).toBe('abc');
+});

@@ -147,7 +147,12 @@ export interface AppDetails {
 
 const httpsList = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.startsWith('https://')))].slice(0, max) : [];
-const strOrNull = (v: unknown, max = 200): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+/** Postgres jsonb rejects NUL (\u0000) and lone surrogates, which store descriptions occasionally contain. */
+const clean = (v: string) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+const strOrNull = (v: unknown, max = 200): string | null => {
+  const t = typeof v === 'string' ? clean(v).trim() : '';
+  return t ? t.slice(0, max) : null;
+};
 const boolOrNull = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
 
 /** google-play-scraper app() result → details. */

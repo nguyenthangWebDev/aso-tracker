@@ -5,6 +5,7 @@ import './globals.css';
 import { LOCALES, type Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { SkipLink } from '@/components/skip-link';
+import { StaleBuildReload } from '@/components/stale-build-reload';
 
 const SKIP_LABELS = Object.fromEntries(LOCALES.map((l) => [l, getMessages(l).common.skipToContent])) as Record<Locale, string>;
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="flex min-h-screen flex-col">
         <SkipLink labels={SKIP_LABELS} />
+        <StaleBuildReload />
         {children}
       </body>
     </html>

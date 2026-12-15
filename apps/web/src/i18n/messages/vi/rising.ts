@@ -110,7 +110,7 @@ export const rising: Messages['rising'] = {
     years: '{n} năm',
     months: '{n} tháng',
     metaTitleOld: '{name} – {store} – xếp hạng, đánh giá và phản hồi người dùng',
-    ranks: { country: 'Quốc gia', history: 'Lịch sử hạng (30 ngày gần nhất)', title: 'Xếp hạng trên bảng', row: '{chart} · {country}', free: 'Top miễn phí', grossing: 'Top doanh thu', was: 'hôm qua #{n}', isNew: 'mới vào bảng', note: "Vị trí trong bảng “Tất cả app” hôm nay. Cập nhật hằng ngày." },
+    ranks: { nearby: 'App xếp ngay trên và dưới', country: 'Quốc gia', history: 'Lịch sử hạng (30 ngày gần nhất)', title: 'Xếp hạng trên bảng', row: '{chart} · {country}', free: 'Top miễn phí', grossing: 'Top doanh thu', was: 'hôm qua #{n}', isNew: 'mới vào bảng', note: "Vị trí trong bảng “Tất cả app” hôm nay. Cập nhật hằng ngày." },
     rating: 'Điểm',
     screenshots: 'Ảnh chụp màn hình',
     screenshotAlt: 'Ảnh chụp màn hình {i} của {name}',

@@ -6,11 +6,12 @@ import { RankChart, type ChartPoint, type ChartSeries, type RankChartText } from
 import { SERIES_COLORS } from '@/lib/format';
 
 type Chart = 'free' | 'grossing';
-export interface PanelRank { country: string; chart: Chart; rank: number; prev: number | null | undefined }
+export interface PanelNeighbour { id: string; name: string; rank: number; href: string | null }
+export interface PanelRank { country: string; chart: Chart; rank: number; prev: number | null | undefined; around: PanelNeighbour[] }
 export interface PanelHistory { country: string; chart: Chart; checked_on: string; rank: number }
 export interface PanelText {
   title: string; history: string; country: string; free: string; grossing: string;
-  was: string; isNew: string; note: string; notRanked: string;
+  was: string; isNew: string; note: string; notRanked: string; nearby: string;
 }
 
 /**
@@ -80,6 +81,29 @@ export function AppRankPanel({
           );
         })}
       </ul>
+      {cards.some((r) => r.around.length > 1) && (
+        <div className="mt-4">
+          <h3 className="text-sm font-semibold">{text.nearby}</h3>
+          <div className="mt-2 grid gap-3 md:grid-cols-2">
+            {cards.filter((r) => r.around.length > 1).map((r) => (
+              <div key={r.chart} className="card p-4">
+                <p className="mb-2 text-xs text-muted">{text[r.chart]}</p>
+                <ol className="space-y-0.5 text-sm">
+                  {r.around.map((a) => {
+                    const me = a.rank === r.rank;
+                    return (
+                      <li key={a.id} className={`flex items-center gap-3 rounded-lg px-2 py-1.5 ${me ? 'bg-primary/15 font-semibold' : ''}`} aria-current={me ? 'true' : undefined}>
+                        <span className="w-8 shrink-0 tabular-nums text-muted">#{a.rank}</span>
+                        {a.href && !me ? <a href={a.href} className="min-w-0 flex-1 truncate text-accent-text hover:underline">{a.name}</a> : <span className="min-w-0 flex-1 truncate">{a.name}</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {series.length > 0 && (
         <div className="card mt-4 p-4 sm:p-5">
           <h3 className="mb-3 text-sm font-semibold">{text.history}</h3>

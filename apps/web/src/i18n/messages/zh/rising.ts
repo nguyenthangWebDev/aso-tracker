@@ -105,7 +105,7 @@ export const rising: Messages['rising'] = {
     years: '{n} 年',
     months: '{n} 个月',
     metaTitleOld: '{name} – {store} – 排名、评分与用户反馈',
-    ranks: { country: '国家/地区', history: '排名历史（近 30 天）', title: '榜单排名', row: '{chart} · {country}', free: '免费榜', grossing: '畅销榜', was: '昨日 #{n}', isNew: '新上榜', note: "今日“全部应用”榜单中的位置，每日更新。" },
+    ranks: { nearby: '排名紧邻的应用', country: '国家/地区', history: '排名历史（近 30 天）', title: '榜单排名', row: '{chart} · {country}', free: '免费榜', grossing: '畅销榜', was: '昨日 #{n}', isNew: '新上榜', note: "今日“全部应用”榜单中的位置，每日更新。" },
     rating: '评分',
     screenshots: '截图',
     screenshotAlt: '{name} 截图 {i}',

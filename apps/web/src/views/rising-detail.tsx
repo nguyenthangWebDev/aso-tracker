@@ -83,7 +83,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
         {countries.length > 0 && (
           <AppRankPanel
             countries={countries}
-            ranks={d.ranks}
+            ranks={d.ranks.map((r) => ({ ...r, around: r.around.map((a) => ({ id: a.id, name: a.name, rank: a.rank, href: a.page ? lp(lang, risingAppPath(store, a.id)) : null })) }))}
             history={d.history}
             appName={app.name}
             locale={lang}

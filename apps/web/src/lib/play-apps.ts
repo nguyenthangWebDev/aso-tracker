@@ -183,6 +183,8 @@ export interface ChartRank {
   rank: number;
   /** yesterday's position; null = was not in the chart, undefined = no earlier chart stored */
   prev: number | null | undefined;
+  /** Chart neighbours: up to 3 apps above and 3 below, plus the app itself. */
+  around: { id: string; name: string; rank: number; page: boolean }[];
 }
 
 /** Positions in the stored "All apps" Top Free / Top Grossing charts (latest day vs the one before). */
@@ -209,8 +211,12 @@ export async function chartRanks(store: PlatformValue, id: string): Promise<Char
     const rank = pos(r.items);
     if (!rank || (r.chart !== 'free' && r.chart !== 'grossing')) continue;
     const before = rows.find((x) => x.country === r.country && x.chart === r.chart && x.checked_on < latest);
-    out.push({ country: r.country, chart: r.chart, rank, prev: before ? pos(before.items) || null : undefined });
+    const lo = Math.max(0, rank - 4);
+    const around = (r.items as { id: string; name: string }[]).slice(lo, rank + 3).map((it, i) => ({ id: it.id, name: it.name, rank: lo + i + 1, page: false }));
+    out.push({ country: r.country, chart: r.chart, rank, prev: before ? pos(before.items) || null : undefined, around });
   }
+  const withPage = await appsWithPage(store, [...new Set(out.flatMap((r) => r.around.map((a) => a.id)))].filter((x) => x !== id));
+  for (const r of out) for (const a of r.around) a.page = withPage.has(a.id);
   return out.sort((a, b) => a.rank - b.rank);
 }
 

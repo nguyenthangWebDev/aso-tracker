@@ -3,6 +3,7 @@
 import {
   CartesianGrid,
   Line,
+  ReferenceLine,
   LineChart,
   ResponsiveContainer,
   Tooltip,
@@ -95,6 +96,7 @@ export function RankChart({
   title,
   locale,
   text: t,
+  markers = [],
 }: {
   series: ChartSeries[];
   data: ChartPoint[];
@@ -102,6 +104,8 @@ export function RankChart({
   title?: string;
   locale: Locale;
   text: RankChartText;
+  /** Vertical lines on given dates (e.g. app updates); dates outside the data are ignored. */
+  markers?: { date: string; label: string }[];
 }) {
   const hasAny = data.some((p) => series.some((s) => typeof p[s.id] === 'number'));
   const values = data.flatMap((p) => series.map((s) => p[s.id])).filter((v): v is number => typeof v === 'number');
@@ -156,6 +160,9 @@ export function RankChart({
                 content={(props) => <RankTooltip {...(props as TooltipContentProps<number, string>)} series={series} locale={locale} notRanked={t.notRanked} />}
                 cursor={{ stroke: 'var(--color-faint)', strokeWidth: 1 }}
               />
+              {markers.filter((m) => data.some((p) => p.date === m.date)).map((m) => (
+                <ReferenceLine key={m.date} x={m.date} stroke="var(--color-faint)" strokeDasharray="3 3" label={{ value: m.label, position: 'insideTopRight', fill: 'var(--color-muted)', fontSize: 10 }} />
+              ))}
               {series.map((s, i) => (
                 <Line
                   key={s.id}

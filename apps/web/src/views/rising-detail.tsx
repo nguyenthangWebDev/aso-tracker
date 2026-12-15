@@ -87,6 +87,7 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
             history={d.history}
             appName={app.name}
             locale={lang}
+            markers={d.versions.filter((v) => v.updated_on).map((v) => ({ date: v.updated_on as string, label: v.version }))}
             chartText={getMessages(lang).app.chart}
             text={{ ...x.ranks, notRanked: getMessages(lang).app.chart.notRanked }}
           />
@@ -123,6 +124,28 @@ export function RisingDetailPage({ d, lang = 'en' }: { d: AppDetailData; lang?: 
               </ul>
               <p className="mt-3 text-xs text-faint">{x.revenueNote}</p>
             </div>
+          </section>
+        )}
+
+        {d.versions.length > 0 && (
+          <section className="mt-10" aria-labelledby="ver-h">
+            <h2 id="ver-h" className="text-xl font-semibold">{x.versionsTable.title}</h2>
+            <div className="card mt-3 overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-surface-2 text-left text-xs text-muted">
+                  <tr><th scope="col" className="px-4 py-2 font-medium">{x.version}</th><th scope="col" className="px-4 py-2 text-right font-medium">{x.versionsTable.date}</th></tr>
+                </thead>
+                <tbody>
+                  {d.versions.map((v) => (
+                    <tr key={v.version} className="border-t border-border">
+                      <td className="px-4 py-2 tabular-nums">{v.version}</td>
+                      <td className="px-4 py-2 text-right text-muted">{v.updated_on ? localDate(lang, v.updated_on) : `${x.versionsTable.seen} ${localDate(lang, v.first_seen)}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-faint">{x.versionsTable.note}</p>
           </section>
         )}
 

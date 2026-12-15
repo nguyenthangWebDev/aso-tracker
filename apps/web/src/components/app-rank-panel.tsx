@@ -19,7 +19,7 @@ export interface PanelText {
  * and is read on the client, so shared links open on the same country.
  */
 export function AppRankPanel({
-  countries, ranks, history, text, chartText, appName, locale,
+  countries, ranks, history, text, chartText, appName, locale, markers,
 }: {
   countries: { code: string; name: string; flag: string }[];
   ranks: PanelRank[];
@@ -28,6 +28,7 @@ export function AppRankPanel({
   chartText: RankChartText;
   appName: string;
   locale: Locale;
+  markers: { date: string; label: string }[];
 }) {
   const first = countries[0]?.code ?? '';
   const [country, setCountry] = useState(first);
@@ -107,7 +108,7 @@ export function AppRankPanel({
       {series.length > 0 && (
         <div className="card mt-4 p-4 sm:p-5">
           <h3 className="mb-3 text-sm font-semibold">{text.history}</h3>
-          <RankChart series={series} data={data} notRankedLabel={appName} title={`${appName} – ${text.history}`} locale={locale} text={{ ...chartText, you: '', explainer: text.note }} />
+          <RankChart series={series} data={data} notRankedLabel={appName} title={`${appName} – ${text.history}`} locale={locale} markers={markers} text={{ ...chartText, you: '', explainer: text.note }} />
         </div>
       )}
       <p className="mt-2 text-xs text-faint">{text.note}</p>

@@ -210,6 +210,12 @@ export type Database = {
         Update: Partial<PlayAppRow>;
         Relationships: [];
       };
+      app_versions: {
+        Row: AppVersionRow;
+        Insert: AppVersionRow;
+        Update: Partial<AppVersionRow>;
+        Relationships: [];
+      };
       app_rank_history: {
         Row: AppRankHistoryRow;
         Insert: AppRankHistoryRow;
@@ -243,4 +249,13 @@ export type AppRankHistoryRow = {
   app_id: string;
   checked_on: string;
   rank: number;
+};
+
+/** One version of an app seen on its store page (migration 0012, filled by a trigger). */
+export type AppVersionRow = {
+  platform: 'ios' | 'android';
+  app_id: string;
+  version: string;
+  updated_on: string | null;
+  first_seen: string;
 };

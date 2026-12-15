@@ -101,6 +101,7 @@ export const rising: Messages['rising'] = {
     growthRatings: '增长（评分/天）',
     age: '上线时间',
     days: '{n} 天',
+    versionsTable: { title: "版本历史", date: "发布日期", seen: "首次发现", note: "版本记录从我们开始跟踪该应用时算起，更早的版本不在其中。排名图上的虚线标出更新日期。" },
     iapTable: { title: "应用内购买项目", item: "项目", price: "价格", note: "价格取自美国 App Store 页面，重复项已合并。" },
     years: '{n} 年',
     months: '{n} 个月',

@@ -157,6 +157,22 @@ export interface AppDetailData {
   history: RankHistoryRow[];
   /** App Store in-app purchases (merged duplicates); null = not looked up yet. */
   iapItems: { title: string; price: string }[] | null;
+  /** Versions seen on the store page, newest first. */
+  versions: { version: string; updated_on: string | null; first_seen: string }[];
+}
+
+export async function appVersions(store: PlatformValue, id: string) {
+  const { data, error } = await createPublicClient()
+    .from('app_versions')
+    .select('version, updated_on, first_seen')
+    .eq('platform', store)
+    .eq('app_id', id)
+    .limit(100);
+  if (error) {
+    console.error('app_versions:', error.message);
+    return [];
+  }
+  return (data ?? []).sort((a, b) => (b.updated_on ?? b.first_seen).localeCompare(a.updated_on ?? a.first_seen)).slice(0, 12);
 }
 
 export type RankHistoryRow = { country: string; chart: 'free' | 'grossing'; checked_on: string; rank: number };
@@ -251,7 +267,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
     if (!app) return null;
-    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: data.iap ? data.iap.items.map(({ title, price }) => ({ title, price })).sort((a, b) => (parseFloat(a.price.replace(/[^\d.]/g, '')) || 0) - (parseFloat(b.price.replace(/[^\d.]/g, '')) || 0)) : null };
+    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: data.iap ? data.iap.items.map(({ title, price }) => ({ title, price })).sort((a, b) => (parseFloat(a.price.replace(/[^\d.]/g, '')) || 0) - (parseFloat(b.price.replace(/[^\d.]/g, '')) || 0)) : null, versions: await appVersions(store, id) };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
@@ -259,7 +275,7 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   if (!data) return null;
   const app = toApp(data, today);
   if (!app) return null;
-  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: null };
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: null, versions: await appVersions(store, id) };
 }
 
 export interface OpportunityApp {

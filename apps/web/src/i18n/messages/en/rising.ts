@@ -105,6 +105,7 @@ export const rising = {
     growthRatings: 'Growth (ratings/day)',
     age: 'Age',
     days: '{n} days',
+    versionsTable: { title: "Version history", date: "Release date", seen: "first seen", note: "Updates are listed from when we first tracked this app, so older releases are missing. Dashed lines on the rank chart mark update dates." },
     iapTable: { title: "In-app purchases", item: "Item", price: "Price", note: "Prices as listed on the US App Store page; identical rows are merged." },
     years: '{n} yr',
     months: '{n} mo',

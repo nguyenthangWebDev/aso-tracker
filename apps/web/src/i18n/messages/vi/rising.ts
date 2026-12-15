@@ -106,6 +106,7 @@ export const rising: Messages['rising'] = {
     growthRatings: 'Tăng trưởng (đánh giá/ngày)',
     age: 'Tuổi',
     days: '{n} ngày',
+    versionsTable: { title: "Lịch sử phiên bản", date: "Ngày phát hành", seen: "thấy lần đầu", note: "Danh sách tính từ lúc chúng tôi bắt đầu theo dõi app này nên thiếu các bản cũ. Đường nét đứt trên biểu đồ hạng đánh dấu ngày cập nhật." },
     iapTable: { title: "Mua trong ứng dụng", item: "Mục", price: "Giá", note: "Giá theo trang App Store Mỹ; các dòng giống nhau được gộp lại." },
     years: '{n} năm',
     months: '{n} tháng',

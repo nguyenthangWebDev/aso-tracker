@@ -101,6 +101,7 @@ export const rising: Messages['rising'] = {
     growthRatings: '成長（評価/日）',
     age: '経過日数',
     days: '{n} 日',
+    versionsTable: { title: "バージョン履歴", date: "リリース日", seen: "初回確認", note: "履歴は当サイトが追跡を始めた時点からのため、それ以前のリリースは含まれません。順位グラフの破線は更新日です。" },
     iapTable: { title: "アプリ内課金", item: "項目", price: "価格", note: "米国 App Store ページの掲載価格。同じ行はまとめています。" },
     years: '{n} 年',
     months: '{n} か月',

@@ -148,9 +148,9 @@ export interface AppDetails {
 const httpsList = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.startsWith('https://')))].slice(0, max) : [];
 /** Postgres jsonb rejects NUL (\u0000) and lone surrogates, which store descriptions occasionally contain. */
-const clean = (v: string) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+export const cleanText = (v: string) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
 const strOrNull = (v: unknown, max = 200): string | null => {
-  const t = typeof v === 'string' ? clean(v).trim() : '';
+  const t = typeof v === 'string' ? cleanText(v).trim() : '';
   return t ? t.slice(0, max) : null;
 };
 const boolOrNull = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
@@ -243,4 +243,14 @@ export function parseAppStoreIap(html: string): IapInfo['items'] {
     else merged.set(k, { title, price, n: 1 });
   }
   return [...merged.values()].slice(0, 40);
+}
+
+/** Strip NUL / lone surrogates from every string in a value (Postgres json rejects them) before it goes to the DB. */
+export function deepClean<T>(value: T): T {
+  if (typeof value === 'string') return cleanText(value) as T;
+  if (Array.isArray(value)) return value.map(deepClean) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, deepClean(v)])) as T;
+  }
+  return value;
 }

@@ -15,6 +15,7 @@ import {
   summarizePain,
   utcToday,
   type PlayAppRow,
+  deepClean,
 } from '@aso/shared';
 import { createAdminClient } from './supabase';
 import { ideaAppIds } from './idea-apps';
@@ -105,7 +106,7 @@ async function main() {
   let batch: PlayAppRow[] = [];
   const flush = async () => {
     if (batch.length === 0) return;
-    const { error } = await db.from('play_apps').upsert(batch, { onConflict: 'app_id', ignoreDuplicates: false });
+    const { error } = await db.from('play_apps').upsert(deepClean(batch), { onConflict: 'app_id', ignoreDuplicates: false });
     if (error) throw new Error(`DB upsert play_apps: ${error.message}`);
     batch = [];
   };

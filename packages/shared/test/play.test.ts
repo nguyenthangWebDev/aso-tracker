@@ -112,3 +112,8 @@ it('strips NUL and lone surrogates from details strings', () => {
   const d = playDetails({ description: 'a\u0000b\ud800c', summary: 'ok' });
   expect(d.description).toBe('abc');
 });
+
+import { deepClean } from '../src/play';
+it('deepClean strips bad characters in nested values', () => {
+  expect(deepClean({ a: 'x\u0000y', b: ['ok\ud83d', { c: 'fine 😀' }], n: 3 })).toEqual({ a: 'xy', b: ['ok', { c: 'fine 😀' }], n: 3 });
+});

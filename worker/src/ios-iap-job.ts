@@ -2,7 +2,7 @@
 // The page is ~900 KB, so only the best-known apps without a list are fetched per run (IOS_IAP_MAX, default 150).
 
 import './env';
-import { parseAppStoreIap, utcToday, addDays } from '@aso/shared';
+import { deepClean, parseAppStoreIap, utcToday, addDays } from '@aso/shared';
 import { createAdminClient } from './supabase';
 import { RateLimiter, RetryableError, fetchWithTimeout, isRetryableStatus, withRetry } from './rate-limit';
 
@@ -44,7 +44,7 @@ async function main() {
         onRetry: (e, n, d) => log(`retry ${n} ${row.app_id} in ${d / 1000}s:`, e instanceof Error ? e.message : e),
       });
       const items = html ? parseAppStoreIap(html) : [];
-      const { error: uErr } = await db.from('ios_apps').update({ iap: { checked_on: today, items } }).eq('app_id', row.app_id);
+      const { error: uErr } = await db.from('ios_apps').update({ iap: deepClean({ checked_on: today, items }) }).eq('app_id', row.app_id);
       if (uErr) throw new Error(`DB update iap: ${uErr.message}`);
       stats.checked++;
       if (items.length) stats.withIap++;

@@ -3,7 +3,7 @@
 // Then 1–2 star review topics (customer-reviews RSS, fixed keyword rules) for the fastest-growing young apps.
 
 import './env';
-import { fetchAllPages, IOS_RISING_MIN_RATINGS, PLAY_RETENTION_DAYS, addDays, installsPerDay, isRising, summarizePain, utcToday, type IosAppRow } from '@aso/shared';
+import { deepClean, fetchAllPages, IOS_RISING_MIN_RATINGS, PLAY_RETENTION_DAYS, addDays, installsPerDay, isRising, summarizePain, utcToday, type IosAppRow } from '@aso/shared';
 import { createAdminClient } from './supabase';
 import { ideaAppIds } from './idea-apps';
 import { RateLimiter, RetryableError, fetchWithTimeout, isRetryableStatus, withRetry } from './rate-limit';
@@ -75,7 +75,7 @@ async function main() {
         })) as { results?: unknown[] };
         const rows = (json.results ?? []).map((r) => toIosRow(r, today)).filter((r): r is NonNullable<typeof r> => r !== null);
         if (rows.length > 0) {
-          const { error } = await db.from('ios_apps').upsert(rows as IosAppRow[], { onConflict: 'app_id' });
+          const { error } = await db.from('ios_apps').upsert(deepClean(rows as IosAppRow[]), { onConflict: 'app_id' });
           if (error) throw new Error(`DB upsert ios_apps: ${error.message}`);
         }
         stats.fetched += rows.length;

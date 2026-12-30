@@ -144,7 +144,7 @@ async function main() {
   await flush();
 
   // ---- 3. review topics for the fastest-growing young apps
-  const young = await fetchAllPages((from, to) => db.from('play_apps').select('*').gte('released', addDays(today, -365)).order('app_id').range(from, to)).catch((e: Error) => {
+  const young = await fetchAllPages((from, to) => db.from('play_apps').select('app_id,released,max_installs,pain_checked_on').gte('released', addDays(today, -365)).order('app_id').range(from, to)).catch((e: Error) => {
     throw new Error(`DB read young apps: ${e.message}`);
   });
   const ranked = young

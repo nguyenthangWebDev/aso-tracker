@@ -52,7 +52,9 @@ export interface RisingData {
   total: number;
 }
 
-function toApp(a: PlayAppRow, today: string): RisingApp | null {
+type RisingRow = Pick<PlayAppRow, 'app_id' | 'name' | 'developer' | 'icon' | 'genre' | 'released' | 'max_installs' | 'score' | 'pain'>;
+
+function toApp(a: RisingRow, today: string): RisingApp | null {
   if (!a.released || !a.name) return null;
   const perDay = installsPerDay(a.max_installs, a.released, today) ?? 0;
   return {
@@ -76,20 +78,23 @@ export const GENRE_MIN_REVIEWS: Record<PlatformValue, number> = { android: 150, 
  * Public pages are cached (ISR): a failed query throws so the previous good page stays.
  * A table with no rows yields empty lists (the home block then hides itself).
  */
+const RISING_COLS_IOS = 'app_id,name,developer,icon,genre,released,ratings,score,pain';
+const RISING_COLS_PLAY = 'app_id,name,developer,icon,genre,released,min_installs,max_installs,score,ratings,pain';
+
 export async function getRisingData(store: PlatformValue = 'android'): Promise<RisingData> {
   const today = utcToday();
   const db = createPublicClient();
   const since = addDays(today, -RISING_MAX_AGE_DAYS);
-  let rows: PlayAppRow[];
+  let rows: RisingRow[];
   if (store === 'ios') {
     // iTunes has no install counts: ratings stand in for traction (max_installs holds the ratings count).
-    const { data, error } = await db.from('ios_apps').select('*').gte('released', since).order('ratings', { ascending: false }).limit(1000);
+    const { data, error } = await db.from('ios_apps').select(RISING_COLS_IOS).gte('released', since).order('ratings', { ascending: false }).limit(1000);
     if (error) throw new Error(`ios_apps: ${error.message}`);
     rows = (data ?? []).map((r) => ({ ...r, min_installs: r.ratings, max_installs: r.ratings, ratings: r.ratings }));
   } else {
-    const { data, error } = await db.from('play_apps').select('*').gte('released', since).order('max_installs', { ascending: false }).limit(1000);
+    const { data, error } = await db.from('play_apps').select(RISING_COLS_PLAY).gte('released', since).order('max_installs', { ascending: false }).limit(1000);
     if (error) throw new Error(`play_apps: ${error.message}`);
-    rows = (data ?? []) as PlayAppRow[];
+    rows = (data ?? []) as RisingRow[];
   }
   const minValue = store === 'ios' ? IOS_RISING_MIN_RATINGS : RISING_MIN_INSTALLS;
   const minReviews = GENRE_MIN_REVIEWS[store];
@@ -204,35 +209,49 @@ export interface ChartRank {
 }
 
 /** Positions in the stored "All apps" Top Free / Top Grossing charts (latest day vs the one before). */
-export async function chartRanks(store: PlatformValue, id: string): Promise<ChartRank[]> {
-  const { data, error } = await createPublicClient()
-    .from('top_charts')
-    .select('country, chart, checked_on, items')
-    .eq('platform', store)
-    .eq('category', 'all')
-    .in('chart', ['free', 'grossing'])
-    .filter('items', 'cs', JSON.stringify([{ id }]))
-    .order('checked_on', { ascending: false })
-    .limit(60);
-  if (error) {
-    console.error('top_charts ranks:', error.message);
-    return [];
-  }
-  const rows = data ?? [];
-  const latest = rows[0]?.checked_on;
+export async function chartRanks(store: PlatformValue, id: string, history: RankHistoryRow[]): Promise<ChartRank[]> {
+  // Ranks come from the small app_rank_history rows; the full top_charts.items arrays (~25 KB each) are never read here.
+  const latest = history.reduce((m, r) => (r.checked_on > m ? r.checked_on : m), '');
   if (!latest) return [];
-  const pos = (items: { id: string }[]) => items.findIndex((i) => i.id === id) + 1;
-  const out: ChartRank[] = [];
-  for (const r of rows.filter((x) => x.checked_on === latest)) {
-    const rank = pos(r.items);
-    if (!rank || (r.chart !== 'free' && r.chart !== 'grossing')) continue;
-    const before = rows.find((x) => x.country === r.country && x.chart === r.chart && x.checked_on < latest);
-    const lo = Math.max(0, rank - 4);
-    const around = (r.items as { id: string; name: string }[]).slice(lo, rank + 3).map((it, i) => ({ id: it.id, name: it.name, rank: lo + i + 1, page: false }));
-    out.push({ country: r.country, chart: r.chart, rank, prev: before ? pos(before.items) || null : undefined, around });
+  const now = history.filter((r) => r.checked_on === latest);
+  const prevOf = (country: string, chart: string) =>
+    history.filter((r) => r.country === country && r.chart === chart && r.checked_on < latest).sort((a, b) => b.checked_on.localeCompare(a.checked_on))[0]?.rank;
+  const db = createPublicClient();
+  const filters = now.map((r) => `and(country.eq.${r.country},chart.eq.${r.chart},rank.gte.${Math.max(1, r.rank - 3)},rank.lte.${r.rank + 3})`);
+  const near: { country: string; chart: string; app_id: string; rank: number }[] = [];
+  for (let i = 0; i < filters.length; i += 40) {
+    const { data, error } = await db
+      .from('app_rank_history')
+      .select('country, chart, app_id, rank')
+      .eq('platform', store)
+      .eq('checked_on', latest)
+      .or(filters.slice(i, i + 40).join(','))
+      .limit(1000);
+    if (error) {
+      console.error('app_rank_history near:', error.message);
+      break;
+    }
+    near.push(...(data ?? []));
   }
-  const withPage = await appsWithPage(store, [...new Set(out.flatMap((r) => r.around.map((a) => a.id)))].filter((x) => x !== id));
-  for (const r of out) for (const a of r.around) a.page = withPage.has(a.id);
+  const ids = [...new Set(near.map((n) => n.app_id))];
+  const names = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data } = await db
+      .from(store === 'ios' ? 'ios_apps' : 'play_apps')
+      .select('app_id, name')
+      .in('app_id', ids.slice(i, i + 100))
+      .not('released', 'is', null)
+      .not('name', 'is', null);
+    for (const r of data ?? []) if (r.name) names.set(r.app_id, r.name);
+  }
+  const out: ChartRank[] = now.map((r) => {
+    const prev = prevOf(r.country, r.chart);
+    const around = near
+      .filter((n) => n.country === r.country && n.chart === r.chart && (n.app_id === id || names.has(n.app_id)))
+      .sort((a, b) => a.rank - b.rank)
+      .map((n) => ({ id: n.app_id, name: names.get(n.app_id) ?? '', rank: n.rank, page: n.app_id !== id }));
+    return { country: r.country, chart: r.chart, rank: r.rank, prev, around };
+  });
   return out.sort((a, b) => a.rank - b.rank);
 }
 
@@ -267,7 +286,8 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
     if (!data) return null;
     const app = toApp({ ...data, min_installs: data.ratings, max_installs: data.ratings } as PlayAppRow, today);
     if (!app) return null;
-    return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: data.iap ? data.iap.items.map(({ title, price }) => ({ title, price })).sort((a, b) => (parseFloat(a.price.replace(/[^\d.]/g, '')) || 0) - (parseFloat(b.price.replace(/[^\d.]/g, '')) || 0)) : null, versions: await appVersions(store, id) };
+    const history = await rankHistory(store, id, today);
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id, history), history, iapItems: data.iap ? data.iap.items.map(({ title, price }) => ({ title, price })).sort((a, b) => (parseFloat(a.price.replace(/[^\d.]/g, '')) || 0) - (parseFloat(b.price.replace(/[^\d.]/g, '')) || 0)) : null, versions: await appVersions(store, id) };
   }
   if (!/^[A-Za-z0-9._]{3,200}$/.test(id)) return null;
   const { data, error } = await db.from('play_apps').select('*').eq('app_id', id).maybeSingle();
@@ -275,7 +295,8 @@ export async function getAppDetail(store: PlatformValue, id: string): Promise<Ap
   if (!data) return null;
   const app = toApp(data, today);
   if (!app) return null;
-  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id), history: await rankHistory(store, id, today), iapItems: null, versions: await appVersions(store, id) };
+  const history = await rankHistory(store, id, today);
+  return { store, app, details: data.details, pain: data.pain, today, free: data.free, genreAvg: await genreAverage(store, app.genre, id, today), ranks: await chartRanks(store, id, history), history, iapItems: null, versions: await appVersions(store, id) };
 }
 
 export interface OpportunityApp {

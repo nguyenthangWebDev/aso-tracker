@@ -94,7 +94,7 @@ def page(l):
 <meta property="og:title" content="{e(t['title'])}"><meta property="og:description" content="{e(t['desc'])}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{HREF(l)}">
 <meta property="og:image" content="{SITE}/banner.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE}/banner.jpg">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0C0F0D"><style>{CSS}</style></head>
+<meta name="theme-color" content="#16302a"><style>{CSS}</style></head>
 <body><main class="wrap">
 <nav aria-label="Language">{nav}</nav>
 <img class="banner" src="/banner.jpg" width="1200" height="630" alt="Vào Làn" fetchpriority="high">

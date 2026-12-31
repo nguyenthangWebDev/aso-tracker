@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the static Vào Làn tester-call landing page (vi at /, others at /<lang>/). Run: python3 landing/build.py"""
+"""Generates the static Vào Làn tester-call landing page (/<lang>/ for vi, en, ja, ko, hi; "/" is redirected by worker.js from Accept-Language). Run: python3 landing/build.py"""
 import html, os, shutil
 
 GROUP = "https://groups.google.com/g/vaolan-testers"
@@ -55,7 +55,7 @@ T = {
   thanks="आप सभी का बहुत-बहुत धन्यवाद! ❤️", foot="Vào Làn – ड्राइविंग लाइसेंस परीक्षा की तैयारी"),
 }
 ORDER = ["vi", "en", "ja", "ko", "hi"]
-HREF = lambda l: "/" if l == "vi" else f"/{l}/"
+HREF = lambda l: f"/{l}/"
 
 CSS = """
 :root{--p:#2563eb;--pl:#60a5fa;--bg:#f5f8ff;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#dbe4f5;color-scheme:light dark}
@@ -82,7 +82,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:34px}
 def page(l):
     t = T[l]
     nav = "".join(f'<a href="{HREF(x)}" hreflang="{x}" lang="{x}"{" aria-current=\"page\"" if x == l else ""}>{T[x]["name"]}</a>' for x in ORDER)
-    alt = "".join(f'<link rel="alternate" hreflang="{x}" href="{SITE}{HREF(x)}">' for x in ORDER) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
+    alt = "".join(f'<link rel="alternate" hreflang="{x}" href="{SITE}{HREF(x)}">' for x in ORDER) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
     n1 = f'<p class="note">{t["s1n"]}</p>' if t["s1n"] else ""
     e = html.escape
     return f"""<!DOCTYPE html>
@@ -107,7 +107,7 @@ def page(l):
 
 if os.path.isdir(OUT): shutil.rmtree(OUT)
 for l in ORDER:
-    d = OUT if l == "vi" else os.path.join(OUT, l)
+    d = os.path.join(OUT, l)
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page(l))
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><meta name="robots" content="noindex"></head><body style="font:18px system-ui;text-align:center;padding:15vh 20px"><h1>Page not found</h1><p><a href="/">Vào Làn</a></p></body></html>')

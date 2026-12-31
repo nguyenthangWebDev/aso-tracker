@@ -3,8 +3,11 @@
   // custom domains (appranktracker.com, www) keep pointing here. To restore the app: run "Deploy web" on main.
   "$schema": "../apps/web/node_modules/wrangler/config-schema.json",
   "name": "aso-tracker",
+  "main": "worker.js",
   "compatibility_date": "2026-06-01",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/"],
     "directory": "./public",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

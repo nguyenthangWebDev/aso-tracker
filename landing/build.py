@@ -66,7 +66,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,
 nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 28px}
 nav a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;font-size:15px;background:var(--card)}
 nav a[aria-current]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
-.brand{text-align:center;font-weight:850;font-size:20px;letter-spacing:.01em;color:var(--p)}
+.banner{display:block;width:100%;height:auto;border-radius:20px;margin:0 0 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:850;font-size:20px;letter-spacing:.01em;color:var(--p)}
+.brand img{border-radius:9px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:10px 0 18px;text-align:center}
 p{margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(37,99,235,.08)}
@@ -90,10 +92,13 @@ def page(l):
 <title>{e(t['title'])}</title><meta name="description" content="{e(t['desc'])}">
 <link rel="canonical" href="{SITE}{HREF(l)}">{alt}
 <meta property="og:title" content="{e(t['title'])}"><meta property="og:description" content="{e(t['desc'])}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{HREF(l)}">
-<meta name="theme-color" content="#2563eb"><style>{CSS}</style></head>
+<meta property="og:image" content="{SITE}/banner.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE}/banner.jpg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0C0F0D"><style>{CSS}</style></head>
 <body><main class="wrap">
 <nav aria-label="Language">{nav}</nav>
-<div class="brand">Vào Làn</div>
+<img class="banner" src="/banner.jpg" width="1200" height="630" alt="Vào Làn" fetchpriority="high">
+<div class="brand"><img src="/icon-512.png" width="36" height="36" alt="">Vào Làn</div>
 <h1>{t['h1']}</h1>
 <p>{t['p1']}</p><p>{t['p2']}</p>
 <section class="card"><h2>{t['s1']}</h2>{n1}<p>{t['s1t']}</p><a class="btn" href="{GROUP}" rel="noopener">{t['s1b']}</a><span class="url">{GROUP}</span></section>
@@ -110,6 +115,8 @@ for l in ORDER:
     d = os.path.join(OUT, l)
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page(l))
+for f in os.listdir(os.path.join(os.path.dirname(__file__), "assets")):
+    shutil.copy(os.path.join(os.path.dirname(__file__), "assets", f), OUT)
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><meta name="robots" content="noindex"></head><body style="font:18px system-ui;text-align:center;padding:15vh 20px"><h1>Page not found</h1><p><a href="/">Vào Làn</a></p></body></html>')
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 urls = "".join(f"<url><loc>{SITE}{HREF(l)}</loc></url>" for l in ORDER)

@@ -1,0 +1,12 @@
+{
+  // Static landing page that temporarily replaces the app. Same Worker name as apps/web, so the
+  // custom domains (appranktracker.com, www) keep pointing here. To restore the app: run "Deploy web" on main.
+  "$schema": "../apps/web/node_modules/wrangler/config-schema.json",
+  "name": "aso-tracker",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
